@@ -6,11 +6,18 @@
 package com.mlsystemslab.experiment.domain;
 
 import java.time.Instant;
-import java.util.*;
-import jakarta.persistence.*;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.UUID;
 
-import org.hibernate.annotations.*;
-import org.hibernate.type.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 /** A reusable, named workload template (table workloads). */
 @Entity
@@ -53,7 +60,7 @@ public class Workload {
         this.id = id;
         this.name = name;
         this.generatorKey = generatorKey;
-        this.parameters = parameters;
+        this.parameters = new LinkedHashMap<>(parameters); // copy: caller's later edits can't leak in
         this.description = description;
         this.createdAt = createdAt;
     }
