@@ -21,7 +21,7 @@ experiment in its own child process and streams ordered, idempotent events back.
 [docs/architecture/overview.md](docs/architecture/overview.md).
 
 ## Quick start (development)
-Prerequisites: JDK 21, Maven 3.9+, Node 22+, Python 3.12, Docker Desktop.
+Prerequisites: JDK 25, Maven 3.9+, Node 22+, Python 3.12, Docker Desktop.
 ```bash
 cp .env.example .env                         # then edit secrets
 ./infrastructure/scripts/check-dev-env.sh
@@ -35,7 +35,7 @@ Everything in containers (CPU only): `docker compose --profile full up --build`.
 ## Repository layout
 ```
 frontend/        React + TS + Vite + Tailwind + shadcn/ui + TanStack Query + Recharts
-backend/         Java 21, Spring Boot 4, JPA, Flyway, Testcontainers
+backend/         Java 25, Spring Boot 4, JPA, Flyway, Testcontainers
 worker/          Python 3.12, FastAPI, Pydantic, NumPy/SciPy/PyTorch; research code in src/mlsl_worker/papers/
 infrastructure/  database notes, dev scripts
 docs/            architecture, API contracts, research write-ups, implementation guides, roadmap
