@@ -1,0 +1,14 @@
+# Runtime dependencies. Lower bounds are versions this project was scaffolded against.
+# Exact installed versions are captured per-run in the reproducibility manifest.
+# Service
+fastapi>=0.165,<1
+uvicorn[standard]>=0.54,<1
+pydantic>=2.14,<3
+pydantic-settings>=2.16,<3
+httpx>=0.28,<1
+# Research / numerics
+numpy>=2.5,<3
+scipy>=1.18,<2
+torch>=2.15,<3
+# Process / environment introspection (RSS, CPU info) for metrics and manifests
+psutil>=7.2,<8

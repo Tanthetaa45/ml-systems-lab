@@ -1,0 +1,40 @@
+# ---- OS / editors ----
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.iml
+*.swp
+
+# ---- secrets / local env ----
+.env
+.env.*
+!.env.example
+
+# ---- Java / Maven ----
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+htmlcov/
+
+# ---- Node ----
+node_modules/
+frontend/dist/
+frontend/coverage/
+*.tsbuildinfo
+
+# ---- Runtime output (metadata lives in Postgres; files live here) ----
+artifacts/*
+!artifacts/.gitkeep
+!artifacts/README.md

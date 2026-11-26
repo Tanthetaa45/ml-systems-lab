@@ -1,0 +1,53 @@
+# Configuration only. Values come from environment variables (see ../../.env.example);
+# the defaults below target native local development against `docker compose up -d postgres`.
+spring:
+  application:
+    name: ml-systems-lab-backend
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/mlsl}
+    username: ${SPRING_DATASOURCE_USERNAME:mlsl}
+    password: ${SPRING_DATASOURCE_PASSWORD:change-me-locally}
+  jpa:
+    open-in-view: false          # no lazy loading during view rendering; keep transactions in services
+    hibernate:
+      ddl-auto: validate         # Flyway owns the schema; Hibernate only checks entities match it
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  threads:
+    virtual:
+      enabled: true              # Java 21 virtual threads for request handling and blocking I/O
+
+server:
+  port: ${BACKEND_PORT:8080}
+  error:
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:}    # set LOG_FORMAT=ecs for JSON logs (containers); empty = human-readable
+
+# ---- Application-specific settings (bound by your @ConfigurationProperties classes) ----
+mlsl:
+  worker:
+    base-url: ${WORKER_BASE_URL:http://localhost:8000}
+    shared-secret: ${WORKER_SHARED_SECRET:dev-only-secret}
+    connect-timeout: 2s
+    read-timeout: 10s
+  scheduler:
+    poll-interval: 2s
+  watchdog:
+    heartbeat-timeout: 30s
+  artifacts:
+    root: ${ARTIFACT_ROOT:../artifacts}

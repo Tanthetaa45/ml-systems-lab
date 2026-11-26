@@ -1,0 +1,73 @@
+# Two ways to use this file:
+#
+#   docker compose up -d                 -> Postgres only (recommended for daily development;
+#                                           run backend/worker/frontend natively for hot reload
+#                                           and so the worker can use Apple's MPS backend).
+#   docker compose --profile full up     -> everything in containers (CPU only: Docker on macOS
+#                                           runs a Linux VM, which has no access to Metal/MPS).
+
+name: ml-systems-lab
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-mlsl}
+      POSTGRES_USER: ${POSTGRES_USER:-mlsl}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    profiles: ["full"]
+    build:
+      context: ./backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-mlsl}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-mlsl}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      WORKER_BASE_URL: http://worker:8000
+      WORKER_SHARED_SECRET: ${WORKER_SHARED_SECRET:?set WORKER_SHARED_SECRET in .env}
+      ARTIFACT_ROOT: /data/artifacts
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    volumes:
+      - ./artifacts:/data/artifacts:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  worker:
+    profiles: ["full"]
+    build:
+      context: ./worker
+      args:
+        GIT_COMMIT: ${GIT_COMMIT:-unknown}
+    environment:
+      BACKEND_BASE_URL: http://backend:8080
+      WORKER_SHARED_SECRET: ${WORKER_SHARED_SECRET}
+      WORKER_MAX_CONCURRENT_RUNS: ${WORKER_MAX_CONCURRENT_RUNS:-1}
+      ARTIFACT_ROOT: /data/artifacts
+    ports:
+      - "${WORKER_PORT:-8000}:8000"
+    volumes:
+      - ./artifacts:/data/artifacts
+
+  frontend:
+    profiles: ["full"]
+    build:
+      context: ./frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
