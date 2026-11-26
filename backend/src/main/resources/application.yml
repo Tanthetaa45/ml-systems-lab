@@ -23,7 +23,7 @@ spring:
       include-stacktrace: never  # never leak stack traces in HTTP error bodies
   threads:
     virtual:
-      enabled: true              # Java 21 virtual threads for request handling and blocking I/O
+      enabled: true              # Java 21+ virtual threads for request handling and blocking I/O
 
 server:
   port: ${BACKEND_PORT:8080}

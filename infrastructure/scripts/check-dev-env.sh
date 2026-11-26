@@ -5,10 +5,10 @@ ok()   { printf '  \033[32m✓\033[0m %s\n' "$1"; }
 warn() { printf '  \033[33m!\033[0m %s\n' "$1"; }
 
 echo "Toolchain:"
-if [ -x /usr/libexec/java_home ] && /usr/libexec/java_home -v 21 >/dev/null 2>&1; then
-  ok "JDK 21 available at $(/usr/libexec/java_home -v 21)"
+if [ -x /usr/libexec/java_home ] && /usr/libexec/java_home -v 25 >/dev/null 2>&1; then
+  ok "JDK 25 available at $(/usr/libexec/java_home -v 25)"
 else
-  warn "JDK 21 not found (backend targets Java 21)"
+  warn "JDK 25 not found (backend targets Java 25)"
 fi
 command -v mvn     >/dev/null && ok "$(mvn -v 2>/dev/null | head -1)"  || warn "Maven missing"
 command -v node    >/dev/null && ok "Node $(node -v)"                    || warn "Node missing"

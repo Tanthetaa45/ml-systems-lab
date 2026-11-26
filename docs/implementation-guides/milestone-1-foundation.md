@@ -37,8 +37,8 @@ Work through the tasks **in order**. After each task: share your diff for review
 1. `cp .env.example .env`; set `POSTGRES_PASSWORD`, `SPRING_DATASOURCE_PASSWORD` (same value), and
    `WORKER_SHARED_SECRET` (`openssl rand -hex 32`).
 2. `./infrastructure/scripts/check-dev-env.sh`.
-3. Put JDK 21 on your PATH for this project: add `export JAVA_HOME=$(/usr/libexec/java_home -v 21)` to your
-   shell profile (or use a per-directory tool). Your default `java` is 24/25; we target 21 (LTS).
+3. Put JDK 25 on your PATH for this project: add `export JAVA_HOME=$(/usr/libexec/java_home -v 25)` to your
+   shell profile (or use a per-directory tool). The backend targets Java 25 (LTS).
 4. `make db-up`, `docker compose ps` (wait for `healthy`), `make db-shell`, then `\l`, `\conninfo`, `\q`.
 
 ### Test / done when

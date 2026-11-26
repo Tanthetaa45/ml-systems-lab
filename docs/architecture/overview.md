@@ -141,7 +141,7 @@ Failure paths (worker down, lost callback, child crash, cancel) are specified in
 | Process | How it runs in dev | Port |
 |---|---|---|
 | PostgreSQL | `docker compose up -d postgres` | 5433 → 5432 |
-| Backend | `make backend-run` (native JDK 21) | 8080 |
+| Backend | `make backend-run` (native JDK 25) | 8080 |
 | Worker | `make worker-run` (native venv, so MPS works) | 8000 |
 | Frontend | `make frontend-dev` (Vite; proxies `/api` → 8080) | 5173 |
 
