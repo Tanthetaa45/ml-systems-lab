@@ -13,10 +13,14 @@ db-reset:
 db-shell:
 	docker compose exec postgres psql -U $${POSTGRES_USER:-mlsl} -d $${POSTGRES_DB:-mlsl}
 
+# Export every variable in .env (if present) into the command's environment, and pin JDK 21 on macOS.
+LOAD_ENV = set -a; [ -f .env ] && . ./.env; set +a
+JDK21 = if [ -x /usr/libexec/java_home ]; then export JAVA_HOME=$$(/usr/libexec/java_home -v 21); fi
+
 backend-run:
-	cd backend && mvn spring-boot:run
+	$(LOAD_ENV); $(JDK21); cd backend && mvn spring-boot:run
 backend-test:
-	cd backend && mvn -B verify
+	$(JDK21); cd backend && mvn -B verify
 
 worker-venv:
 	cd worker && python3.12 -m venv .venv && .venv/bin/pip install -U pip && .venv/bin/pip install -r requirements-dev.txt -e .
