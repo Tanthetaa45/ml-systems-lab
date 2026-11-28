@@ -10,7 +10,7 @@ if [ -x /usr/libexec/java_home ] && /usr/libexec/java_home -v 25 >/dev/null 2>&1
 else
   warn "JDK 25 not found (backend targets Java 25)"
 fi
-command -v mvn     >/dev/null && ok "$(mvn -v 2>/dev/null | head -1)"  || warn "Maven missing"
+[ -x backend/gradlew ] && ok "Gradle wrapper present (backend/gradlew; no Gradle install needed)" || warn "backend/gradlew missing"
 command -v node    >/dev/null && ok "Node $(node -v)"                    || warn "Node missing"
 command -v python3.12 >/dev/null && ok "$(python3.12 --version)"         || warn "python3.12 missing"
 command -v docker  >/dev/null && ok "$(docker --version)"                || warn "Docker missing"

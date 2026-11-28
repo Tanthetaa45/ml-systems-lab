@@ -1,4 +1,20 @@
-"""``GET /v1/health``: see docs/api/worker-protocol.md §1."""
+"""``GET /v1/health``: see docs/api/worker-protocol.md §1.
+
+WHAT THIS FILE IS FOR
+    The worker's health endpoint: "am I up, which version, how much capacity is free, which
+    devices do I have?" The response shape is fixed by the protocol document; the Java DTO
+    WorkerHealthResponse (Milestone 2b) is the other implementation of the same contract.
+
+WHERE IT SITS IN THE WORKFLOW
+    Backend ExperimentScheduler (M2b), every poll interval:
+      GET http://localhost:8000/v1/health -> availableSlots
+      -> 0 or unreachable: dispatch nothing this round; >= 1: claim a QUEUED experiment and send it.
+    Today you can call it with curl or open http://localhost:8000/docs.
+
+ON THE FRONTEND (Milestone 4)
+    Possibly a "Worker: UP · 1 free slot · cpu, mps" indicator next to the backend status
+    (relayed by the backend; the browser never calls the worker directly).
+"""
 
 from typing import Annotated, Literal
 
@@ -11,6 +27,7 @@ from mlsl_worker.app.dependencies import get_settings
 from mlsl_worker.core.config import Settings
 from mlsl_worker.core.device import available_devices
 
+# A group of routes with a shared URL prefix; create_app() plugs it into the application.
 router = APIRouter(prefix="/v1", tags=["health"])
 
 
@@ -18,15 +35,17 @@ class HealthResponse(BaseModel):
     # Python attributes stay snake_case; the JSON on the wire is camelCase (activeRuns, ...).
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
 
-    status: Literal["UP"]
-    worker_version: str
-    git_commit: str
-    max_concurrent_runs: int
-    active_runs: int
-    available_slots: int
-    devices: list[str]
+    status: Literal["UP"]  # only "UP": if the worker can answer at all, it is up
+    worker_version: str  # -> "workerVersion": "0.1.0"
+    git_commit: str  # -> "gitCommit": code version of the worker
+    max_concurrent_runs: int  # -> "maxConcurrentRuns": capacity from settings
+    active_runs: int  # -> "activeRuns": runs executing right now
+    available_slots: int  # -> "availableSlots": max - active; the scheduler reads this
+    devices: list[str]  # -> "devices": ["cpu", "mps"]
 
 
+# response_model: FastAPI validates the result against HealthResponse and serialises it using the
+# camelCase aliases. Depends(get_settings): FastAPI injects the Settings (or the test override).
 @router.get("/health", response_model=HealthResponse)
 def health(settings: Annotated[Settings, Depends(get_settings)]) -> HealthResponse:
     active_runs = 0  # the run manager (Milestone 2b) will supply the real count

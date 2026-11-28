@@ -11,9 +11,13 @@
 .env.*
 !.env.example
 
-# ---- Java / Maven ----
+# ---- Java / Gradle ----
+backend/build/
+backend/.gradle/
+# IDE compiler output (VS Code Java uses bin/ for Gradle projects; target/ is a Maven leftover)
+backend/bin/
 backend/target/
-backend/.mvn/wrapper/maven-wrapper.jar
+# (backend/gradle/wrapper/gradle-wrapper.jar IS committed: ./gradlew needs it)
 
 # ---- Python ----
 __pycache__/
