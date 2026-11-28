@@ -5,6 +5,7 @@ Spring Boot 4 modular monolith (Java 25). Modules: `catalog`, `experiment`, `exe
 
 ```bash
 export JAVA_HOME=$(/usr/libexec/java_home -v 25)
-mvn spring-boot:run      # needs Postgres: make db-up
-mvn verify               # unit + Testcontainers integration tests (Docker required)
+./gradlew bootRun        # needs Postgres: make db-up (or `make backend-run`, which also loads .env)
+./gradlew build          # compile, unit + Testcontainers integration tests (Docker required), jar
+./gradlew test --tests '*ExperimentStatusTest'   # run one test class
 ```

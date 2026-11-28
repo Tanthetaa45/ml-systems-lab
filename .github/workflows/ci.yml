@@ -11,15 +11,18 @@ concurrency:
 
 jobs:
   backend:
-    name: Backend (Java 25 / Maven)
+    name: Backend (Java 25 / Gradle)
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: backend } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: "25", cache: maven }
-      # `verify` runs unit + integration tests. Testcontainers uses the runner's Docker daemon.
-      - run: mvn -B verify
+        with: { distribution: temurin, java-version: "25" }
+      # Caches ~/.gradle (wrapper distribution + dependencies) between runs.
+      - uses: gradle/actions/setup-gradle@v4
+      # `build` compiles, runs unit + integration tests, and packages the jar.
+      # Testcontainers uses the runner's Docker daemon.
+      - run: ./gradlew build --console=plain
 
   worker:
     name: Worker (Python 3.12)

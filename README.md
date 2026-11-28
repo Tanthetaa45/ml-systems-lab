@@ -21,7 +21,7 @@ experiment in its own child process and streams ordered, idempotent events back.
 [docs/architecture/overview.md](docs/architecture/overview.md).
 
 ## Quick start (development)
-Prerequisites: JDK 25, Maven 3.9+, Node 22+, Python 3.12, Docker Desktop.
+Prerequisites: JDK 25, Node 22+, Python 3.12, Docker Desktop.
 ```bash
 cp .env.example .env                         # then edit secrets
 ./infrastructure/scripts/check-dev-env.sh

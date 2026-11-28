@@ -87,7 +87,7 @@ Work through the tasks **in order**. After each task: share your diff for review
   datasource at the container automatically; no URL wiring.
   (Testcontainers 2.x: the class lives in `org.testcontainers.postgresql`.)
 - Write a second small test asserting `WorkerProperties` is bound with the values from `application.yml`.
-- Run `cd backend && mvn verify` (Docker must be running).
+- Run `cd backend && ./gradlew build` (Docker must be running).
 - Manual: `make backend-run`, then `curl -s localhost:8080/actuator/health`. Then stop Postgres and curl
   again: what changes, and why?
 

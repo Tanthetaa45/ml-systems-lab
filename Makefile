@@ -18,9 +18,9 @@ LOAD_ENV = set -a; [ -f .env ] && . ./.env; set +a
 JDK25 = if [ -x /usr/libexec/java_home ]; then export JAVA_HOME=$$(/usr/libexec/java_home -v 25); fi
 
 backend-run:
-	$(LOAD_ENV); $(JDK25); cd backend && mvn spring-boot:run
+	$(LOAD_ENV); $(JDK25); cd backend && ./gradlew bootRun
 backend-test:
-	$(JDK25); cd backend && mvn -B verify
+	$(JDK25); cd backend && ./gradlew build
 
 worker-venv:
 	cd worker && python3.12 -m venv .venv && .venv/bin/pip install -U pip && .venv/bin/pip install -r requirements-dev.txt -e .
