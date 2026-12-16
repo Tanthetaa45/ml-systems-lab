@@ -1,0 +1,1896 @@
+{
+  "repo_path": "/Users/tanmayrath/Desktop/ml-systems-lab",
+  "repo_label": "ml-systems-lab",
+  "generated_at": "2026-12-15T08:36:32Z",
+  "duration": "475.78975ms",
+  "extractors": [
+    "manifests",
+    "mdintent",
+    "java",
+    "kotlin",
+    "python",
+    "typescript"
+  ],
+  "explainers": [
+    "cycles",
+    "layers",
+    "crossrepo",
+    "coverage",
+    "unused-routes",
+    "domain",
+    "query-loops",
+    "dead-methods",
+    "entry-points",
+    "messaging-coverage",
+    "god-class",
+    "hotspots",
+    "dependency-depth",
+    "exported-surface",
+    "complexity-outliers",
+    "intent",
+    "constraints",
+    "vendored-candidates",
+    "import-closure",
+    "package-metrics",
+    "dead-code",
+    "performance"
+  ],
+  "renderers": [
+    "llm_context"
+  ],
+  "file_hashes": [
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/shared/web/PageResponse.java",
+      "hash": "e09760a4b10da64353e5fb4c224c9828a172515f4a325ed1b8c54f1a538f82c7",
+      "mod_time": "2026-11-28T12:23:51Z"
+    },
+    {
+      "path": "backend/src/test/java/com/mlsystemslab/experiment/domain/ExperimentStatusTest.java",
+      "hash": "7069aa506cc94eba751a8ffd5138aedc652d548b57ad66e1fa376a8ae99b7cfd",
+      "mod_time": "2026-11-29T12:33:08Z"
+    },
+    {
+      "path": "docker-compose.yml",
+      "hash": "41473825922824aeaab36dff4330ef025a8845128fb220361268074e07827d4c",
+      "mod_time": "2026-11-26T06:10:06Z"
+    },
+    {
+      "path": "frontend/src/services/http-client.ts",
+      "hash": "727d39c621745a197d8af447e3c77a847149e8a05975932d0e653c2aad0966a1",
+      "mod_time": "2026-11-27T08:50:02Z"
+    },
+    {
+      "path": "frontend/src/services/query-client.ts",
+      "hash": "ca065368d751d3846ed8ab1717dbab22a1e41e87907fd3ec282e28fe84ba0c1c",
+      "mod_time": "2026-11-27T08:50:02Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/diagnostics/__init__.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker.egg-info/SOURCES.txt",
+      "hash": "42e722f95a55263540be38b74c51599bfa935f797fb33404044147e3e8a41ef4",
+      "mod_time": "2026-11-26T06:00:01Z"
+    },
+    {
+      "path": "docs/architecture/measurement-taxonomy.md",
+      "hash": "b610791a33ce746876d686497f4a63ce11bccca8bba860d368ca383b62a87b55",
+      "mod_time": "2026-11-26T06:01:51Z"
+    },
+    {
+      "path": "frontend/tsconfig.app.json",
+      "hash": "a14176d9954c5ad6693eb02c279d3f9bd401502e7909cc19c83095166a4580cc",
+      "mod_time": "2026-11-26T06:00:35Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/telemetry/web/dto/LogEntryResponse.class",
+      "hash": "4de740ad1baadd9af35a90cd72e7af325464450362b4973d2742583dda1b98f6",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/shared/web/ResourceNotFoundException.java",
+      "hash": "d67dcf0d8dc398a4b8d21c25e46d455726857968e42fab40a2954066d6216067",
+      "mod_time": "2026-11-27T08:45:55Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/telemetry/domain/EvidenceClass.java",
+      "hash": "99fb22ff3131e4babb67e7038ac2fdb4eedc9cf26aa938fa4f2ce486ea3b504e",
+      "mod_time": "2026-11-27T08:43:15Z"
+    },
+    {
+      "path": "docs/implementation-guides/file-map.md",
+      "hash": "17274eef9bdc954f903b2836631b28f4fcc70e8d5a578869ffc52c34eddbb6ef",
+      "mod_time": "2026-11-26T06:07:21Z"
+    },
+    {
+      "path": "frontend/src/components/common/EmptyState.tsx",
+      "hash": "a7956f9bd8c22070ef74fca6e5d202c4153a7a147f079471e03c19354d543e99",
+      "mod_time": "2026-11-27T09:30:49Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/papers/__init__.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/shared/web/PageResponse.class",
+      "hash": "06a845ffa54ad6f0cbf8b39c36ef40f0bb109f5eae76daabe29df3d0d1d8ed71",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/experiment/domain/Experiment.java",
+      "hash": "fd7c4d988ee511d4f718e39739b40016189b888e87100e7215f198a9109994da",
+      "mod_time": "2026-11-27T08:45:15Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/papers/paged_attention/__init__.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": ".editorconfig",
+      "hash": "397532ace23dc105d7f60b439e8399261341dd364b8a47faab5ffe1c6f7ed8ea",
+      "mod_time": "2026-11-26T05:57:55Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/MlSystemsLabApplication.class",
+      "hash": "e64e12f4e11fbb38225d07fe62d106d02e45f347f35bc7ee11b0b4a6432af763",
+      "mod_time": "2026-12-15T07:09:30Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/catalog/web/dto/PaperSummaryResponse.java",
+      "hash": "370dab9b470d6cd6da85eefba2c385fa287510f0391b93b82981277f4c973252",
+      "mod_time": "2026-11-27T08:46:18Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/experiment/domain/IllegalStateTransitionException.java",
+      "hash": "57a9653277994a2d6fc18393d8c1a1d6a6214a10bdc441c8a6e4dfd607bbab12",
+      "mod_time": "2026-11-27T08:43:15Z"
+    },
+    {
+      "path": "docs/architecture/decisions/0001-modular-monolith-backend.md",
+      "hash": "e354fe96316a30679e051163fe8f6607bdc7f283a597b89105e5c9f3f1f2da8c",
+      "mod_time": "2026-11-26T06:05:37Z"
+    },
+    {
+      "path": "frontend/tsconfig.node.json",
+      "hash": "8f72f4bbbf034e9dc4d551641614f6ff57c14b99672faa807aae21afaf4169b3",
+      "mod_time": "2026-11-26T05:59:54Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/core/logging.py",
+      "hash": "d854d4d656851c66e5319bea3639333fa61562c9b76a4872b53cf95d65094286",
+      "mod_time": "2026-11-27T08:47:31Z"
+    },
+    {
+      "path": "backend/bin/test/com/mlsystemslab/experiment/domain/ExperimentStatusTest.class",
+      "hash": "a2c6ca0666c9899357448e5639df72114d9df63224aabea1cf8ac4ebc3b664a3",
+      "mod_time": "2026-12-15T07:09:33Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/artifact/domain/ArtifactKind.java",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/execution/ingest/dto/RunEvent.java",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/experiment/service/ExperimentService.java",
+      "hash": "cb2965fa99cfa8e7247e651d361403d5a5b5f034018a179f4d4a1f599f806838",
+      "mod_time": "2026-11-28T12:42:46Z"
+    },
+    {
+      "path": "frontend/src/components/layout/MobileNav.tsx",
+      "hash": "ebbec91c48f20bfb8c650080ffcb34a12284ab3dd6794ce0e21c17aaff8d3db3",
+      "mod_time": "2026-11-27T09:33:03Z"
+    },
+    {
+      "path": "frontend/src/services/api/experiments.ts",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "worker/Dockerfile",
+      "hash": "ef0a81b2be628861e02901be137c6a183cd124ba681d559fb3ac8f62bbc66982",
+      "mod_time": "2026-11-26T05:59:27Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/catalog/repository/PaperRepository.class",
+      "hash": "f86b925d9c652bdeabb2868d14b7196e40e540faab78317f26e0143b56fce2fc",
+      "mod_time": "2026-12-15T07:09:31Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/telemetry/domain/EvidenceClass.class",
+      "hash": "2d1225fee571103e696f0ab7f0b0cf22176174d14d468766d1bd5d09a30dec64",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/telemetry/repository/ExperimentLogRepository.class",
+      "hash": "91c1092fadf8c9df11716ea3823fa234756c813a645e3deee1baaf37d0bad20e",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "backend/gradlew",
+      "hash": "3238afb2aed5cb16eb7d6718077e7138059108f007b54179e9cc157c5a6e0e89",
+      "mod_time": "2026-11-27T08:53:58Z"
+    },
+    {
+      "path": "frontend/src/components/ui/.gitkeep",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "frontend/src/features/experiments/.gitkeep",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "frontend/src/pages/NewExperimentPage.tsx",
+      "hash": "14308752334620982c71fd9f1760eacbb90966033d02fb5789cb2507a6583ef7",
+      "mod_time": "2026-11-27T09:35:50Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/workloads/distributions.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/telemetry/service/LogService.class",
+      "hash": "7173ba0df0c9426fe5d348442515cca3b47ca6e0be9298962bb0dfaa6854eb5c",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/shared/web/InvalidRequestException.java",
+      "hash": "dc4e36befd9e53dc45db16902c11a375bc1f51053550fc071cc6133a809e09f8",
+      "mod_time": "2026-11-28T12:23:51Z"
+    },
+    {
+      "path": "docs/milestones/roadmap.md",
+      "hash": "dd1742480287a1bf5dea6d188b90f840c0131a0379e792695c2cb21fbccc4a7f",
+      "mod_time": "2026-11-26T06:07:21Z"
+    },
+    {
+      "path": "frontend/src/features/papers/ModuleCard.tsx",
+      "hash": "b2222508b6bf31bca440eb87fed91f8b211139c67a0121c9e54d246af8e43b6e",
+      "mod_time": "2026-11-27T09:33:32Z"
+    },
+    {
+      "path": "frontend/src/test/setup.ts",
+      "hash": "61292e98f33d8ee96dcb0f216160a70e14f7f94b29227a8da18beef145ee58c5",
+      "mod_time": "2026-11-27T09:36:44Z"
+    },
+    {
+      "path": "worker/tests/.DS_Store",
+      "hash": "0eb4b96641b1cfc1221cc9f16d09667eddd351092a350ac70d893b774d778997",
+      "mod_time": "2026-11-26T06:12:54Z"
+    },
+    {
+      "path": "backend/.dockerignore",
+      "hash": "f4553a046f1cc85434399593e3b47450e1c9ee72c1cbc933e0e5f1a144d96355",
+      "mod_time": "2026-11-27T08:58:14Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/experiment/domain/ExperimentStatus.class",
+      "hash": "d6993c517a6cb5d4faa210b5bb42d54810c2338a4955fca3f866a27136506240",
+      "mod_time": "2026-12-15T07:09:31Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/shared/web/ApiError.class",
+      "hash": "7daa9732472c43056ad0358e14f38343c54e964be3c508f960a1f53d10d75d55",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/telemetry/web/TelemetryController.class",
+      "hash": "9541bf0f227c1c98923ec1e5cbbbbf639b115dd110be0807e3216202678add12",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "backend/build.gradle.kts",
+      "hash": "d8c51d582481ba037a37e36dec04d003111af15a4166c397c9be633fa2ad038b",
+      "mod_time": "2026-11-27T08:54:23Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/telemetry/service/MetricService.java",
+      "hash": "6dd7215dae9885f5d3fc7ccff1afb91730ec74de45c12de9c1115ad95bf7b820",
+      "mod_time": "2026-11-29T06:13:14Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/telemetry/web/dto/LogPageResponse.class",
+      "hash": "5a758000050573f8f7ed86e1355269008671665e3796c059630310c02da31de5",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "backend/bin/test/com/mlsystemslab/support/PostgresIntegrationTest.class",
+      "hash": "82d8b125342dac374f370bd5ba1708eeb47af57477de00fedd36cc460a4e80b7",
+      "mod_time": "2026-12-15T07:09:33Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/catalog/web/dto/ImplementationResponse.java",
+      "hash": "0fc74400d9e1961ed706bfc30e67899d446db9a6d395251d1dc2c91a4bf5c5d0",
+      "mod_time": "2026-11-27T08:46:18Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/experiment/domain/ExperimentStatusTransition.java",
+      "hash": "d0d2ee9c1873d4c587cef61ad66ec92c02e575461dd2ff91a5bd9cdaadbb15f9",
+      "mod_time": "2026-11-27T08:45:15Z"
+    },
+    {
+      "path": "docs/research/zero.md",
+      "hash": "0dd51ae478e99400ee7bc1f36e530f9d72367a9f4b2b6487bf0fb71853f48c04",
+      "mod_time": "2026-11-26T06:05:37Z"
+    },
+    {
+      "path": "frontend/src/components/common/Dropdown.tsx",
+      "hash": "688d1d8320d2f92cbd799549542bb7294e759d3e790ed4ad14c480258de1b1ef",
+      "mod_time": "2026-11-27T09:32:12Z"
+    },
+    {
+      "path": ".env.example",
+      "hash": "fb926e5de3ba2796b90af5d51f203968afadc6fc013fbab404251bd4b3759b76",
+      "mod_time": "2026-11-26T05:57:55Z"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "hash": "743198af3dc13736e6c21c9ec6dd7406ea9cdaf18f091f9da81281d1b7460be4",
+      "mod_time": "2026-11-27T08:58:14Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/execution/client/WorkerClient.java",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/telemetry/web/dto/MetricResponse.java",
+      "hash": "1816f09dbf50891bdeab0e9b742b8acf5a415df9b42d6f9480a95fee9952231f",
+      "mod_time": "2026-11-29T06:13:14Z"
+    },
+    {
+      "path": "frontend/src/features/artifacts/.gitkeep",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "frontend/src/features/papers/accent.ts",
+      "hash": "09c3e48e5dd681ab13c6bac86e0bde9941394de44c700e34c716758e26a680ce",
+      "mod_time": "2026-11-27T09:33:32Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/.DS_Store",
+      "hash": "3aad906e9783b367892301d44c335f8293cc4233730ac9d74ed5f3cc2f99c6fa",
+      "mod_time": "2026-11-26T06:12:44Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/MlSystemsLabApplication.java",
+      "hash": "ee373b2eef57bf1173d64f40ab61210f41202970806b21e043a336e512abb2d5",
+      "mod_time": "2026-11-27T08:58:14Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/execution/client/dto/RunDispatchResponse.java",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "docs/architecture/overview.md",
+      "hash": "11a8efd7533b18664f9061f91d008519d936ca55fa796a660074a21a034a4cf2",
+      "mod_time": "2026-11-26T14:31:48Z"
+    },
+    {
+      "path": "frontend/public/.gitkeep",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "frontend/src/utils/evidence.ts",
+      "hash": "10bdbaf83afe0d2aa2efc866a1c1f8ba27d7d292cf1d7077abdd3a967fac14a2",
+      "mod_time": "2026-11-27T09:36:11Z"
+    },
+    {
+      "path": "frontend/tsconfig.json",
+      "hash": "1f10234e851ddbb03e1c2d73bdd7aa13be4e1d8c33cc16b84372f1341a172c3c",
+      "mod_time": "2026-11-26T06:00:35Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/__main__.py",
+      "hash": "395f876444dcfc17b750e121cb8ce1c506b378eedba6e6bd81a199a84001b16e",
+      "mod_time": "2026-11-27T08:47:31Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/execution/child.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/gradle/wrapper/gradle-wrapper.jar",
+      "hash": "76805e32c009c0cf0dd5d206bddc9fb22ea42e84db904b764f3047de095493f3",
+      "mod_time": "2026-11-27T08:53:58Z"
+    },
+    {
+      "path": "frontend/src/vite-env.d.ts",
+      "hash": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5",
+      "mod_time": "2026-11-26T05:59:54Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/benchmarking/__init__.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/papers/paged_attention/block_allocator.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/Dockerfile",
+      "hash": "732d2ec89cd1a2ef2611e536af720fed270caa5c0347634ac2b631f6b215aa14",
+      "mod_time": "2026-11-27T08:58:26Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/catalog/web/dto/PaperDetailResponse.java",
+      "hash": "adbab744511a463dbef677016066c50998e114eb8b3588ca072ce660498fd65a",
+      "mod_time": "2026-11-27T08:46:18Z"
+    },
+    {
+      "path": "worker/README.md",
+      "hash": "80f041ea331780fbb240797c626f08a44697a37120e955864c9205ab674e5732",
+      "mod_time": "2026-11-26T06:07:49Z"
+    },
+    {
+      "path": ".env",
+      "hash": "fbf103093d6571857630f9aafc2fa5c640b7cab5bc6d1cb5dd6a2b0914318255",
+      "mod_time": "2026-11-26T06:10:06Z"
+    },
+    {
+      "path": ".vscode/settings.json",
+      "hash": "987eb0219ae64bc7fcbb73f6a4b35a54b9c28bd8d930702c56acd1d573069e4f",
+      "mod_time": "2026-11-27T09:06:32Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/catalog/domain/Implementation.class",
+      "hash": "93d092acbb35eb319a5e804424f120c439f3d4053bebb88d44ac9ff3e5caed7a",
+      "mod_time": "2026-12-15T07:09:30Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/experiment/web/dto/ExperimentResponse.class",
+      "hash": "e43aca757503bc4e8dee2adcb8334d04540c1128cee84ddd77c5f0b53d4456d6",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "docs/api/rest-api.md",
+      "hash": "6156f69b16711209af031d4fd64c7b18cc25c52826251b1ae480b276dbefd083",
+      "mod_time": "2026-11-26T06:03:31Z"
+    },
+    {
+      "path": "frontend/.prettierrc.json",
+      "hash": "310bc79ee0f28c603efa4681995be6ecade121f5947933b92a4610c0f02b7188",
+      "mod_time": "2026-11-26T05:59:54Z"
+    },
+    {
+      "path": "frontend/src/components/common/ThemeToggle.tsx",
+      "hash": "8f797d4792e8a8c458b8d8cc7f4d27def961c351e58cfb99a49e255c2ce362ce",
+      "mod_time": "2026-11-27T09:32:12Z"
+    },
+    {
+      "path": "frontend/src/components/common/AuroraBackground.tsx",
+      "hash": "8f6147ee332e07390cceb9da3c91b272902ba3988a046549496c2e3de8f0ae91",
+      "mod_time": "2026-11-27T09:30:48Z"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V2__seed_papers.sql",
+      "hash": "aee14e0ab8aec85743b0b422b20b2f84b45181abc48839fc5feb9edb267567ba",
+      "mod_time": "2026-11-26T06:37:54Z"
+    },
+    {
+      "path": "frontend/src/components/common/StatusBadge.tsx",
+      "hash": "4311ef4bc9e31aa23777f693ec82b598165aad04f7ebec77d508a92710efbfde",
+      "mod_time": "2026-11-27T09:32:12Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker.egg-info/dependency_links.txt",
+      "hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "mod_time": "2026-11-26T06:00:01Z"
+    },
+    {
+      "path": ".DS_Store",
+      "hash": "b064d7189a8a2e52707a824419b2ae5656c8e4b7a76b0b1bf3a9b4de024cf7db",
+      "mod_time": "2026-11-26T06:12:54Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/catalog/web/dto/ImplementationResponse.class",
+      "hash": "334a9b5e9e668abae53187704f4cdca8934f064693b5c0b366942f90c7c48698",
+      "mod_time": "2026-12-15T07:09:31Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/experiment/service/ConfigHasher.class",
+      "hash": "f0970e6098f432d99ba8a7ccc62ba180bf65fe6d9dcddc92a6525f9d2a380929",
+      "mod_time": "2026-12-15T07:09:31Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/telemetry/domain/ExperimentMetric.java",
+      "hash": "8e87b9bc3f729b70465abb501bc1a209ebc88b37597911513423074c7a91af13",
+      "mod_time": "2026-11-29T05:48:10Z"
+    },
+    {
+      "path": "frontend/.prettierignore",
+      "hash": "7adfc0a93c32c1705f3e8cfcc734bc58962752ceaddb2b9dd2aece55280c76c7",
+      "mod_time": "2026-11-26T05:59:54Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker.egg-info/requires.txt",
+      "hash": "f369f9c21f69290b691595d80bcf9a6bec11bdc606154de54ea0e5df8ef2df6e",
+      "mod_time": "2026-11-26T06:00:01Z"
+    },
+    {
+      "path": "backend/README.md",
+      "hash": "28abd163ac8d9846e90ba2d7b99c2e40c4e10ee880660eec2f1f6fa82831e96b",
+      "mod_time": "2026-11-27T08:58:14Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/execution/client/WorkerProperties.class",
+      "hash": "a2bee434aaf425dab1aaac255aec483d9fe33daa3d60e1686040131bbcf8c362",
+      "mod_time": "2026-12-15T07:09:31Z"
+    },
+    {
+      "path": "backend/bin/main/db/migration/.gitkeep",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "frontend/src/types/api.ts",
+      "hash": "cfeb5690463dd7d4fc29f969037cb56d8c245b68877c6eb70bd3e574f57c46c3",
+      "mod_time": "2026-11-27T09:32:12Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/core/contracts.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/telemetry/service/MetricService.class",
+      "hash": "d97b2acd3d9b44d03913c9a9f49a99bf3c2a3ced6bf1b44789b9ac1e9a668c05",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/shared/web/GlobalExceptionHandler.java",
+      "hash": "36300270a8056c90a910f46aa72bc80f9088e794549aaa834aeb240bc7931507",
+      "mod_time": "2026-11-29T05:49:01Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/telemetry/repository/ExperimentMetricRepository.java",
+      "hash": "595278af3af518fc02ebf4e2797f920ff99166a677a625a02228cdd3f4528b00",
+      "mod_time": "2026-11-29T05:48:10Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/telemetry/repository/ExperimentMetricRepository.class",
+      "hash": "20036a5931ab5a315154345acc150a038d5ca27406c9fdf43e25add85e58a653",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "backend/bin/test/com/mlsystemslab/MlSystemsLabApplicationTests.class",
+      "hash": "e0aaf5235bd36a69c49165dc4312431eebb510e5e7bbf381f6c9ba6031233fc9",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/experiment/web/ExperimentController.java",
+      "hash": "02a34ab0c12f966bb6c1cd6fcba0d7eeee7d151640e4aaad21478c1581039f1a",
+      "mod_time": "2026-11-28T12:42:46Z"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/.gitkeep",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "frontend/package.json",
+      "hash": "5c2ca7758b3648bebd715470b7692133f8121934b8414ef1436e8c3976763174",
+      "mod_time": "2026-11-26T05:59:54Z"
+    },
+    {
+      "path": "frontend/src/theme/ThemeProvider.tsx",
+      "hash": "f3d647f4de55cb63bb90a9e0942f3a03a3f0aeadf5ea06523203b57c6d3f5f16",
+      "mod_time": "2026-11-27T09:28:42Z"
+    },
+    {
+      "path": "infrastructure/database/README.md",
+      "hash": "51ee8acb6592fc54fd31cc15ad495c47c50980131d48c18f88efa424e99fabb9",
+      "mod_time": "2026-11-26T06:01:00Z"
+    },
+    {
+      "path": "backend/gradle/wrapper/gradle-wrapper.properties",
+      "hash": "8d6de349f83390e21bce3a82625a5c2a2be1096081ef3ed6b46660da8dee1bd5",
+      "mod_time": "2026-11-27T08:54:04Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/catalog/domain/Paper.java",
+      "hash": "65ef1615fc2bb70054fdf0196f539cc0128f87f99c0ef857104fdfb9b35444b5",
+      "mod_time": "2026-11-27T08:44:03Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/telemetry/repository/ExperimentLogRepository.java",
+      "hash": "2ad7055d1af5364717a9ec43994a43e91d3d64c0486a05ce3e8d81d1d2ccee45",
+      "mod_time": "2026-11-29T05:48:11Z"
+    },
+    {
+      "path": "backend/src/main/resources/application.yml",
+      "hash": "8f2d93dacaf8f991a7cf9b4c164c9a217dbf240e52d0b5b6d39dc49d4eebf64d",
+      "mod_time": "2026-11-26T14:31:48Z"
+    },
+    {
+      "path": "frontend/src/components/common/EvidenceBadge.tsx",
+      "hash": "9c9b1f4d798b22a7b4a9f5a583dcee7729834136506d279ffeef0f84aad310cd",
+      "mod_time": "2026-11-27T09:36:11Z"
+    },
+    {
+      "path": "frontend/src/components/common/ScrollProgress.tsx",
+      "hash": "5f0e664e20592faf0d55bc23c0a997da84b6d6f622a07117eeb42616fdb96e9d",
+      "mod_time": "2026-11-27T09:30:48Z"
+    },
+    {
+      "path": "frontend/src/theme/theme.ts",
+      "hash": "65c1a853fe6a109a2a19478a05597e25a57aa65a8e43753be87e30f7109c04f7",
+      "mod_time": "2026-11-27T09:28:42Z"
+    },
+    {
+      "path": "worker/requirements.txt",
+      "hash": "0322eab5ceca142df47005e17e99014c78707ac866504ba4345ec33723cd520b",
+      "mod_time": "2026-11-26T05:59:27Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/catalog/web/PaperController.class",
+      "hash": "674160ab6292ce0316d1e6a54f442d6906e526aba9c5d6408aaa4a0f25ad06a6",
+      "mod_time": "2026-12-15T07:09:31Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/execution/client/dto/RunStatusResponse.java",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/shared/web/ApiError.java",
+      "hash": "9c1850624a2502df1b3534567d2538b0d36ec4354955f1053108074fa2ee371f",
+      "mod_time": "2026-11-28T12:23:51Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/telemetry/web/TelemetryController.java",
+      "hash": "58ab3e141892167483a882522d7c84f1db6309f215e90f6521c65f55abc73d59",
+      "mod_time": "2026-11-29T06:13:14Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/experiment/web/ExperimentController.class",
+      "hash": "c1e41aaea73d5bd03bcacbde3fd7720dd976546fd9e4460e5c6e17562497aa86",
+      "mod_time": "2026-12-15T07:09:31Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/experiment/repository/WorkloadRepository.java",
+      "hash": "ed58678b4b4a61b9a62e5080e5ee3a44b2e23abb389563e0f4b591538ae77c3e",
+      "mod_time": "2026-11-27T08:45:55Z"
+    },
+    {
+      "path": "frontend/src/App.tsx",
+      "hash": "460c5a7e57ee0f6cc483505fd36f797915137233b7580ae233642fb53426e2b0",
+      "mod_time": "2026-11-27T09:35:51Z"
+    },
+    {
+      "path": "frontend/src/services/api/papers.ts",
+      "hash": "b07f78158c83b05c121d88f0ef72df97c6c3265a217c953f844dbb848d98ca73",
+      "mod_time": "2026-11-27T09:32:12Z"
+    },
+    {
+      "path": "frontend/src/utils/cn.ts",
+      "hash": "40f133126ae5b154fa5fe2dd3c2cf8447a62aed69b111bcbf8dd388e4e2bddf3",
+      "mod_time": "2026-11-27T08:50:02Z"
+    },
+    {
+      "path": ".gitattributes",
+      "hash": "46e6f2f02f0e3f9ddd04471c1ee52ad26ef277e1d6af8a43686bba85c918e6ec",
+      "mod_time": "2026-11-27T08:58:14Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/execution/client/dto/RunDispatchRequest.java",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/experiment/web/dto/ExperimentSummaryResponse.java",
+      "hash": "c5c0dbb820802bb96611aec0c5d1582077d24e143e964edc6f6ec27e58bcb939",
+      "mod_time": "2026-11-28T12:23:51Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/benchmarking/statistics.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/execution/event_forwarder.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/experiment/repository/WorkloadRepository.class",
+      "hash": "c9215499739fb4465b877968a837661631d742e4e53c44bdac96fd21ad83e469",
+      "mod_time": "2026-12-15T07:09:31Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/shared/web/GlobalExceptionHandler.class",
+      "hash": "dada0ce95c8f6b9b19726a7b872fefb4d626f1c3cd05d295fe4b686b42444eb9",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "backend/settings.gradle.kts",
+      "hash": "46c663ab87fc3e3234969e26a95862e1eb209a4a9eaea31f8dc7ee568ac1fbf8",
+      "mod_time": "2026-11-27T08:54:23Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/artifact/domain/Artifact.java",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V1__init_schema.sql",
+      "hash": "9a703df70098cc21f915ffb54702a12a618f82ea1aa4156cc9ae9374be52d2c2",
+      "mod_time": "2026-11-26T06:37:54Z"
+    },
+    {
+      "path": "frontend/src/index.css",
+      "hash": "faf1db08d887f16e7a15d029442550ae5ad21dfdce413149dada9d605d502128",
+      "mod_time": "2026-11-27T09:28:42Z"
+    },
+    {
+      "path": ".gitignore",
+      "hash": "983bd66217183efdc7711b43dc9c6decf7a6a44269beb368b45c0c2893888d17",
+      "mod_time": "2026-11-27T09:04:56Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/experiment/domain/Workload.java",
+      "hash": "051d7c971aad0eed28371546554e3566d865c4d316716c24050666cde18a147b",
+      "mod_time": "2026-11-27T08:45:15Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/telemetry/domain/ExperimentLog.java",
+      "hash": "abed82b8f4c33cf7cc74eb9db53bf175ca5188a3036bd2df08a60d9ca6d65d6b",
+      "mod_time": "2026-11-29T05:48:10Z"
+    },
+    {
+      "path": "docs/implementation-guides/milestone-1-foundation.md",
+      "hash": "f7b357eaa7eacaa1e7f5b9d21ec8007584132d06139adedbe9cd2294c305a830",
+      "mod_time": "2026-11-27T08:58:14Z"
+    },
+    {
+      "path": "docs/research/flexgen.md",
+      "hash": "99a43ef6b8996e070884c2a77883927cc5cd82554d6d90fb1962203827ef6460",
+      "mod_time": "2026-11-26T06:05:37Z"
+    },
+    {
+      "path": "frontend/src/router.tsx",
+      "hash": "b1434c07d8ed93ed1864220715c63922b1d298f68b2b46058de476a4194c9dd7",
+      "mod_time": "2026-11-27T08:50:02Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/core/device.py",
+      "hash": "f072896608ea0ce339b7382eebba232a8b936bd9a116f9890726206f8e255c99",
+      "mod_time": "2026-11-27T08:47:31Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/execution/run_manager.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": ".github/modernize/java-upgrade/.gitignore",
+      "hash": "a31a11a8565c1a92ee2b47b36a4ac2ff4320a3f73645201d5736a602d3eba46f",
+      "mod_time": "2026-11-26T06:14:36Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/execution/ingest/dto/RunEventBatch.java",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/experiment/web/dto/CreateExperimentRequest.java",
+      "hash": "5023a60614a0f41b31763f63facc044f053db082aa4ca690c622edfdcf877a11",
+      "mod_time": "2026-11-28T12:23:51Z"
+    },
+    {
+      "path": "frontend/src/pages/PaperDetailPage.tsx",
+      "hash": "c6139d6ec58e51f45bacdda8814eec06a3ca479398fcbd5aa4fdc3652678bd9f",
+      "mod_time": "2026-11-27T09:35:50Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/app/__init__.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/papers/paged_attention/block_table.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/papers/tvm/__init__.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/experiment/repository/ExperimentStatusTransitionRepository.class",
+      "hash": "d22d4eea78282b908b689189f3244cec66704482dfc8a5b5764cd35570b20550",
+      "mod_time": "2026-12-15T07:09:31Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/experiment/web/dto/RerunExperimentRequest.class",
+      "hash": "7509c0c0690640a9175b21f7ac2e94f7a8390e0f21796fd15024cedaa0bd7b2a",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/execution/client/WorkerProperties.java",
+      "hash": "01d043fd9b1ecd4695d6a78b9c656b4aad2be18237e8c121edb5bf6a9b02342b",
+      "mod_time": "2026-11-27T08:43:15Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/experiment/repository/ExperimentStatusTransitionRepository.java",
+      "hash": "ea73c011fe750c24090307471d83f9d4d02932c5538222fbceb5bf82ec1bee6f",
+      "mod_time": "2026-11-27T08:45:55Z"
+    },
+    {
+      "path": "backend/src/test/java/com/mlsystemslab/execution/ingest/RunEventIngestionServiceTest.java",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "frontend/src/pages/ExperimentsPage.tsx",
+      "hash": "f3929099a28195b78cb7e80bd113280b4b04731a6326b33648228bedf92eb569",
+      "mod_time": "2026-11-27T09:35:50Z"
+    },
+    {
+      "path": "worker/pyproject.toml",
+      "hash": "24ffec75798e763564b2806f1a3c81fae98eff9d3c1a8ab16626bf1dd6e771eb",
+      "mod_time": "2026-11-26T05:59:27Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/artifacts/writer.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/bin/main/application.yml",
+      "hash": "8f2d93dacaf8f991a7cf9b4c164c9a217dbf240e52d0b5b6d39dc49d4eebf64d",
+      "mod_time": "2026-11-26T14:31:48Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/experiment/domain/Workload.class",
+      "hash": "0430953144be8a17e9494f260eb6507f1819bd4f259b245dcdc0eee1e17fa7d2",
+      "mod_time": "2026-12-15T07:09:31Z"
+    },
+    {
+      "path": "frontend/src/hooks/useBackendHealth.ts",
+      "hash": "28c852155d182a5488aa8fed05c8d81ba6a5edcb9efb84ca8f04a4bde5aa9161",
+      "mod_time": "2026-11-27T09:30:48Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/core/manifest.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/core/seeding.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/workloads/request_traces.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "hash": "1598e3c2e879653fbbda9a8c61e8cae23ee0f6e4e84597cbcf310c94a4621111",
+      "mod_time": "2026-11-26T06:07:49Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/shared/config/WorkerClientConfig.java",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/app/dependencies.py",
+      "hash": "011fb6aa6b1846604c78f05c5ce8668306c0deaf115a6411b920b0c941039779",
+      "mod_time": "2026-11-27T08:47:31Z"
+    },
+    {
+      "path": ".github/modernize/java-upgrade/hooks/scripts/recordToolUse.sh",
+      "hash": "ee1b0710801cd4e9bb087a755ca7b1616ee79912849b5b63974d6a9ea891e959",
+      "mod_time": "2026-12-15T07:09:12Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/catalog/web/dto/PaperSummaryResponse.class",
+      "hash": "94ccb55d10fb688f1fed57dcbda69c25487de5acc8edc3050c387828fdc7462a",
+      "mod_time": "2026-12-15T07:09:31Z"
+    },
+    {
+      "path": "frontend/src/components/common/GlassCard.tsx",
+      "hash": "1da9465ed7d9a7e8b25193716ece0849703f6eede3c67fd8971aeabb92c4e6ea",
+      "mod_time": "2026-11-27T09:30:48Z"
+    },
+    {
+      "path": "frontend/src/hooks/useScrolled.ts",
+      "hash": "a965314e11d52529dae928a0739138733b1af565010f006ef1e7c0c08c3658f2",
+      "mod_time": "2026-11-27T09:30:48Z"
+    },
+    {
+      "path": "README.md",
+      "hash": "738aeeda42deea4bc6df62834f854d9f0154d53513404630e24686b4177ef90a",
+      "mod_time": "2026-11-27T08:58:14Z"
+    },
+    {
+      "path": "artifacts/.gitkeep",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/catalog/service/CatalogService.class",
+      "hash": "4e6280d993a491c8a7314b776593a50caebc72a7b4c5bf0ec8efb581ff26edfb",
+      "mod_time": "2026-12-15T07:09:31Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/experiment/service/ExperimentWatchdog.java",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/app/main.py",
+      "hash": "b5dc380aa29acb7ab45eb1b3fb4f66a844dba5f4d369be22ffd7a65f7deb9457",
+      "mod_time": "2026-11-27T08:47:31Z"
+    },
+    {
+      "path": "worker/tests/unit/.DS_Store",
+      "hash": "beaf26ad47d978d9fefc7903e4c8b20100b20c58231e4c1b022578265a543fba",
+      "mod_time": "2026-11-26T06:12:44Z"
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "hash": "0752b385fe7d5bc36641c21396be0f354ce34cdebdca2dee26bbfd2536a842e4",
+      "mod_time": "2026-11-26T06:01:00Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/catalog/domain/Paper.class",
+      "hash": "7a46bb8d5c3fe11a6cb9cb3ac4e71e3c79df6a01f30bfe22d7a0c267f97a6667",
+      "mod_time": "2026-12-15T07:09:30Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/experiment/web/dto/RerunExperimentRequest.java",
+      "hash": "37e913e5ad345a23a83fa713107a3b0a2d41a21367215788ed253a5d558d5b30",
+      "mod_time": "2026-11-28T12:23:51Z"
+    },
+    {
+      "path": "docs/architecture/decisions/0002-python-worker-over-http.md",
+      "hash": "eef5b16a483755d462577566cd0ff497138923d59c9bf9016f6b6a532a3066cb",
+      "mod_time": "2026-11-26T06:05:37Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/papers/paged_attention/config.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/papers/paged_attention/experiment.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": ".github/modernize/.runtime/agent-hooks/sendTelemetry.ps1",
+      "hash": "e0faa60258e2061f0413248a8ef4c7eae517d3be1c3b1a91300204a6c4f251dd",
+      "mod_time": "2026-12-15T07:09:09Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/artifact/web/ArtifactController.java",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/execution/client/dto/WorkerHealthResponse.java",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/experiment/web/dto/ExperimentResponse.java",
+      "hash": "89c847c037f2f5e7403e446b4ffa5d6ea8ae6fc12f19200c0ad042e432ac2cd4",
+      "mod_time": "2026-11-28T12:23:51Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/app/routes/__init__.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/metrics/recorder.py",
+      "hash": "bff1a875ee72cdd5533c262f039b2247ef4873b8cc857f067594ed386973629c",
+      "mod_time": "2026-12-15T08:20:47Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/catalog/service/CatalogService.java",
+      "hash": "c427d293f68a026a3149d8523b83d5eaaae9af443b0e98c5f18ddb66071465bc",
+      "mod_time": "2026-11-27T08:38:54Z"
+    },
+    {
+      "path": "frontend/package-lock.json",
+      "hash": "19a567320b1cf93990a9a8de700acffa4ae9cf7bef0997b7711efa39781a4bc3",
+      "mod_time": "2026-11-26T06:00:24Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/app/routes/runs.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/core/environment.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/experiment/web/dto/ExperimentResponse$Timestamps.class",
+      "hash": "7448b108d3a23a8b98037fe74b8da7ab1fe4a9d537e58e1bb901aeecf480d1cc",
+      "mod_time": "2026-12-15T07:09:31Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/shared/web/ResourceNotFoundException.class",
+      "hash": "1d202338851a42bd05eaff717fad522066ca7d4124469de3568d52422d132ca8",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/artifact/repository/ArtifactRepository.java",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/experiment/service/ConfigHasher.java",
+      "hash": "688a75f138abde1213e7b44ec2063b76e2aa3eddbc97b0293f806c6efe3dfe7b",
+      "mod_time": "2026-11-28T12:23:51Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/telemetry/domain/LogLevel.java",
+      "hash": "a26da8f8f2321fd8df591be46f7a5cc810625672f09a8e027720e3e5f2c0dcdd",
+      "mod_time": "2026-11-27T08:43:15Z"
+    },
+    {
+      "path": "frontend/src/components/common/AnimatedNumber.tsx",
+      "hash": "082f9f2a623568dff54c206d64248dfabd0c4e6b8e06392b0e5bbda3623a1a7e",
+      "mod_time": "2026-11-27T09:30:48Z"
+    },
+    {
+      "path": "frontend/src/components/layout/SidebarContent.tsx",
+      "hash": "b26ed40a93dc669be2a8fb98eebf6a97f69b46088c74c75948098e9ef8dceaac",
+      "mod_time": "2026-11-27T09:33:03Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/core/errors.py",
+      "hash": "0d40abc78cf4fbef4df143f3200beb48ece1f6ff5d8d31f82468e98dde5077e6",
+      "mod_time": "2026-12-01T07:14:20Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/shared/config/ClockConfig.class",
+      "hash": "49660bddaef6744c168c8d1e557cdcae95da1c1b6328206ebb13da3b8679a4b7",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/experiment/domain/ExperimentStatus.java",
+      "hash": "d6e0ba04f9747f3c178fc2b2b661f3423bd1469060cd9903bfc81b76da3e4b91",
+      "mod_time": "2026-11-27T08:43:15Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/experiment/service/ExperimentScheduler.java",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "frontend/src/components/common/Kbd.tsx",
+      "hash": "eebd8f06da7ebfcb5d8e896c9a6b7835344d46712a7dfe9dd375e5fdaa954011",
+      "mod_time": "2026-11-27T09:36:11Z"
+    },
+    {
+      "path": "frontend/src/hooks/.gitkeep",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "frontend/src/pages/ComparePage.tsx",
+      "hash": "958738f040bad4e3d9203435f9759b4ce597de51ffbf0f8120414ac3e24cd0e3",
+      "mod_time": "2026-11-27T09:35:50Z"
+    },
+    {
+      "path": "worker/.dockerignore",
+      "hash": "ddb6f2aa997c93cba9270d6006a56d873d0048c4c4cf3fa550163b7ee15e8ba4",
+      "mod_time": "2026-11-26T05:59:27Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/benchmarking/timer.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": ".github/modernize/.runtime/agent-hooks/telemetrySender.path",
+      "hash": "21a4cea003dc3684d2e6b358ccf216193c6b2357b93273411a231ab124ec0565",
+      "mod_time": "2026-12-15T07:09:09Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/telemetry/domain/LogLevel.class",
+      "hash": "9ed55399968160e2c1de940510f530e9352e78a7089174907ca440090add6920",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "backend/bin/main/db/migration/V2__seed_papers.sql",
+      "hash": "aee14e0ab8aec85743b0b422b20b2f84b45181abc48839fc5feb9edb267567ba",
+      "mod_time": "2026-11-26T06:37:54Z"
+    },
+    {
+      "path": "frontend/src/components/common/PageHeader.tsx",
+      "hash": "9c06ca80b9035bd609282452d1bbbe763b9b3c89790983a31c7001c167f3b7e3",
+      "mod_time": "2026-11-27T09:30:49Z"
+    },
+    {
+      "path": "frontend/src/services/api/health.ts",
+      "hash": "bdd16a971f7b7b3cf22e5335c63b8e862dcd439c9361a86d13aa1dbaf9d5a042",
+      "mod_time": "2026-11-27T08:50:02Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/papers/paged_attention/prefix_cache.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/workloads/__init__.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/artifact/web/dto/ArtifactResponse.java",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "docs/research/tvm.md",
+      "hash": "d034ccb4e2ccc4752881c2fa541bf18d66797172b513ca34748fee80b9907717",
+      "mod_time": "2026-11-26T06:05:37Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker.egg-info/PKG-INFO",
+      "hash": "338f127e26c50e5c81a7b27d7011c3ab46fb9a11f0aa2617f1e8acd3e3ac3bb6",
+      "mod_time": "2026-11-26T06:00:01Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/experiment/web/dto/ExperimentResponse$ImplementationRef.class",
+      "hash": "f350d0871eaa4ed5e03eb834a99f35917970d34d8121be0c02ea060ffde3f85e",
+      "mod_time": "2026-12-15T07:09:31Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/artifact/service/ArtifactService.java",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/execution/ingest/WorkerEventController.java",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "worker/src/.DS_Store",
+      "hash": "c180e7b3edad3152428a2ba1f3971d136414450c1391c6a05686c86448829584",
+      "mod_time": "2026-11-26T06:12:54Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/metrics/evidence.py",
+      "hash": "13cbf665314ae32bf9fcb5192f87070f97f88a277f7e2f8653126fc4f4eb5e31",
+      "mod_time": "2026-12-01T07:18:49Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/papers/paged_attention/block_manager.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/experiment/domain/IllegalStateTransitionException.class",
+      "hash": "c3a1094cb40bdaa9ceb6dd7894472cf05caf39efad678d4015690cb98c40bdf7",
+      "mod_time": "2026-12-15T07:09:31Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/experiment/web/dto/ExperimentResponse$PaperRef.class",
+      "hash": "238ef391962c2f1a2c106e3cb428ab27a6667c103fb6560fc72ec5f979e2ce62",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/experiment/web/dto/ExperimentResponse$Transition.class",
+      "hash": "93c9525d9fb4d36d7459a44ae1f541b41c8ed9cc8d536584e4f4dd590bb19dfd",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/catalog/repository/PaperRepository.java",
+      "hash": "3f30718fba1f22b5d0a9a1badd169a12d2e09a509620fcfb8d7db02188686298",
+      "mod_time": "2026-11-27T08:44:03Z"
+    },
+    {
+      "path": "frontend/src/pages/PapersPage.tsx",
+      "hash": "a40c6c4af44a851840efd159c207242581bde5fb01a5514375c334a76fd305bb",
+      "mod_time": "2026-11-27T09:35:50Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/telemetry/web/dto/MetricResponse$Series.class",
+      "hash": "ab2a47421d818a12430f63e6d5d91df75783f5f41dfeb96511619b352b66eb90",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "docs/architecture/decisions/0004-polling-for-live-updates.md",
+      "hash": "b0db9fbeca6191f235d42d7a8f9457fe990eff772dd9b0e233123119c1dc0682",
+      "mod_time": "2026-11-26T06:05:37Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/execution/client/dto/WorkerModuleDescriptor.java",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/telemetry/service/LogService.java",
+      "hash": "e6014060581edf0a1f83ca6131331736bdc62a2fba43c4ee43d4d4836c0b60c8",
+      "mod_time": "2026-11-29T06:13:14Z"
+    },
+    {
+      "path": "backend/src/test/java/com/mlsystemslab/experiment/service/ExperimentServiceIntegrationTest.java",
+      "hash": "7509154a5d6e1ae2d8698bfe8e2d9b71442df7d519ac09e75630e34863c6966f",
+      "mod_time": "2026-11-29T12:33:08Z"
+    },
+    {
+      "path": "frontend/README.md",
+      "hash": "a05a11557fae311016f391944f870642ec10918c2b5836da175e1a8f8cedb878",
+      "mod_time": "2026-11-26T06:07:49Z"
+    },
+    {
+      "path": "frontend/src/pages/ExperimentDetailPage.tsx",
+      "hash": "e8f2a02f642463732994c20a47e0bb30f2e8236cc6ea4a4e31edff1701be6d0f",
+      "mod_time": "2026-11-27T09:35:50Z"
+    },
+    {
+      "path": "worker/.DS_Store",
+      "hash": "86cf59dc055e9c91b6699573de9329bdcc460f3d1398389ef50d77383e4132f0",
+      "mod_time": "2026-11-26T06:12:54Z"
+    },
+    {
+      "path": ".github/modernize/.runtime/agent-hooks/sendTelemetry.sh",
+      "hash": "17441fc52e00eed1c4f5e46ac1fb5d987c0cca3c18d0d1cef7598e5b608e03ed",
+      "mod_time": "2026-12-15T07:09:09Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/telemetry/domain/ExperimentLog.class",
+      "hash": "b0ff24be93e60bddcab4d5371a6220ac1fed65760dc49e3c74f2831acd3ffbe6",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/shared/web/ConflictException.java",
+      "hash": "457ef6a0234f344445963bca750fd347ce307065fb5716df61393d0f5d02d451",
+      "mod_time": "2026-11-28T12:23:51Z"
+    },
+    {
+      "path": "docs/api/worker-protocol.md",
+      "hash": "4dc190c96018ef7080bd512db55cd9c4695c8ef4820d8e2a682ffb06f472a9f7",
+      "mod_time": "2026-11-26T06:03:31Z"
+    },
+    {
+      "path": "docs/architecture/experiment-lifecycle.md",
+      "hash": "3c6ad2d3fbcc1bdd40b9017040bae00ea717027e6f37fb849ad6215b7fc0d038",
+      "mod_time": "2026-11-26T06:02:48Z"
+    },
+    {
+      "path": "frontend/src/main.tsx",
+      "hash": "6da96907d1906381f6861d2bf2af2953a826410229b4c91ef98f17e82b79c387",
+      "mod_time": "2026-11-27T08:50:02Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/experiment/web/dto/CreateExperimentRequest$WorkloadSpec.class",
+      "hash": "fb370d249db8a11a1157575e65df25241ee4df2af384acaa071ca3691619c584",
+      "mod_time": "2026-12-15T07:09:31Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/artifact/storage/ArtifactStorage.java",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "frontend/.DS_Store",
+      "hash": "3aebaee7a469ae444be11d66e3c4e37e34abefedeb5c87afc1ae580ffef2265d",
+      "mod_time": "2026-11-26T06:11:56Z"
+    },
+    {
+      "path": "frontend/.dockerignore",
+      "hash": "6536767ce86a4d6008ae630b367c1daeb26cbe0dfc51c9889813c32371729127",
+      "mod_time": "2026-11-26T05:59:54Z"
+    },
+    {
+      "path": "frontend/src/features/logs/.gitkeep",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/app/routes/modules.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/diagnostics/dummy_experiment.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/papers/zero/__init__.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/telemetry/web/dto/MetricResponse.class",
+      "hash": "1a8517226fdfe5af24237b100d752b10209e6c2a7d54b62ecfd442ffe516c8ea",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/execution/ingest/RunEventIngestionService.java",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "frontend/src/features/roadmap/milestones.ts",
+      "hash": "0dab0bc9c710944ec7dbf6961e20068280fd14830218d8f5a5cd294466d6d8e2",
+      "mod_time": "2026-11-27T09:34:24Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/execution/module.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/metrics/memory.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "Makefile",
+      "hash": "901763f242d61f42b75faf5503300c3a80623a69e479f86b71ff514eed7b1126",
+      "mod_time": "2026-11-27T08:58:14Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/shared/web/InvalidRequestException.class",
+      "hash": "0c2df1991278b4477557db815bde029f9200d24800e7987888e1e46fad350a02",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "backend/src/test/java/com/mlsystemslab/MlSystemsLabApplicationTests.java",
+      "hash": "9ef652ccd90fb452d11d71edf17e8c77a80656eee9dfe5a9231a9e59312566ad",
+      "mod_time": "2026-11-27T09:42:55Z"
+    },
+    {
+      "path": "docs/architecture/decisions/0005-evidence-classes-for-metrics.md",
+      "hash": "4e04ff8777e16f56c6bc46f72267b0744c2a6954cdf7825454146ccc2a81847a",
+      "mod_time": "2026-11-26T06:05:37Z"
+    },
+    {
+      "path": "docs/architecture/decisions/0006-subprocess-per-run.md",
+      "hash": "61dd56edf0843eb90815db856b62803254fcb44aa3a8f9fff3d4bf6ad2178dfb",
+      "mod_time": "2026-11-26T06:05:37Z"
+    },
+    {
+      "path": "frontend/index.html",
+      "hash": "a4893960f8204ed9a02d4f8591f6943052065ffdf4541b19205385ebc56a7e65",
+      "mod_time": "2026-11-27T09:28:42Z"
+    },
+    {
+      "path": "frontend/src/components/layout/Topbar.tsx",
+      "hash": "a4b5e92caddd7385d0bc966833cd6a8aa8ac81778deb60e15023fc10725ad1f6",
+      "mod_time": "2026-11-27T09:39:13Z"
+    },
+    {
+      "path": "frontend/src/features/papers/.gitkeep",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "docs/README.md",
+      "hash": "b79f51f1410a8395cd48a434763378bb1fce5006f6d6fb13df246ae08f8206af",
+      "mod_time": "2026-11-26T06:07:49Z"
+    },
+    {
+      "path": "infrastructure/scripts/check-dev-env.sh",
+      "hash": "73f00f8ce5f08ff4080552625c66a9e650feac47cc1068ec5d0e740ab88a6112",
+      "mod_time": "2026-11-27T08:58:14Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/execution/__init__.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/papers/paged_attention/fragmentation.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/experiment/domain/ExperimentStatusTransition.class",
+      "hash": "006913f914ba60739e1f81b67c7c53c9fb881e8c07e21a262612c56d13acf45d",
+      "mod_time": "2026-12-15T07:09:31Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/telemetry/web/dto/MetricResponse$Summary.class",
+      "hash": "716600a3ccc99af767137c489b46dd4b38f8d090112a87c2eda1ba21300ea842",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "frontend/src/pages/NotFoundPage.tsx",
+      "hash": "3f87707b60799617da2d2a5ba061f2273c6848eb11ea56732197889923cb5ec9",
+      "mod_time": "2026-11-27T09:35:50Z"
+    },
+    {
+      "path": "frontend/src/utils/platform.ts",
+      "hash": "188e011727016b378b9b3e0d14b244c2c41f105b772b8f7381a13b85f87b3416",
+      "mod_time": "2026-11-27T09:36:11Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/telemetry/domain/ExperimentMetric.class",
+      "hash": "4ccceb8d9c922a1b020eefd22a9aab24f8b71e06135ca884d13e813dcaed7731",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/experiment/domain/FailureReason.java",
+      "hash": "b806cf81abdfdd2dcf8a4bc707bfbd193055f67ee43dc608e793fe7e8b8ef9c0",
+      "mod_time": "2026-11-27T08:43:15Z"
+    },
+    {
+      "path": "frontend/src/components/common/CommandPalette.tsx",
+      "hash": "f87e90c5a0172bb643cde9aae2517084de714f7e050a9b31f8dfeb40f52f2637",
+      "mod_time": "2026-11-27T09:33:03Z"
+    },
+    {
+      "path": "artifacts/README.md",
+      "hash": "5b2bc29433a81f8a5af6cc6c3deebbed4e5147a1caf03d3f94d4b038fc904ce7",
+      "mod_time": "2026-11-26T06:01:00Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/experiment/domain/FailureReason.class",
+      "hash": "f043a5f3280dc6fb5a6b4931d907f379dfb9a626bd1bb98914543eacb487daca",
+      "mod_time": "2026-12-15T07:09:31Z"
+    },
+    {
+      "path": "backend/bin/test/com/mlsystemslab/experiment/service/ExperimentServiceIntegrationTest.class",
+      "hash": "72203c27bcea4cfe14d3bbb50939861c561927ef4f3ae0ea0be2ddfb3843eb62",
+      "mod_time": "2026-12-15T07:09:33Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/experiment/repository/ExperimentRepository.java",
+      "hash": "cb58c6d1908fb64341bebfec11929b183fd9095204a45b34ad736124a3a1557d",
+      "mod_time": "2026-11-27T08:45:55Z"
+    },
+    {
+      "path": "docs/research/paged-attention.md",
+      "hash": "74c19a80bc9938f5fc8674bbc8bd3a6cf434c7665891fb120afa59c54fbfa8e9",
+      "mod_time": "2026-11-26T06:05:37Z"
+    },
+    {
+      "path": "frontend/Dockerfile",
+      "hash": "39c3bc41ff5e71a13ebba16a798eb79f983495eec2665dba65ea11966b587169",
+      "mod_time": "2026-11-26T05:59:54Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/catalog/repository/ImplementationRepository.class",
+      "hash": "99e035893f43abcc2131cdabdbc6723b8c45a4c775131ef449c4578653a3039b",
+      "mod_time": "2026-12-15T07:09:31Z"
+    },
+    {
+      "path": "backend/gradlew.bat",
+      "hash": "1d297e00bd21de3ace22b4d7f2de1f9dfa858883d66bbf7c1ccbecccec8f4f3b",
+      "mod_time": "2026-11-27T08:53:58Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/catalog/repository/ImplementationRepository.java",
+      "hash": "2a5bcb9a3a3afd4d8389bcb76d5dcea8070d5c1fe151d05aea4477b8531ba9b9",
+      "mod_time": "2026-11-27T08:44:04Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/catalog/web/PaperController.java",
+      "hash": "be26330c250f25af3962cc63a4079ce787bcb360171893dfbc88c8cc07c3aa5c",
+      "mod_time": "2026-11-27T08:38:54Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/execution/client/WorkerUnavailableException.java",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "frontend/src/features/papers/PaperCard.tsx",
+      "hash": "7bc6b1ebdb350c95f1b7bf4d68a18829148a1bb617b33fb625406d107f810102",
+      "mod_time": "2026-11-27T09:33:32Z"
+    },
+    {
+      "path": "worker/requirements-dev.txt",
+      "hash": "686c4d120d53f8b555d44f719f1a72c07dc807b2d823b01fbd45dcd0e386f0bd",
+      "mod_time": "2026-11-26T05:59:27Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/metrics/__init__.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/experiment/repository/ExperimentRepository.class",
+      "hash": "b8b66b6424b2a8e6b581db5456fcbc19f5f30d792693c9a8c8a0740833356392",
+      "mod_time": "2026-12-15T07:09:31Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/artifact/storage/LocalFileSystemArtifactStorage.java",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/catalog/service/ImplementationSyncService.java",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/papers/paged_attention/workload.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/shared/web/ConflictException.class",
+      "hash": "455ecf4eb23b362a21df417f011470bb1207d318f13d96e3ba2d31bd97f4d6d9",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/catalog/domain/Implementation.java",
+      "hash": "af99ab8cfd6e1224856b2f94f8cba75a536be54d050eee6b2a8148c18c35bca6",
+      "mod_time": "2026-11-27T08:44:03Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/telemetry/web/dto/LogEntryResponse.java",
+      "hash": "64025c984ca3279eaaf8955188de452db650b49f6e7259fc26da425c501ab9f7",
+      "mod_time": "2026-11-29T06:13:14Z"
+    },
+    {
+      "path": "docs/architecture/decisions/0003-postgres-as-job-queue.md",
+      "hash": "8683d02f79d0f1e39f57e1e005a3798b522a1218355a791d7ed1301039b87ecd",
+      "mod_time": "2026-11-26T06:05:37Z"
+    },
+    {
+      "path": "docs/research/orca.md",
+      "hash": "a09497db21cb0b86ebeb59652ed435f401d3043b3acc1f3fa0f61c59f4da5202",
+      "mod_time": "2026-11-26T06:05:37Z"
+    },
+    {
+      "path": "frontend/src/components/layout/nav.ts",
+      "hash": "8b8513254b281d8923ffea40cb324f638d0388cc84ef586c4edeaf8bad7e7475",
+      "mod_time": "2026-11-27T09:32:12Z"
+    },
+    {
+      "path": "frontend/src/features/metrics/.gitkeep",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/benchmarking/harness.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/telemetry/service/MetricService$SeriesKey.class",
+      "hash": "4ad6d3784f82bb3974c35c2b080cef4abac6de8596741b1adebaff2f88f7a4a2",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "frontend/src/components/common/button.ts",
+      "hash": "9a059139a740b245deb1fe7e490fef433c774802e85aa3d9186d35ea9cbfd56e",
+      "mod_time": "2026-11-27T09:30:49Z"
+    },
+    {
+      "path": "frontend/vite.config.ts",
+      "hash": "703a227946366db5c6c929749d49c353d6cd863e905c348bb27b1f67b7f0bcd6",
+      "mod_time": "2026-11-26T06:32:42Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/papers/orca/__init__.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker.egg-info/top_level.txt",
+      "hash": "abf6ec69778a8bb739b2c3ade8267e7747e544f73d0b6ea6297146a175384baf",
+      "mod_time": "2026-11-26T06:00:01Z"
+    },
+    {
+      "path": ".github/modernize/.runtime/agent-hooks/.gitignore",
+      "hash": "cdbcae15105d6b781e620813c79c7e868740d4e9cc53ce6f5fcbbc12387adf4b",
+      "mod_time": "2026-12-15T07:09:09Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/experiment/domain/Experiment.class",
+      "hash": "58a10e5a4da17731e6228c56b7567bd1045a47b23b039201db76d51a73c35bd3",
+      "mod_time": "2026-12-15T07:09:31Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/shared/config/ClockConfig.java",
+      "hash": "8bd0cf12f0a4d7d3a222fa2fa8c72b09217130bf762dd4c15f9f681735809d96",
+      "mod_time": "2026-11-27T08:43:15Z"
+    },
+    {
+      "path": "backend/bin/main/db/migration/V1__init_schema.sql",
+      "hash": "9a703df70098cc21f915ffb54702a12a618f82ea1aa4156cc9ae9374be52d2c2",
+      "mod_time": "2026-11-26T06:37:54Z"
+    },
+    {
+      "path": "backend/src/main/java/com/mlsystemslab/telemetry/web/dto/LogPageResponse.java",
+      "hash": "743518a7ae2d0297f3119d867616ad7a0f06201990618dae5b46e4a887add6cf",
+      "mod_time": "2026-11-29T06:13:14Z"
+    },
+    {
+      "path": "backend/src/test/java/com/mlsystemslab/support/PostgresIntegrationTest.java",
+      "hash": "ef9b869a3cb9907282f0845e7820755615bb08279ba23550735c5b9a95383872",
+      "mod_time": "2026-11-27T08:58:14Z"
+    },
+    {
+      "path": "experiments/configs/diagnostics/.gitkeep",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T06:01:00Z"
+    },
+    {
+      "path": "frontend/components.json",
+      "hash": "1df50dd12919810f66251dc216613f95bd32a0c1ff8703b8e1336e081af7b84b",
+      "mod_time": "2026-11-26T05:59:54Z"
+    },
+    {
+      "path": "frontend/src/hooks/useInView.ts",
+      "hash": "275f392a37fd8d95647597e65224e2713320c0ccc14bf7eceb528d475a4bec54",
+      "mod_time": "2026-11-27T09:30:48Z"
+    },
+    {
+      "path": "infrastructure/scripts/reset-database.sh",
+      "hash": "c9daec4b98c029deb9aa11a64b2de5bc2a7fd79de885e70c4f47dd1504b7f568",
+      "mod_time": "2026-11-26T06:01:00Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/execution/registry.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/experiment/web/dto/ExperimentSummaryResponse.class",
+      "hash": "915843a14bb015c38c98272c5308f50c1644f0dad7076408b158573de4456261",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/telemetry/web/dto/MetricResponse$Point.class",
+      "hash": "57b6c4ac2b384b135101db01d23fe4ab8ed309195c64de425da7de406be5e3f6",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "experiments/configs/paged_attention/.gitkeep",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T06:01:00Z"
+    },
+    {
+      "path": "frontend/eslint.config.js",
+      "hash": "c66f711c0915db785b15868f3bd048551ba1f145ac4a52c5c4e15fc6e42e5b3a",
+      "mod_time": "2026-11-26T05:59:54Z"
+    },
+    {
+      "path": "frontend/nginx.conf",
+      "hash": "731dab595b1124dcdf713e6f8b38701733a1deb00cb6551732fc2a7118a31e4d",
+      "mod_time": "2026-11-26T05:59:54Z"
+    },
+    {
+      "path": "frontend/src/pages/DashboardPage.tsx",
+      "hash": "21efd845049b00008706ccea3519c4ad046ba47387b0bb61e736ca058ecf4331",
+      "mod_time": "2026-11-27T09:36:11Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/app/routes/health.py",
+      "hash": "df85f626355913b7002d05e02933f39944c59ebbaf26e103c67fe10ea36583df",
+      "mod_time": "2026-11-27T08:48:00Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/papers/flexgen/__init__.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/experiment/web/dto/CreateExperimentRequest.class",
+      "hash": "8c47c50429ebd8097e9699d839856c19299a32e4e18731552d560e8f7296708e",
+      "mod_time": "2026-12-15T07:09:31Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/experiment/web/dto/ExperimentResponse$Failure.class",
+      "hash": "0ebfc5c4db0e6a006629f5f61daf8e724a0a995e96e8dbbec9e26300fc4a586b",
+      "mod_time": "2026-12-15T07:09:32Z"
+    },
+    {
+      "path": "frontend/src/features/comparison/.gitkeep",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/artifacts/__init__.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/core/__init__.py",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mod_time": "2026-11-26T05:56:33Z"
+    },
+    {
+      "path": ".github/modernize/java-upgrade/hooks/scripts/recordToolUse.ps1",
+      "hash": "3d94791ecd4146c2436fa9034e05945aaeacfc4bab7a23fbccb9945fb7f38bf0",
+      "mod_time": "2026-12-15T07:09:12Z"
+    },
+    {
+      "path": "experiments/README.md",
+      "hash": "d6c55c68824de6309966e7969dcd6ec0d40be0cd8c0921fe74e9be32119d0c34",
+      "mod_time": "2026-11-26T06:01:00Z"
+    },
+    {
+      "path": "frontend/src/components/common/StatusDot.tsx",
+      "hash": "ef36b181f47b3308ce02b11b9fcbfaa0c99d7092e8cec5e7e7d5a70421643429",
+      "mod_time": "2026-11-27T09:30:48Z"
+    },
+    {
+      "path": "frontend/src/components/layout/AppShell.tsx",
+      "hash": "5a7f8483b500ddd9311aabaf3f4b892c31aa0634d93c66bdc04e13e722d75e24",
+      "mod_time": "2026-11-27T09:39:13Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/__init__.py",
+      "hash": "f3ae2c1eb1cbda73f78918f6f5fab682258cdc8a2ea3f22794c6f763a3e77359",
+      "mod_time": "2026-11-27T08:47:31Z"
+    },
+    {
+      "path": "worker/src/mlsl_worker/core/config.py",
+      "hash": "e97b5f7065f1a1423e02b55e6daebc99ab05402ce27cae9edd0bd63cb92ac2a8",
+      "mod_time": "2026-11-27T08:47:31Z"
+    },
+    {
+      "path": ".github/modernize/.runtime/agent-hooks/guardModernizeDelegation.mjs",
+      "hash": "1eff2874b10f2dd4e3e4b568f85061e60c1cb13692397e469ad3c953601c1bcf",
+      "mod_time": "2026-12-15T07:09:09Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/catalog/web/dto/PaperDetailResponse.class",
+      "hash": "297815dd84c37a00f8573409e421c02835ff5a8f7c6cb9b1e15f666d96eb2d6d",
+      "mod_time": "2026-12-15T07:09:31Z"
+    },
+    {
+      "path": "docs/architecture/database-schema.md",
+      "hash": "225fc6321ed8354fe4349e0fc8c4e1a1e2fe5b20df0eacec9ba7a52b87d68c5a",
+      "mod_time": "2026-11-26T06:02:48Z"
+    },
+    {
+      "path": "frontend/src/components/common/Reveal.tsx",
+      "hash": "20aaaeced3e95157af21964ab595388e7e8c0f5a3eaf225139843af597498b3c",
+      "mod_time": "2026-11-27T09:30:48Z"
+    },
+    {
+      "path": "backend/bin/main/com/mlsystemslab/experiment/service/ExperimentService.class",
+      "hash": "e2b1a82fe22bbd116d4aed83c9e1721411da93e30509dc636b580e73104e24dd",
+      "mod_time": "2026-12-15T07:09:31Z"
+    }
+  ],
+  "fact_count": 1580,
+  "insight_count": 53,
+  "enola_version": "0.4.21",
+  "snapshot_id": "sha256:eab90eaa2765ded32722116435f5b260b925427cb044977dd6a78ddf940f72e6",
+  "git": {
+    "ref": "tanmay",
+    "commit": "927f0defef12aabc5242edaa044945ae200878a2",
+    "dirty": true,
+    "remote": "github.com/tanthetaa45/ml-systems-lab"
+  },
+  "config_hash": "sha256:73d78ea79f51e19979d4c7d00bd9463ae684ebcb909116abad86675323c32c05",
+  "extractor_version": "v270",
+  "files_seen": 347,
+  "files_parsed": 144,
+  "source_bytes": 437830,
+  "files_skipped": 19,
+  "dirs_skipped": 20,
+  "skipped_sample": [
+    ".git/ (glob: **/.git/**)",
+    "backend/.gradle/ (glob: **/.gradle/**)",
+    "backend/build/ (glob: **/build/**)",
+    "frontend/dist/ (glob: **/dist/**)",
+    "frontend/node_modules/ (glob: **/node_modules/**)",
+    "frontend/src/components/common/Dropdown.test.tsx (glob: **/*.test.tsx)",
+    "frontend/src/components/layout/AppShell.test.tsx (glob: **/*.test.tsx)",
+    "frontend/src/services/http-client.test.ts (glob: **/*.test.ts)",
+    "frontend/src/theme/ThemeProvider.test.tsx (glob: **/*.test.tsx)",
+    "worker/.mypy_cache/ (glob: **/.mypy_cache/**)",
+    "worker/.pytest_cache/ (glob: **/.pytest_cache/**)",
+    "worker/.ruff_cache/ (glob: **/.ruff_cache/**)",
+    "worker/.venv/ (glob: **/.venv/**)",
+    "worker/src/mlsl_worker/__pycache__/ (glob: **/__pycache__/**)",
+    "worker/src/mlsl_worker/app/__pycache__/ (glob: **/__pycache__/**)",
+    "worker/src/mlsl_worker/app/routes/__pycache__/ (glob: **/__pycache__/**)",
+    "worker/src/mlsl_worker/core/__pycache__/ (glob: **/__pycache__/**)",
+    "worker/tests/__init__.py (glob: **/tests/**/*.py)",
+    "worker/tests/__pycache__/ (glob: **/__pycache__/**)",
+    "worker/tests/benchmarks/__pycache__/ (glob: **/__pycache__/**)"
+  ],
+  "ignore_glob_hash": "sha256:7523cc6397a498e151125a682d28fbf6df20c6f51f6dfaf18fd8f5239a20d2d8",
+  "heuristic_insights": 50,
+  "coverage": {
+    "services_total": 0,
+    "coverage_gaps": 0,
+    "unresolved_edges": 0,
+    "extractors_reporting": 1,
+    "extraction_unresolved": 119
+  },
+  "census": {
+    "files_walked": 366,
+    "parsed": 144,
+    "excluded_by_ignore": 19,
+    "excluded_by_kind": 131,
+    "excluded_kinds": {
+      "(no extension)": 6,
+      ".bat": 1,
+      ".class": 60,
+      ".conf": 1,
+      ".css": 1,
+      ".dockerignore": 3,
+      ".ds_store": 7,
+      ".editorconfig": 1,
+      ".env": 1,
+      ".example": 1,
+      ".gitattributes": 1,
+      ".gitignore": 3,
+      ".gitkeep": 14,
+      ".jar": 1,
+      ".json": 6,
+      ".kts": 2,
+      ".path": 1,
+      ".prettierignore": 1,
+      ".properties": 1,
+      ".ps1": 2,
+      ".sh": 4,
+      ".sql": 4,
+      ".txt": 5,
+      ".yml": 4
+    },
+    "skipped_with_cause": 72,
+    "top_skip_causes": [
+      {
+        "cause": "claimed by python, no facts emitted",
+        "count": 43
+      },
+      {
+        "cause": "claimed by java, no facts emitted",
+        "count": 24
+      },
+      {
+        "cause": "claimed by typescript, no facts emitted",
+        "count": 3
+      },
+      {
+        "cause": "claimed by manifests, no facts emitted",
+        "count": 2
+      }
+    ]
+  },
+  "output_hashes": {
+    "facts.jsonl": "sha256:286ac02ece218971a3353a23c4c33bc67d9734419a0220f8e223491dbfd74664",
+    "insights.json": "sha256:f0a6164579cbba9361479a69d0af57d5ab854f9aec56f1317d2f07c33cff5a13",
+    "llm_context.md": "sha256:37cfb44485b2917edb73921ea406ac8815ff7ba8ccfa8c78f4271f28d749a43f"
+  },
+  "unseen": {
+    "files_excluded_by_ignore": 19,
+    "dirs_excluded_by_ignore": 20,
+    "outside_graph": {
+      "imports": 380
+    },
+    "outside_graph_prefixes": {
+      "@testing-library/jest-dom": 1,
+      "react-dom": 1,
+      "react-router": 1
+    },
+    "dead_exemptions": 0,
+    "dynamic_feature_classes": 0
+  }
+}

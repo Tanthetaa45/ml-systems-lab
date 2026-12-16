@@ -1,0 +1,1861 @@
+[
+  {
+    "title": "Cyclic dependency detected (2 modules)",
+    "source": "cycles",
+    "description": "The following modules form a dependency cycle: frontend/src/components/common -\u003e frontend/src/components/layout -\u003e frontend/src/components/common. This can cause initialization issues, make refactoring harder, and indicates tight coupling.",
+    "confidence": 1,
+    "evidence": [
+      {
+        "fact": "frontend/src/components/common",
+        "detail": "module \"frontend/src/components/common\" is part of the cycle",
+        "fact_id": "d17dfa20557ca32ef33cbfc39ec81b4c"
+      },
+      {
+        "fact": "frontend/src/components/layout",
+        "detail": "module \"frontend/src/components/layout\" is part of the cycle",
+        "fact_id": "d0805f034f0efdd4f72ce466694442e8"
+      }
+    ],
+    "suggested_actions": [
+      "Introduce an interface to break the cycle",
+      "Extract shared types to a separate package",
+      "Consider merging tightly coupled modules"
+    ]
+  },
+  {
+    "title": "Cyclic dependency detected (3 modules)",
+    "source": "cycles",
+    "description": "The following modules form a dependency cycle: worker/src/mlsl_worker -\u003e worker/src/mlsl_worker/app -\u003e worker/src/mlsl_worker/app/routes -\u003e worker/src/mlsl_worker. This can cause initialization issues, make refactoring harder, and indicates tight coupling.",
+    "confidence": 1,
+    "evidence": [
+      {
+        "fact": "worker/src/mlsl_worker",
+        "detail": "module \"worker/src/mlsl_worker\" is part of the cycle",
+        "fact_id": "a59a0f17d2872cb56ca76f071cf86185"
+      },
+      {
+        "fact": "worker/src/mlsl_worker/app",
+        "detail": "module \"worker/src/mlsl_worker/app\" is part of the cycle",
+        "fact_id": "484e023625469ee42c136ca4be805497"
+      },
+      {
+        "fact": "worker/src/mlsl_worker/app/routes",
+        "detail": "module \"worker/src/mlsl_worker/app/routes\" is part of the cycle",
+        "fact_id": "07b407cccfb6ca125fc1bff910d676ba"
+      }
+    ],
+    "suggested_actions": [
+      "Introduce an interface to break the cycle",
+      "Extract shared types to a separate package",
+      "Consider merging tightly coupled modules"
+    ]
+  },
+  {
+    "title": "Cyclic dependency detected (2 modules)",
+    "source": "cycles",
+    "description": "The following modules form a dependency cycle: worker/src/mlsl_worker/diagnostics -\u003e worker/src/mlsl_worker/execution -\u003e worker/src/mlsl_worker/diagnostics. This can cause initialization issues, make refactoring harder, and indicates tight coupling.",
+    "confidence": 1,
+    "evidence": [
+      {
+        "fact": "worker/src/mlsl_worker/diagnostics",
+        "detail": "module \"worker/src/mlsl_worker/diagnostics\" is part of the cycle",
+        "fact_id": "1768be5f08c9d76a3b404519f50eef77"
+      },
+      {
+        "fact": "worker/src/mlsl_worker/execution",
+        "detail": "module \"worker/src/mlsl_worker/execution\" is part of the cycle",
+        "fact_id": "a1850c15a5d72ec242e7e8e4f32e7b7a"
+      }
+    ],
+    "suggested_actions": [
+      "Introduce an interface to break the cycle",
+      "Extract shared types to a separate package",
+      "Consider merging tightly coupled modules"
+    ]
+  },
+  {
+    "title": "Architecture pattern: spring-layered",
+    "source": "layers",
+    "description": "Recognised spring-layered from directory names: 24 of 28 java modules classified — 48% of this repository's 58 modules, 23 of them in layers that carry a direction (the rest are wiring, which is named but not ordered). Of 49 imports between ordered layers, 32 run inward and 17 against it (65% obey the order); the 17 are reported separately below.",
+    "confidence": 0.8214285714285714,
+    "evidence": [
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/artifact/domain",
+        "detail": "module \"backend/src/main/java/com/mlsystemslab/artifact/domain\" maps to layer \"entity\"",
+        "fact_id": "dc20da33b1f5df5749119e1fd1273ef5"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/artifact/repository",
+        "detail": "module \"backend/src/main/java/com/mlsystemslab/artifact/repository\" maps to layer \"repository\"",
+        "fact_id": "e5d364fff9c9e34188bd01a3b62c2447"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/artifact/service",
+        "detail": "module \"backend/src/main/java/com/mlsystemslab/artifact/service\" maps to layer \"service\"",
+        "fact_id": "a18fb359ca6a237d8d828e939e2e81df"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/artifact/web",
+        "detail": "module \"backend/src/main/java/com/mlsystemslab/artifact/web\" maps to layer \"controller\"",
+        "fact_id": "ca9f445587ec70ff97e18b125c8fe487"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/artifact/web/dto",
+        "detail": "module \"backend/src/main/java/com/mlsystemslab/artifact/web/dto\" maps to layer \"controller\"",
+        "fact_id": "8239bca21b040551765305558cf21be1"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/catalog/domain",
+        "detail": "module \"backend/src/main/java/com/mlsystemslab/catalog/domain\" maps to layer \"entity\"",
+        "fact_id": "3a63ba2260dd0c636c2ef2fa384792ef"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/catalog/repository",
+        "detail": "module \"backend/src/main/java/com/mlsystemslab/catalog/repository\" maps to layer \"repository\"",
+        "fact_id": "ec9929280ec093f57b86a9395e344af9"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/catalog/service",
+        "detail": "module \"backend/src/main/java/com/mlsystemslab/catalog/service\" maps to layer \"service\"",
+        "fact_id": "75d48f23811e2db2db00383bc90ede15"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/catalog/web",
+        "detail": "module \"backend/src/main/java/com/mlsystemslab/catalog/web\" maps to layer \"controller\"",
+        "fact_id": "a076c150ee16438a638efd0427d61a0a"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/catalog/web/dto",
+        "detail": "module \"backend/src/main/java/com/mlsystemslab/catalog/web/dto\" maps to layer \"controller\"",
+        "fact_id": "90f308c53e3b4c32d6c6ae6e9ac77262"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/execution/client/dto",
+        "detail": "module \"backend/src/main/java/com/mlsystemslab/execution/client/dto\" maps to layer \"dto\"",
+        "fact_id": "5e26334cbd80141207fe5728915d34d0"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/execution/ingest/dto",
+        "detail": "module \"backend/src/main/java/com/mlsystemslab/execution/ingest/dto\" maps to layer \"dto\"",
+        "fact_id": "7aac95760aeed6908f3f90d16084d1d0"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/experiment/domain",
+        "detail": "module \"backend/src/main/java/com/mlsystemslab/experiment/domain\" maps to layer \"entity\"",
+        "fact_id": "14b5ecfc855cc0483fd57a41162f37f9"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/experiment/repository",
+        "detail": "module \"backend/src/main/java/com/mlsystemslab/experiment/repository\" maps to layer \"repository\"",
+        "fact_id": "7aa1bd2421a8b73aa86ae4cd8e9299d4"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/experiment/service",
+        "detail": "module \"backend/src/main/java/com/mlsystemslab/experiment/service\" maps to layer \"service\"",
+        "fact_id": "4695e72b15e454a8ade08473c1e5d688"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/experiment/web",
+        "detail": "module \"backend/src/main/java/com/mlsystemslab/experiment/web\" maps to layer \"controller\"",
+        "fact_id": "65807efb89c9f3938a601f7816942f6c"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/experiment/web/dto",
+        "detail": "module \"backend/src/main/java/com/mlsystemslab/experiment/web/dto\" maps to layer \"controller\"",
+        "fact_id": "4af1298c40a61486ecac0742798eec66"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/shared/config",
+        "detail": "module \"backend/src/main/java/com/mlsystemslab/shared/config\" maps to layer \"config\"",
+        "fact_id": "870356a23f9c701605fca565e6857110"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/shared/web",
+        "detail": "module \"backend/src/main/java/com/mlsystemslab/shared/web\" maps to layer \"controller\"",
+        "fact_id": "f6156c1021c7b51697e22d72b98aa9d2"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/telemetry/domain",
+        "detail": "module \"backend/src/main/java/com/mlsystemslab/telemetry/domain\" maps to layer \"entity\"",
+        "fact_id": "0891c6254c3e4f786998b7c2adec99f6"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/telemetry/repository",
+        "detail": "module \"backend/src/main/java/com/mlsystemslab/telemetry/repository\" maps to layer \"repository\"",
+        "fact_id": "0488cc817527ebc4f1f4cda84685717a"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/telemetry/service",
+        "detail": "module \"backend/src/main/java/com/mlsystemslab/telemetry/service\" maps to layer \"service\"",
+        "fact_id": "c5a53e224dccf781f6ec015f9eff71ad"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/telemetry/web",
+        "detail": "module \"backend/src/main/java/com/mlsystemslab/telemetry/web\" maps to layer \"controller\"",
+        "fact_id": "cf84e1f9d56979c0ecfd31084d59c6a6"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/telemetry/web/dto",
+        "detail": "module \"backend/src/main/java/com/mlsystemslab/telemetry/web/dto\" maps to layer \"controller\"",
+        "fact_id": "a8ad657080c02fc4128389ec8e202734"
+      }
+    ],
+    "suggested_actions": [
+      "Ensure new code follows the detected layer structure",
+      "Review cross-layer dependencies for violations"
+    ],
+    "informational": true,
+    "metrics": {
+      "cohort_languages": [
+        "java"
+      ],
+      "imports_against": 17,
+      "imports_inward": 32,
+      "imports_same_level": 20,
+      "layer_examples": {
+        "config": "backend/src/main/java/com/mlsystemslab/shared/config",
+        "controller": "backend/src/main/java/com/mlsystemslab/artifact/web",
+        "dto": "backend/src/main/java/com/mlsystemslab/execution/client/dto",
+        "entity": "backend/src/main/java/com/mlsystemslab/artifact/domain",
+        "repository": "backend/src/main/java/com/mlsystemslab/artifact/repository",
+        "service": "backend/src/main/java/com/mlsystemslab/artifact/service"
+      },
+      "layer_levels": {
+        "controller": 3,
+        "dto": 2,
+        "entity": 0,
+        "repository": 1,
+        "service": 1
+      },
+      "layers_ordered": [
+        "controller",
+        "dto",
+        "repository",
+        "service",
+        "entity"
+      ],
+      "layers_unordered": [
+        "config"
+      ],
+      "modules_classified": 24,
+      "modules_graded": 23,
+      "modules_scanned": 28
+    }
+  },
+  {
+    "title": "Layer violation: service -\u003e controller (spring-layered)",
+    "source": "layers",
+    "description": "Module \"backend/src/main/java/com/mlsystemslab/catalog/service\" (layer: service, level 1) imports module \"backend/src/main/java/com/mlsystemslab/catalog/web/dto\" (layer: controller, level 3). Inner layers should not depend on outer layers.",
+    "confidence": 0.8,
+    "evidence": [
+      {
+        "file": "backend/src/main/java/com/mlsystemslab/catalog/service/CatalogService.java",
+        "detail": "import of backend/src/main/java/com/mlsystemslab/catalog/web/dto"
+      },
+      {
+        "file": "backend/src/main/java/com/mlsystemslab/catalog/service/CatalogService.java",
+        "fact": "backend/src/main/java/com/mlsystemslab/catalog/service -\u003e com.mlsystemslab.catalog.web.dto.ImplementationResponse",
+        "detail": "import edge",
+        "fact_id": "300b2cd26b3230d34c81490501300855"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/catalog/web/dto",
+        "detail": "import edge target",
+        "fact_id": "90f308c53e3b4c32d6c6ae6e9ac77262"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/catalog/service",
+        "detail": "importing module",
+        "fact_id": "75d48f23811e2db2db00383bc90ede15"
+      }
+    ],
+    "suggested_actions": [
+      "Introduce an interface/port in the inner layer",
+      "Move shared types to a common package",
+      "Invert the dependency using dependency injection"
+    ]
+  },
+  {
+    "title": "Layer violation: service -\u003e controller (spring-layered)",
+    "source": "layers",
+    "description": "Module \"backend/src/main/java/com/mlsystemslab/catalog/service\" (layer: service, level 1) imports module \"backend/src/main/java/com/mlsystemslab/shared/web\" (layer: controller, level 3). Inner layers should not depend on outer layers.",
+    "confidence": 0.8,
+    "evidence": [
+      {
+        "file": "backend/src/main/java/com/mlsystemslab/catalog/service/CatalogService.java",
+        "detail": "import of backend/src/main/java/com/mlsystemslab/shared/web"
+      },
+      {
+        "file": "backend/src/main/java/com/mlsystemslab/catalog/service/CatalogService.java",
+        "fact": "backend/src/main/java/com/mlsystemslab/catalog/service -\u003e com.mlsystemslab.shared.web.ResourceNotFoundException",
+        "detail": "import edge",
+        "fact_id": "2056b55e88583a8ec7d8546c345944e8"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/shared/web",
+        "detail": "import edge target",
+        "fact_id": "f6156c1021c7b51697e22d72b98aa9d2"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/catalog/service",
+        "detail": "importing module",
+        "fact_id": "75d48f23811e2db2db00383bc90ede15"
+      }
+    ],
+    "suggested_actions": [
+      "Introduce an interface/port in the inner layer",
+      "Move shared types to a common package",
+      "Invert the dependency using dependency injection"
+    ]
+  },
+  {
+    "title": "Layer violation: service -\u003e controller (spring-layered)",
+    "source": "layers",
+    "description": "Module \"backend/src/main/java/com/mlsystemslab/experiment/service\" (layer: service, level 1) imports module \"backend/src/main/java/com/mlsystemslab/experiment/web/dto\" (layer: controller, level 3). Inner layers should not depend on outer layers.",
+    "confidence": 0.8,
+    "evidence": [
+      {
+        "file": "backend/src/main/java/com/mlsystemslab/experiment/service/ExperimentService.java",
+        "detail": "import of backend/src/main/java/com/mlsystemslab/experiment/web/dto"
+      },
+      {
+        "file": "backend/src/main/java/com/mlsystemslab/experiment/service/ExperimentService.java",
+        "fact": "backend/src/main/java/com/mlsystemslab/experiment/service -\u003e com.mlsystemslab.experiment.web.dto.CreateExperimentRequest",
+        "detail": "import edge",
+        "fact_id": "f36c5fab76b4c87b52793bf106368710"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/experiment/web/dto",
+        "detail": "import edge target",
+        "fact_id": "4af1298c40a61486ecac0742798eec66"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/experiment/service",
+        "detail": "importing module",
+        "fact_id": "4695e72b15e454a8ade08473c1e5d688"
+      }
+    ],
+    "suggested_actions": [
+      "Introduce an interface/port in the inner layer",
+      "Move shared types to a common package",
+      "Invert the dependency using dependency injection"
+    ]
+  },
+  {
+    "title": "Layer violation: service -\u003e controller (spring-layered)",
+    "source": "layers",
+    "description": "Module \"backend/src/main/java/com/mlsystemslab/experiment/service\" (layer: service, level 1) imports module \"backend/src/main/java/com/mlsystemslab/shared/web\" (layer: controller, level 3). Inner layers should not depend on outer layers.",
+    "confidence": 0.8,
+    "evidence": [
+      {
+        "file": "backend/src/main/java/com/mlsystemslab/experiment/service/ExperimentService.java",
+        "detail": "import of backend/src/main/java/com/mlsystemslab/shared/web"
+      },
+      {
+        "file": "backend/src/main/java/com/mlsystemslab/experiment/service/ExperimentService.java",
+        "fact": "backend/src/main/java/com/mlsystemslab/experiment/service -\u003e com.mlsystemslab.shared.web.ConflictException",
+        "detail": "import edge",
+        "fact_id": "c8784983b05a0a9766bb3833f9e64b40"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/shared/web",
+        "detail": "import edge target",
+        "fact_id": "f6156c1021c7b51697e22d72b98aa9d2"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/experiment/service",
+        "detail": "importing module",
+        "fact_id": "4695e72b15e454a8ade08473c1e5d688"
+      }
+    ],
+    "suggested_actions": [
+      "Introduce an interface/port in the inner layer",
+      "Move shared types to a common package",
+      "Invert the dependency using dependency injection"
+    ]
+  },
+  {
+    "title": "Layer violation: service -\u003e controller (spring-layered)",
+    "source": "layers",
+    "description": "Module \"backend/src/main/java/com/mlsystemslab/telemetry/service\" (layer: service, level 1) imports module \"backend/src/main/java/com/mlsystemslab/shared/web\" (layer: controller, level 3). Inner layers should not depend on outer layers.",
+    "confidence": 0.8,
+    "evidence": [
+      {
+        "file": "backend/src/main/java/com/mlsystemslab/telemetry/service/LogService.java",
+        "detail": "import of backend/src/main/java/com/mlsystemslab/shared/web"
+      },
+      {
+        "file": "backend/src/main/java/com/mlsystemslab/telemetry/service/LogService.java",
+        "fact": "backend/src/main/java/com/mlsystemslab/telemetry/service -\u003e com.mlsystemslab.shared.web.InvalidRequestException",
+        "detail": "import edge",
+        "fact_id": "d9efe33288678d7ae82bcfd5f8426ab5"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/shared/web",
+        "detail": "import edge target",
+        "fact_id": "f6156c1021c7b51697e22d72b98aa9d2"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/telemetry/service",
+        "detail": "importing module",
+        "fact_id": "c5a53e224dccf781f6ec015f9eff71ad"
+      }
+    ],
+    "suggested_actions": [
+      "Introduce an interface/port in the inner layer",
+      "Move shared types to a common package",
+      "Invert the dependency using dependency injection"
+    ]
+  },
+  {
+    "title": "Layer violation: service -\u003e controller (spring-layered)",
+    "source": "layers",
+    "description": "Module \"backend/src/main/java/com/mlsystemslab/telemetry/service\" (layer: service, level 1) imports module \"backend/src/main/java/com/mlsystemslab/telemetry/web/dto\" (layer: controller, level 3). Inner layers should not depend on outer layers.",
+    "confidence": 0.8,
+    "evidence": [
+      {
+        "file": "backend/src/main/java/com/mlsystemslab/telemetry/service/LogService.java",
+        "detail": "import of backend/src/main/java/com/mlsystemslab/telemetry/web/dto"
+      },
+      {
+        "file": "backend/src/main/java/com/mlsystemslab/telemetry/service/LogService.java",
+        "fact": "backend/src/main/java/com/mlsystemslab/telemetry/service -\u003e com.mlsystemslab.telemetry.web.dto.LogEntryResponse",
+        "detail": "import edge",
+        "fact_id": "4c03bf5a86c0cc8482e27db3461f6253"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/telemetry/web/dto",
+        "detail": "import edge target",
+        "fact_id": "a8ad657080c02fc4128389ec8e202734"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/telemetry/service",
+        "detail": "importing module",
+        "fact_id": "c5a53e224dccf781f6ec015f9eff71ad"
+      }
+    ],
+    "suggested_actions": [
+      "Introduce an interface/port in the inner layer",
+      "Move shared types to a common package",
+      "Invert the dependency using dependency injection"
+    ]
+  },
+  {
+    "title": "Domain findings do not apply to this repository",
+    "source": "domain",
+    "description": "Three of this explainer's four findings read declarations only Rails writes — associations, controller#action handlers, and a model's table — and this repository declares none of them. That is not a clean result on those three; they were not asked. Outbound integrations, the fourth, is language-agnostic and did run.",
+    "confidence": 1,
+    "evidence": [
+      {
+        "detail": "examined: 0 associations, 0 controller handlers, 0 model tables"
+      }
+    ]
+  },
+  {
+    "title": "High fan-in symbol: frontend/src/utils.cn (14 dependents)",
+    "source": "god-class",
+    "description": "\"frontend/src/utils.cn\" is depended upon by 14 other symbols — well above the repo average. High fan-in concentrates change risk: edits here ripple across many call sites, and it often indicates a missing or overly broad abstraction.",
+    "confidence": 0.95,
+    "evidence": [
+      {
+        "file": "frontend/src/utils/cn.ts",
+        "symbol": "frontend/src/utils.cn",
+        "detail": "14 symbols depend on this",
+        "line": 19,
+        "fact_id": "0f609ead60534af7e22eec2011225e36"
+      },
+      {
+        "symbol": "frontend/src/components/common.CommandPalette",
+        "detail": "depends on frontend/src/utils.cn",
+        "fact_id": "fae8d4fcad8543c43f176e3597ef6e26"
+      },
+      {
+        "symbol": "frontend/src/components/common.Dropdown",
+        "detail": "depends on frontend/src/utils.cn",
+        "fact_id": "91fb2fbf5942f4d8a84feaec12655036"
+      },
+      {
+        "symbol": "frontend/src/components/common.EmptyState",
+        "detail": "depends on frontend/src/utils.cn",
+        "fact_id": "e09885ee73948240edffa5bceb0b2370"
+      },
+      {
+        "symbol": "frontend/src/components/common.EvidenceBadge",
+        "detail": "depends on frontend/src/utils.cn",
+        "fact_id": "ac51a2e35ba85cfeae012efa86ab6cbd"
+      },
+      {
+        "symbol": "frontend/src/components/common.GlassCard",
+        "detail": "depends on frontend/src/utils.cn",
+        "fact_id": "68dc4bf827dff309fc67f114273183a5"
+      },
+      {
+        "symbol": "frontend/src/components/common.Kbd",
+        "detail": "depends on frontend/src/utils.cn",
+        "fact_id": "6b1f56a3a5f9cf8fa43b6ee856a067c4"
+      },
+      {
+        "symbol": "frontend/src/components/common.StatusBadge",
+        "detail": "depends on frontend/src/utils.cn",
+        "fact_id": "41fa5831e5d6c8c92566ec8dca768997"
+      },
+      {
+        "symbol": "frontend/src/components/common.StatusDot",
+        "detail": "depends on frontend/src/utils.cn",
+        "fact_id": "493ea61a915295217e7cc8716cc00c0a"
+      }
+    ],
+    "suggested_actions": [
+      "Split the symbol along distinct responsibilities its callers use",
+      "Introduce narrower interfaces so callers depend only on what they need",
+      "Stabilize its public contract to limit churn for dependents"
+    ]
+  },
+  {
+    "title": "Call-graph hotspot: docs/api/worker-protocol.md (fan-in 4, fan-out 13)",
+    "source": "hotspots",
+    "description": "\"docs/api/worker-protocol.md\" is a pinch point: 4 symbols call into it and it calls out to 13 others, so a large share of call chains pass through it (degree-centrality proxy for betweenness). Such chokepoints are high-risk to change and high-value to test.",
+    "confidence": 0.7,
+    "evidence": [
+      {
+        "file": "docs/api/worker-protocol.md",
+        "symbol": "docs/api/worker-protocol.md",
+        "detail": "fan-in 4 × fan-out 13 = score 52",
+        "line": 1,
+        "fact_id": "cf1bcd5be0a5f09e52e83a28ce1e3467"
+      },
+      {
+        "symbol": "docs/README.md#documentation-index",
+        "detail": "calls into docs/api/worker-protocol.md",
+        "fact_id": "9cbe365bb297d267148d535af471ecd9"
+      },
+      {
+        "symbol": "docs/architecture/decisions/0002-python-worker-over-http.md#adr-0002-research-runs-in-a-separate-python-worker-over-http",
+        "detail": "calls into docs/api/worker-protocol.md",
+        "fact_id": "bab177efe72eec8c768137c59aa81c1d"
+      },
+      {
+        "symbol": "docs/architecture/overview.md#3-communication-flow-life-of-one-experiment",
+        "detail": "calls into docs/api/worker-protocol.md",
+        "fact_id": "a8f4d6ce651c304baf5f473b57ed9354"
+      },
+      {
+        "symbol": "worker/README.md#mlsl-worker",
+        "detail": "calls into docs/api/worker-protocol.md",
+        "fact_id": "0b64377019faadc4373a495642a7cc34"
+      },
+      {
+        "symbol": "docs/api",
+        "detail": "called by docs/api/worker-protocol.md"
+      },
+      {
+        "symbol": "docs/api/worker-protocol.md#1-commands-backend--worker",
+        "detail": "called by docs/api/worker-protocol.md",
+        "fact_id": "6ff7a4383e6da66b046a6dcb42bc4970"
+      },
+      {
+        "symbol": "docs/api/worker-protocol.md#2-events-worker--backend",
+        "detail": "called by docs/api/worker-protocol.md",
+        "fact_id": "2bff1baad62f1f9418867e3a192749e7"
+      },
+      {
+        "symbol": "docs/api/worker-protocol.md#3-versioning",
+        "detail": "called by docs/api/worker-protocol.md",
+        "fact_id": "84e5369abfca324088b8afaef2f67fbc"
+      },
+      {
+        "symbol": "docs/api/worker-protocol.md#backend--worker-protocol-v1",
+        "detail": "called by docs/api/worker-protocol.md",
+        "fact_id": "fa4f6cb427fa0228acdabbe99e6bd82d"
+      }
+    ],
+    "suggested_actions": [
+      "Add focused tests around this chokepoint before refactoring",
+      "Consider decomposing it so call paths don't all funnel through one symbol",
+      "Verify it isn't doing orchestration that belongs in callers"
+    ]
+  },
+  {
+    "title": "Call-graph hotspot: docs/architecture/overview.md (fan-in 4, fan-out 12)",
+    "source": "hotspots",
+    "description": "\"docs/architecture/overview.md\" is a pinch point: 4 symbols call into it and it calls out to 12 others, so a large share of call chains pass through it (degree-centrality proxy for betweenness). Such chokepoints are high-risk to change and high-value to test.",
+    "confidence": 0.7,
+    "evidence": [
+      {
+        "file": "docs/architecture/overview.md",
+        "symbol": "docs/architecture/overview.md",
+        "detail": "fan-in 4 × fan-out 12 = score 48",
+        "line": 1,
+        "fact_id": "099c786cd942a06fbbff1c385fed9c6c"
+      },
+      {
+        "symbol": "README.md#architecture-one-paragraph",
+        "detail": "calls into docs/architecture/overview.md",
+        "fact_id": "02b1ca1ac06a3a667cbfbf7f369f34fa"
+      },
+      {
+        "symbol": "backend/README.md#backend",
+        "detail": "calls into docs/architecture/overview.md",
+        "fact_id": "477a688a70781717efa62689da864b38"
+      },
+      {
+        "symbol": "docs/README.md#documentation-index",
+        "detail": "calls into docs/architecture/overview.md",
+        "fact_id": "9cbe365bb297d267148d535af471ecd9"
+      },
+      {
+        "symbol": "worker/README.md#mlsl-worker",
+        "detail": "calls into docs/architecture/overview.md",
+        "fact_id": "0b64377019faadc4373a495642a7cc34"
+      },
+      {
+        "symbol": "docs/architecture",
+        "detail": "called by docs/architecture/overview.md"
+      },
+      {
+        "symbol": "docs/architecture/overview.md#1-goals-that-drive-the-design",
+        "detail": "called by docs/architecture/overview.md",
+        "fact_id": "22e64cfe505795039ed8996932573808"
+      },
+      {
+        "symbol": "docs/architecture/overview.md#2-components",
+        "detail": "called by docs/architecture/overview.md",
+        "fact_id": "2bdc0b185a0a3e7a85879ee6334c7d1b"
+      },
+      {
+        "symbol": "docs/architecture/overview.md#3-communication-flow-life-of-one-experiment",
+        "detail": "called by docs/architecture/overview.md",
+        "fact_id": "a8f4d6ce651c304baf5f473b57ed9354"
+      },
+      {
+        "symbol": "docs/architecture/overview.md#4-ports-and-processes-local-development",
+        "detail": "called by docs/architecture/overview.md",
+        "fact_id": "deee6e7857bd39cdab957bee8db00db6"
+      }
+    ],
+    "suggested_actions": [
+      "Add focused tests around this chokepoint before refactoring",
+      "Consider decomposing it so call paths don't all funnel through one symbol",
+      "Verify it isn't doing orchestration that belongs in callers"
+    ]
+  },
+  {
+    "title": "Call-graph hotspot: backend/src/main/java/com/mlsystemslab/experiment/service.ExperimentService.toResponse (fan-in 6, fan-out 7)",
+    "source": "hotspots",
+    "description": "\"backend/src/main/java/com/mlsystemslab/experiment/service.ExperimentService.toResponse\" is a pinch point: 6 symbols call into it and it calls out to 7 others, so a large share of call chains pass through it (degree-centrality proxy for betweenness). Such chokepoints are high-risk to change and high-value to test.",
+    "confidence": 0.7,
+    "evidence": [
+      {
+        "file": "backend/src/main/java/com/mlsystemslab/experiment/service/ExperimentService.java",
+        "symbol": "backend/src/main/java/com/mlsystemslab/experiment/service.ExperimentService.toResponse",
+        "detail": "fan-in 6 × fan-out 7 = score 42",
+        "line": 211,
+        "fact_id": "a53fcce44803076a44c5ba5a8dadf254"
+      },
+      {
+        "symbol": "backend/src/main/java/com/mlsystemslab/experiment/service.ExperimentService",
+        "detail": "calls into backend/src/main/java/com/mlsystemslab/experiment/service.ExperimentService.toResponse",
+        "fact_id": "1f95cb9382e2b4397d115aee611f6a12"
+      },
+      {
+        "symbol": "backend/src/main/java/com/mlsystemslab/experiment/service.ExperimentService.cancel",
+        "detail": "calls into backend/src/main/java/com/mlsystemslab/experiment/service.ExperimentService.toResponse",
+        "fact_id": "051a42d9b0a2d7372a09fc79c3570196"
+      },
+      {
+        "symbol": "backend/src/main/java/com/mlsystemslab/experiment/service.ExperimentService.create",
+        "detail": "calls into backend/src/main/java/com/mlsystemslab/experiment/service.ExperimentService.toResponse",
+        "fact_id": "9b36057453dfd1c1eb45b81f5556993d"
+      },
+      {
+        "symbol": "backend/src/main/java/com/mlsystemslab/experiment/service.ExperimentService.get",
+        "detail": "calls into backend/src/main/java/com/mlsystemslab/experiment/service.ExperimentService.toResponse",
+        "fact_id": "9292be01cb3b52a00aebf93ea7f17da8"
+      },
+      {
+        "symbol": "backend/src/main/java/com/mlsystemslab/experiment/service.ExperimentService.rerun",
+        "detail": "calls into backend/src/main/java/com/mlsystemslab/experiment/service.ExperimentService.toResponse",
+        "fact_id": "bfe366f8d3afb9fd19e9ace263d19e41"
+      },
+      {
+        "symbol": "ExperimentResponse.Failure",
+        "detail": "called by backend/src/main/java/com/mlsystemslab/experiment/service.ExperimentService.toResponse"
+      },
+      {
+        "symbol": "ExperimentResponse.ImplementationRef",
+        "detail": "called by backend/src/main/java/com/mlsystemslab/experiment/service.ExperimentService.toResponse"
+      },
+      {
+        "symbol": "ExperimentResponse.PaperRef",
+        "detail": "called by backend/src/main/java/com/mlsystemslab/experiment/service.ExperimentService.toResponse"
+      },
+      {
+        "symbol": "ExperimentResponse.Timestamps",
+        "detail": "called by backend/src/main/java/com/mlsystemslab/experiment/service.ExperimentService.toResponse"
+      },
+      {
+        "symbol": "ExperimentResponse.Transition",
+        "detail": "called by backend/src/main/java/com/mlsystemslab/experiment/service.ExperimentService.toResponse"
+      }
+    ],
+    "suggested_actions": [
+      "Add focused tests around this chokepoint before refactoring",
+      "Consider decomposing it so call paths don't all funnel through one symbol",
+      "Verify it isn't doing orchestration that belongs in callers"
+    ]
+  },
+  {
+    "title": "Call-graph hotspot: frontend/src/utils.cn (fan-in 14, fan-out 3)",
+    "source": "hotspots",
+    "description": "\"frontend/src/utils.cn\" is a pinch point: 14 symbols call into it and it calls out to 3 others, so a large share of call chains pass through it (degree-centrality proxy for betweenness). Such chokepoints are high-risk to change and high-value to test.",
+    "confidence": 0.7,
+    "evidence": [
+      {
+        "file": "frontend/src/utils/cn.ts",
+        "symbol": "frontend/src/utils.cn",
+        "detail": "fan-in 14 × fan-out 3 = score 42",
+        "line": 19,
+        "fact_id": "0f609ead60534af7e22eec2011225e36"
+      },
+      {
+        "symbol": "frontend/src/components/common.CommandPalette",
+        "detail": "calls into frontend/src/utils.cn",
+        "fact_id": "fae8d4fcad8543c43f176e3597ef6e26"
+      },
+      {
+        "symbol": "frontend/src/components/common.Dropdown",
+        "detail": "calls into frontend/src/utils.cn",
+        "fact_id": "91fb2fbf5942f4d8a84feaec12655036"
+      },
+      {
+        "symbol": "frontend/src/components/common.EmptyState",
+        "detail": "calls into frontend/src/utils.cn",
+        "fact_id": "e09885ee73948240edffa5bceb0b2370"
+      },
+      {
+        "symbol": "frontend/src/components/common.EvidenceBadge",
+        "detail": "calls into frontend/src/utils.cn",
+        "fact_id": "ac51a2e35ba85cfeae012efa86ab6cbd"
+      },
+      {
+        "symbol": "frontend/src/components/common.GlassCard",
+        "detail": "calls into frontend/src/utils.cn",
+        "fact_id": "68dc4bf827dff309fc67f114273183a5"
+      },
+      {
+        "symbol": "frontend/src/utils",
+        "detail": "called by frontend/src/utils.cn",
+        "fact_id": "389637e2b0ab54b921d3036e753c9f80"
+      },
+      {
+        "symbol": "frontend/src/utils.clsx",
+        "detail": "called by frontend/src/utils.cn"
+      },
+      {
+        "symbol": "frontend/src/utils.twMerge",
+        "detail": "called by frontend/src/utils.cn"
+      }
+    ],
+    "suggested_actions": [
+      "Add focused tests around this chokepoint before refactoring",
+      "Consider decomposing it so call paths don't all funnel through one symbol",
+      "Verify it isn't doing orchestration that belongs in callers"
+    ]
+  },
+  {
+    "title": "Call-graph hotspot: docs/research/paged-attention.md (fan-in 3, fan-out 12)",
+    "source": "hotspots",
+    "description": "\"docs/research/paged-attention.md\" is a pinch point: 3 symbols call into it and it calls out to 12 others, so a large share of call chains pass through it (degree-centrality proxy for betweenness). Such chokepoints are high-risk to change and high-value to test.",
+    "confidence": 0.7,
+    "evidence": [
+      {
+        "file": "docs/research/paged-attention.md",
+        "symbol": "docs/research/paged-attention.md",
+        "detail": "fan-in 3 × fan-out 12 = score 36",
+        "line": 1,
+        "fact_id": "6046fb2fedfafdcd12801fda5376e88b"
+      },
+      {
+        "symbol": "docs/README.md#documentation-index",
+        "detail": "calls into docs/research/paged-attention.md",
+        "fact_id": "9cbe365bb297d267148d535af471ecd9"
+      },
+      {
+        "symbol": "docs/architecture/database-schema.md#papers",
+        "detail": "calls into docs/research/paged-attention.md",
+        "fact_id": "79bc3e90b9ad8488a514cf3d04e21a75"
+      },
+      {
+        "symbol": "docs/implementation-guides/file-map.md#worker-workersrcmlsl_worker",
+        "detail": "calls into docs/research/paged-attention.md",
+        "fact_id": "4e835b1b483f28d5b84c58742be9a2c8"
+      },
+      {
+        "symbol": "docs/research",
+        "detail": "called by docs/research/paged-attention.md"
+      },
+      {
+        "symbol": "docs/research/paged-attention.md#1-paper",
+        "detail": "called by docs/research/paged-attention.md",
+        "fact_id": "bc0d1ddbcb45961f9898a48332f71aa1"
+      },
+      {
+        "symbol": "docs/research/paged-attention.md#10-limitations-of-our-implementation",
+        "detail": "called by docs/research/paged-attention.md",
+        "fact_id": "9c7cb79c39da07fefb8f069c15fae028"
+      },
+      {
+        "symbol": "docs/research/paged-attention.md#2-core-problem",
+        "detail": "called by docs/research/paged-attention.md",
+        "fact_id": "ca4a9856121a8b9ddee44c0caf953b67"
+      },
+      {
+        "symbol": "docs/research/paged-attention.md#3-main-contribution",
+        "detail": "called by docs/research/paged-attention.md",
+        "fact_id": "6503f30e15d4c8411c26f4b226ef5c51"
+      }
+    ],
+    "suggested_actions": [
+      "Add focused tests around this chokepoint before refactoring",
+      "Consider decomposing it so call paths don't all funnel through one symbol",
+      "Verify it isn't doing orchestration that belongs in callers"
+    ]
+  },
+  {
+    "title": "Call-graph hotspot: backend/src/main/java/com/mlsystemslab/experiment/domain.Experiment.transitionTo (fan-in 7, fan-out 3)",
+    "source": "hotspots",
+    "description": "\"backend/src/main/java/com/mlsystemslab/experiment/domain.Experiment.transitionTo\" is a pinch point: 7 symbols call into it and it calls out to 3 others, so a large share of call chains pass through it (degree-centrality proxy for betweenness). Such chokepoints are high-risk to change and high-value to test.",
+    "confidence": 0.7,
+    "evidence": [
+      {
+        "file": "backend/src/main/java/com/mlsystemslab/experiment/domain/Experiment.java",
+        "symbol": "backend/src/main/java/com/mlsystemslab/experiment/domain.Experiment.transitionTo",
+        "detail": "fan-in 7 × fan-out 3 = score 21",
+        "line": 295,
+        "fact_id": "03e653afd7f0a58b106cdf1c5976648d"
+      },
+      {
+        "symbol": "backend/src/main/java/com/mlsystemslab/experiment/domain.Experiment",
+        "detail": "calls into backend/src/main/java/com/mlsystemslab/experiment/domain.Experiment.transitionTo"
+      },
+      {
+        "symbol": "backend/src/main/java/com/mlsystemslab/experiment/domain.Experiment.fail",
+        "detail": "calls into backend/src/main/java/com/mlsystemslab/experiment/domain.Experiment.transitionTo",
+        "fact_id": "9de1cbf2a2ce199a0aea35e205453a3f"
+      },
+      {
+        "symbol": "backend/src/main/java/com/mlsystemslab/experiment/domain.Experiment.markCancelled",
+        "detail": "calls into backend/src/main/java/com/mlsystemslab/experiment/domain.Experiment.transitionTo",
+        "fact_id": "8ada2465859937bbc8f888243c67d31b"
+      },
+      {
+        "symbol": "backend/src/main/java/com/mlsystemslab/experiment/domain.Experiment.markCompleted",
+        "detail": "calls into backend/src/main/java/com/mlsystemslab/experiment/domain.Experiment.transitionTo",
+        "fact_id": "844f8f8aa49242ab37b3df52a7ee865f"
+      },
+      {
+        "symbol": "backend/src/main/java/com/mlsystemslab/experiment/domain.Experiment.markStarted",
+        "detail": "calls into backend/src/main/java/com/mlsystemslab/experiment/domain.Experiment.transitionTo",
+        "fact_id": "dd2b9682080fbd71b3c5dda6d9447aa3"
+      },
+      {
+        "symbol": "backend/src/main/java/com/mlsystemslab/experiment/domain",
+        "detail": "called by backend/src/main/java/com/mlsystemslab/experiment/domain.Experiment.transitionTo",
+        "fact_id": "14b5ecfc855cc0483fd57a41162f37f9"
+      },
+      {
+        "symbol": "backend/src/main/java/com/mlsystemslab/experiment/domain.Experiment.enter",
+        "detail": "called by backend/src/main/java/com/mlsystemslab/experiment/domain.Experiment.transitionTo",
+        "fact_id": "485f970c89c69353c8df0c8c3e6a15f4"
+      },
+      {
+        "symbol": "backend/src/main/java/com/mlsystemslab/experiment/domain.IllegalStateTransitionException",
+        "detail": "called by backend/src/main/java/com/mlsystemslab/experiment/domain.Experiment.transitionTo",
+        "fact_id": "25145387e31bb224a7cdc44e0bf72c57"
+      }
+    ],
+    "suggested_actions": [
+      "Add focused tests around this chokepoint before refactoring",
+      "Consider decomposing it so call paths don't all funnel through one symbol",
+      "Verify it isn't doing orchestration that belongs in callers"
+    ]
+  },
+  {
+    "title": "Call-graph hotspot: docs/architecture/measurement-taxonomy.md (fan-in 4, fan-out 4)",
+    "source": "hotspots",
+    "description": "\"docs/architecture/measurement-taxonomy.md\" is a pinch point: 4 symbols call into it and it calls out to 4 others, so a large share of call chains pass through it (degree-centrality proxy for betweenness). Such chokepoints are high-risk to change and high-value to test.",
+    "confidence": 0.7,
+    "evidence": [
+      {
+        "file": "docs/architecture/measurement-taxonomy.md",
+        "symbol": "docs/architecture/measurement-taxonomy.md",
+        "detail": "fan-in 4 × fan-out 4 = score 16",
+        "line": 1,
+        "fact_id": "6a35bab7658e699356741624a6473432"
+      },
+      {
+        "symbol": "README.md#ml-systems-lab",
+        "detail": "calls into docs/architecture/measurement-taxonomy.md",
+        "fact_id": "cf3d817ba5145abbe5d6f308d423f08c"
+      },
+      {
+        "symbol": "docs/README.md#documentation-index",
+        "detail": "calls into docs/architecture/measurement-taxonomy.md",
+        "fact_id": "9cbe365bb297d267148d535af471ecd9"
+      },
+      {
+        "symbol": "docs/architecture/decisions/0005-evidence-classes-for-metrics.md#adr-0005-every-metric-carries-an-evidence-class",
+        "detail": "calls into docs/architecture/measurement-taxonomy.md",
+        "fact_id": "df63fb18c0184258b670f6ac8893f1c4"
+      },
+      {
+        "symbol": "docs/architecture/overview.md#1-goals-that-drive-the-design",
+        "detail": "calls into docs/architecture/measurement-taxonomy.md",
+        "fact_id": "22e64cfe505795039ed8996932573808"
+      },
+      {
+        "symbol": "docs/architecture",
+        "detail": "called by docs/architecture/measurement-taxonomy.md"
+      },
+      {
+        "symbol": "docs/architecture/measurement-taxonomy.md#benchmarking-methodology-checklist-applies-to-every-measured_-metric",
+        "detail": "called by docs/architecture/measurement-taxonomy.md",
+        "fact_id": "c1c6b20aa6740256366388f7181bf7bd"
+      },
+      {
+        "symbol": "docs/architecture/measurement-taxonomy.md#measurement-taxonomy-being-honest-about-numbers",
+        "detail": "called by docs/architecture/measurement-taxonomy.md",
+        "fact_id": "cac4d2c65ca8bfe19ebd3faeef8a9c23"
+      },
+      {
+        "symbol": "docs/architecture/measurement-taxonomy.md#rules",
+        "detail": "called by docs/architecture/measurement-taxonomy.md",
+        "fact_id": "f482148b167c94dfd4185f2e7c7d204a"
+      }
+    ],
+    "suggested_actions": [
+      "Add focused tests around this chokepoint before refactoring",
+      "Consider decomposing it so call paths don't all funnel through one symbol",
+      "Verify it isn't doing orchestration that belongs in callers"
+    ]
+  },
+  {
+    "title": "Call-graph hotspot: frontend/src/services.getJson (fan-in 3, fan-out 4)",
+    "source": "hotspots",
+    "description": "\"frontend/src/services.getJson\" is a pinch point: 3 symbols call into it and it calls out to 4 others, so a large share of call chains pass through it (degree-centrality proxy for betweenness). Such chokepoints are high-risk to change and high-value to test.",
+    "confidence": 0.7,
+    "evidence": [
+      {
+        "file": "frontend/src/services/http-client.ts",
+        "symbol": "frontend/src/services.getJson",
+        "detail": "fan-in 3 × fan-out 4 = score 12",
+        "line": 72,
+        "fact_id": "b3dee4478920c0c9645d3fdea17e9229"
+      },
+      {
+        "symbol": "frontend/src/services/api.paperModulesQueryOptions",
+        "detail": "calls into frontend/src/services.getJson",
+        "fact_id": "bd5cd1d02e7648681e832a286171bb44"
+      },
+      {
+        "symbol": "frontend/src/services/api.paperQueryOptions",
+        "detail": "calls into frontend/src/services.getJson",
+        "fact_id": "4086f1bccb430a2b626164a5169121c9"
+      },
+      {
+        "symbol": "frontend/src/services/api.papersQueryOptions",
+        "detail": "calls into frontend/src/services.getJson",
+        "fact_id": "592b51a71a9b79e6eb7ee2befc9ef60f"
+      },
+      {
+        "symbol": "frontend/src/services",
+        "detail": "called by frontend/src/services.getJson",
+        "fact_id": "ed6235ebb3a5825282ced89181672ed3"
+      },
+      {
+        "symbol": "frontend/src/services.fetch",
+        "detail": "called by frontend/src/services.getJson"
+      },
+      {
+        "symbol": "frontend/src/services.isProblemDetails",
+        "detail": "called by frontend/src/services.getJson",
+        "fact_id": "2624072f8be5de743ef78b6a1a1326b6"
+      },
+      {
+        "symbol": "frontend/src/services.readJsonBody",
+        "detail": "called by frontend/src/services.getJson",
+        "fact_id": "85abe6292690eccaee72898d102009a6"
+      }
+    ],
+    "suggested_actions": [
+      "Add focused tests around this chokepoint before refactoring",
+      "Consider decomposing it so call paths don't all funnel through one symbol",
+      "Verify it isn't doing orchestration that belongs in callers"
+    ]
+  },
+  {
+    "title": "Deep dependency chain: frontend/src (depth 8)",
+    "source": "dependency-depth",
+    "description": "Module \"frontend/src\" has a longest dependency chain of 8 modules: frontend/src -\u003e frontend/src/pages -\u003e frontend/src/features/papers -\u003e frontend/src/components/common -\u003e frontend/src/components/layout -\u003e frontend/src/hooks -\u003e frontend/src/services/api -\u003e frontend/src/services. Deep chains slow comprehension and widen rebuild/retest impact when a module near the bottom changes.",
+    "confidence": 0.7,
+    "evidence": [
+      {
+        "fact": "frontend/src",
+        "fact_id": "b822583ad51a758137c9d0f1c8dc70e7"
+      },
+      {
+        "fact": "frontend/src/pages",
+        "fact_id": "8a57bdc1db1cda9862ad284ce3613d5d"
+      },
+      {
+        "fact": "frontend/src/features/papers",
+        "fact_id": "cf84dae4b9d8bcdcec13704ce2e7baeb"
+      },
+      {
+        "fact": "frontend/src/components/common",
+        "fact_id": "d17dfa20557ca32ef33cbfc39ec81b4c"
+      },
+      {
+        "fact": "frontend/src/components/layout",
+        "fact_id": "d0805f034f0efdd4f72ce466694442e8"
+      },
+      {
+        "fact": "frontend/src/hooks",
+        "fact_id": "8de44254dec5d6f643b0809ff5520c6a"
+      },
+      {
+        "fact": "frontend/src/services/api",
+        "fact_id": "c03577239fad3d27167c240deac9c636"
+      },
+      {
+        "fact": "frontend/src/services",
+        "fact_id": "ed6235ebb3a5825282ced89181672ed3"
+      }
+    ],
+    "suggested_actions": [
+      "Flatten the chain by depending on shared abstractions instead of deep transitive modules",
+      "Check whether intermediate modules are pass-through layers that can be removed",
+      "Introduce interfaces to decouple the deepest modules from their consumers"
+    ]
+  },
+  {
+    "title": "Deep dependency chain: frontend/src/pages (depth 7)",
+    "source": "dependency-depth",
+    "description": "Module \"frontend/src/pages\" has a longest dependency chain of 7 modules: frontend/src/pages -\u003e frontend/src/features/papers -\u003e frontend/src/components/common -\u003e frontend/src/components/layout -\u003e frontend/src/hooks -\u003e frontend/src/services/api -\u003e frontend/src/services. Deep chains slow comprehension and widen rebuild/retest impact when a module near the bottom changes.",
+    "confidence": 0.7,
+    "evidence": [
+      {
+        "fact": "frontend/src/pages",
+        "fact_id": "8a57bdc1db1cda9862ad284ce3613d5d"
+      },
+      {
+        "fact": "frontend/src/features/papers",
+        "fact_id": "cf84dae4b9d8bcdcec13704ce2e7baeb"
+      },
+      {
+        "fact": "frontend/src/components/common",
+        "fact_id": "d17dfa20557ca32ef33cbfc39ec81b4c"
+      },
+      {
+        "fact": "frontend/src/components/layout",
+        "fact_id": "d0805f034f0efdd4f72ce466694442e8"
+      },
+      {
+        "fact": "frontend/src/hooks",
+        "fact_id": "8de44254dec5d6f643b0809ff5520c6a"
+      },
+      {
+        "fact": "frontend/src/services/api",
+        "fact_id": "c03577239fad3d27167c240deac9c636"
+      },
+      {
+        "fact": "frontend/src/services",
+        "fact_id": "ed6235ebb3a5825282ced89181672ed3"
+      }
+    ],
+    "suggested_actions": [
+      "Flatten the chain by depending on shared abstractions instead of deep transitive modules",
+      "Check whether intermediate modules are pass-through layers that can be removed",
+      "Introduce interfaces to decouple the deepest modules from their consumers"
+    ]
+  },
+  {
+    "title": "Deep dependency chain: worker/src (depth 7)",
+    "source": "dependency-depth",
+    "description": "Module \"worker/src\" has a longest dependency chain of 7 modules: worker/src -\u003e worker/src/mlsl_worker -\u003e worker/src/mlsl_worker/app -\u003e worker/src/mlsl_worker/app/routes -\u003e worker/src/mlsl_worker/diagnostics -\u003e worker/src/mlsl_worker/execution -\u003e worker/src/mlsl_worker/core. Deep chains slow comprehension and widen rebuild/retest impact when a module near the bottom changes.",
+    "confidence": 0.7,
+    "evidence": [
+      {
+        "fact": "worker/src"
+      },
+      {
+        "fact": "worker/src/mlsl_worker",
+        "fact_id": "a59a0f17d2872cb56ca76f071cf86185"
+      },
+      {
+        "fact": "worker/src/mlsl_worker/app",
+        "fact_id": "484e023625469ee42c136ca4be805497"
+      },
+      {
+        "fact": "worker/src/mlsl_worker/app/routes",
+        "fact_id": "07b407cccfb6ca125fc1bff910d676ba"
+      },
+      {
+        "fact": "worker/src/mlsl_worker/diagnostics",
+        "fact_id": "1768be5f08c9d76a3b404519f50eef77"
+      },
+      {
+        "fact": "worker/src/mlsl_worker/execution",
+        "fact_id": "a1850c15a5d72ec242e7e8e4f32e7b7a"
+      },
+      {
+        "fact": "worker/src/mlsl_worker/core",
+        "fact_id": "22b697466c8a72c76ca489b6d8ea23f2"
+      }
+    ],
+    "suggested_actions": [
+      "Flatten the chain by depending on shared abstractions instead of deep transitive modules",
+      "Check whether intermediate modules are pass-through layers that can be removed",
+      "Introduce interfaces to decouple the deepest modules from their consumers"
+    ]
+  },
+  {
+    "title": "Deep dependency chain: frontend/src/features/papers (depth 6)",
+    "source": "dependency-depth",
+    "description": "Module \"frontend/src/features/papers\" has a longest dependency chain of 6 modules: frontend/src/features/papers -\u003e frontend/src/components/common -\u003e frontend/src/components/layout -\u003e frontend/src/hooks -\u003e frontend/src/services/api -\u003e frontend/src/services. Deep chains slow comprehension and widen rebuild/retest impact when a module near the bottom changes.",
+    "confidence": 0.7,
+    "evidence": [
+      {
+        "fact": "frontend/src/features/papers",
+        "fact_id": "cf84dae4b9d8bcdcec13704ce2e7baeb"
+      },
+      {
+        "fact": "frontend/src/components/common",
+        "fact_id": "d17dfa20557ca32ef33cbfc39ec81b4c"
+      },
+      {
+        "fact": "frontend/src/components/layout",
+        "fact_id": "d0805f034f0efdd4f72ce466694442e8"
+      },
+      {
+        "fact": "frontend/src/hooks",
+        "fact_id": "8de44254dec5d6f643b0809ff5520c6a"
+      },
+      {
+        "fact": "frontend/src/services/api",
+        "fact_id": "c03577239fad3d27167c240deac9c636"
+      },
+      {
+        "fact": "frontend/src/services",
+        "fact_id": "ed6235ebb3a5825282ced89181672ed3"
+      }
+    ],
+    "suggested_actions": [
+      "Flatten the chain by depending on shared abstractions instead of deep transitive modules",
+      "Check whether intermediate modules are pass-through layers that can be removed",
+      "Introduce interfaces to decouple the deepest modules from their consumers"
+    ]
+  },
+  {
+    "title": "Deep dependency chain: worker/src/mlsl_worker (depth 6)",
+    "source": "dependency-depth",
+    "description": "Module \"worker/src/mlsl_worker\" has a longest dependency chain of 6 modules: worker/src/mlsl_worker -\u003e worker/src/mlsl_worker/app -\u003e worker/src/mlsl_worker/app/routes -\u003e worker/src/mlsl_worker/diagnostics -\u003e worker/src/mlsl_worker/execution -\u003e worker/src/mlsl_worker/core. Deep chains slow comprehension and widen rebuild/retest impact when a module near the bottom changes.",
+    "confidence": 0.7,
+    "evidence": [
+      {
+        "fact": "worker/src/mlsl_worker",
+        "fact_id": "a59a0f17d2872cb56ca76f071cf86185"
+      },
+      {
+        "fact": "worker/src/mlsl_worker/app",
+        "fact_id": "484e023625469ee42c136ca4be805497"
+      },
+      {
+        "fact": "worker/src/mlsl_worker/app/routes",
+        "fact_id": "07b407cccfb6ca125fc1bff910d676ba"
+      },
+      {
+        "fact": "worker/src/mlsl_worker/diagnostics",
+        "fact_id": "1768be5f08c9d76a3b404519f50eef77"
+      },
+      {
+        "fact": "worker/src/mlsl_worker/execution",
+        "fact_id": "a1850c15a5d72ec242e7e8e4f32e7b7a"
+      },
+      {
+        "fact": "worker/src/mlsl_worker/core",
+        "fact_id": "22b697466c8a72c76ca489b6d8ea23f2"
+      }
+    ],
+    "suggested_actions": [
+      "Flatten the chain by depending on shared abstractions instead of deep transitive modules",
+      "Check whether intermediate modules are pass-through layers that can be removed",
+      "Introduce interfaces to decouple the deepest modules from their consumers"
+    ]
+  },
+  {
+    "title": "Deep dependency chain: backend/src/main/java/com/mlsystemslab/catalog/web (depth 5)",
+    "source": "dependency-depth",
+    "description": "Module \"backend/src/main/java/com/mlsystemslab/catalog/web\" has a longest dependency chain of 5 modules: backend/src/main/java/com/mlsystemslab/catalog/web -\u003e backend/src/main/java/com/mlsystemslab/catalog/service -\u003e backend/src/main/java/com/mlsystemslab/shared/web -\u003e backend/src/main/java/com/mlsystemslab/experiment/domain -\u003e backend/src/main/java/com/mlsystemslab/catalog/domain. Deep chains slow comprehension and widen rebuild/retest impact when a module near the bottom changes.",
+    "confidence": 0.7,
+    "evidence": [
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/catalog/web",
+        "fact_id": "a076c150ee16438a638efd0427d61a0a"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/catalog/service",
+        "fact_id": "75d48f23811e2db2db00383bc90ede15"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/shared/web",
+        "fact_id": "f6156c1021c7b51697e22d72b98aa9d2"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/experiment/domain",
+        "fact_id": "14b5ecfc855cc0483fd57a41162f37f9"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/catalog/domain",
+        "fact_id": "3a63ba2260dd0c636c2ef2fa384792ef"
+      }
+    ],
+    "suggested_actions": [
+      "Flatten the chain by depending on shared abstractions instead of deep transitive modules",
+      "Check whether intermediate modules are pass-through layers that can be removed",
+      "Introduce interfaces to decouple the deepest modules from their consumers"
+    ]
+  },
+  {
+    "title": "Deep dependency chain: backend/src/main/java/com/mlsystemslab/experiment/web (depth 5)",
+    "source": "dependency-depth",
+    "description": "Module \"backend/src/main/java/com/mlsystemslab/experiment/web\" has a longest dependency chain of 5 modules: backend/src/main/java/com/mlsystemslab/experiment/web -\u003e backend/src/main/java/com/mlsystemslab/experiment/service -\u003e backend/src/main/java/com/mlsystemslab/experiment/repository -\u003e backend/src/main/java/com/mlsystemslab/experiment/domain -\u003e backend/src/main/java/com/mlsystemslab/catalog/domain. Deep chains slow comprehension and widen rebuild/retest impact when a module near the bottom changes.",
+    "confidence": 0.7,
+    "evidence": [
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/experiment/web",
+        "fact_id": "65807efb89c9f3938a601f7816942f6c"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/experiment/service",
+        "fact_id": "4695e72b15e454a8ade08473c1e5d688"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/experiment/repository",
+        "fact_id": "7aa1bd2421a8b73aa86ae4cd8e9299d4"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/experiment/domain",
+        "fact_id": "14b5ecfc855cc0483fd57a41162f37f9"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/catalog/domain",
+        "fact_id": "3a63ba2260dd0c636c2ef2fa384792ef"
+      }
+    ],
+    "suggested_actions": [
+      "Flatten the chain by depending on shared abstractions instead of deep transitive modules",
+      "Check whether intermediate modules are pass-through layers that can be removed",
+      "Introduce interfaces to decouple the deepest modules from their consumers"
+    ]
+  },
+  {
+    "title": "Deep dependency chain: backend/src/main/java/com/mlsystemslab/telemetry/web (depth 5)",
+    "source": "dependency-depth",
+    "description": "Module \"backend/src/main/java/com/mlsystemslab/telemetry/web\" has a longest dependency chain of 5 modules: backend/src/main/java/com/mlsystemslab/telemetry/web -\u003e backend/src/main/java/com/mlsystemslab/telemetry/service -\u003e backend/src/main/java/com/mlsystemslab/experiment/repository -\u003e backend/src/main/java/com/mlsystemslab/experiment/domain -\u003e backend/src/main/java/com/mlsystemslab/catalog/domain. Deep chains slow comprehension and widen rebuild/retest impact when a module near the bottom changes.",
+    "confidence": 0.7,
+    "evidence": [
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/telemetry/web",
+        "fact_id": "cf84e1f9d56979c0ecfd31084d59c6a6"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/telemetry/service",
+        "fact_id": "c5a53e224dccf781f6ec015f9eff71ad"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/experiment/repository",
+        "fact_id": "7aa1bd2421a8b73aa86ae4cd8e9299d4"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/experiment/domain",
+        "fact_id": "14b5ecfc855cc0483fd57a41162f37f9"
+      },
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/catalog/domain",
+        "fact_id": "3a63ba2260dd0c636c2ef2fa384792ef"
+      }
+    ],
+    "suggested_actions": [
+      "Flatten the chain by depending on shared abstractions instead of deep transitive modules",
+      "Check whether intermediate modules are pass-through layers that can be removed",
+      "Introduce interfaces to decouple the deepest modules from their consumers"
+    ]
+  },
+  {
+    "title": "Deep dependency chain: frontend/src/components/common (depth 5)",
+    "source": "dependency-depth",
+    "description": "Module \"frontend/src/components/common\" has a longest dependency chain of 5 modules: frontend/src/components/common -\u003e frontend/src/components/layout -\u003e frontend/src/hooks -\u003e frontend/src/services/api -\u003e frontend/src/services. Deep chains slow comprehension and widen rebuild/retest impact when a module near the bottom changes.",
+    "confidence": 0.7,
+    "evidence": [
+      {
+        "fact": "frontend/src/components/common",
+        "fact_id": "d17dfa20557ca32ef33cbfc39ec81b4c"
+      },
+      {
+        "fact": "frontend/src/components/layout",
+        "fact_id": "d0805f034f0efdd4f72ce466694442e8"
+      },
+      {
+        "fact": "frontend/src/hooks",
+        "fact_id": "8de44254dec5d6f643b0809ff5520c6a"
+      },
+      {
+        "fact": "frontend/src/services/api",
+        "fact_id": "c03577239fad3d27167c240deac9c636"
+      },
+      {
+        "fact": "frontend/src/services",
+        "fact_id": "ed6235ebb3a5825282ced89181672ed3"
+      }
+    ],
+    "suggested_actions": [
+      "Flatten the chain by depending on shared abstractions instead of deep transitive modules",
+      "Check whether intermediate modules are pass-through layers that can be removed",
+      "Introduce interfaces to decouple the deepest modules from their consumers"
+    ]
+  },
+  {
+    "title": "Large public surface: frontend/src/theme exports 15 of 17 symbols (88%)",
+    "source": "exported-surface",
+    "description": "Module \"frontend/src/theme\" exports 15 of its 17 symbols (88%). A large, near-fully-exported module hides little of its implementation, so consumers can couple to internals and it is hard to change without breaking them. Worth a visibility review — though a deliberate library API may legitimately export most of its surface.",
+    "confidence": 0.6,
+    "evidence": [
+      {
+        "symbol": "frontend/src/theme.ResolvedTheme",
+        "detail": "exported",
+        "fact_id": "5d300819479eb0040317b3499815d0ba"
+      },
+      {
+        "symbol": "frontend/src/theme.THEME_STORAGE_KEY",
+        "detail": "exported",
+        "fact_id": "ee547551512a4257f63fb5621773db73"
+      },
+      {
+        "symbol": "frontend/src/theme.ThemeContext",
+        "detail": "exported",
+        "fact_id": "d2fee028fef4dad0661f088d75666cf7"
+      },
+      {
+        "symbol": "frontend/src/theme.ThemeContextValue",
+        "detail": "exported",
+        "fact_id": "3c237d1c69dd2dc10d900a01f76de4f3"
+      },
+      {
+        "symbol": "frontend/src/theme.ThemePreference",
+        "detail": "exported",
+        "fact_id": "dbc13c3f5c3b93bedc05f028d7ce70a8"
+      },
+      {
+        "symbol": "frontend/src/theme.ThemeProvider",
+        "detail": "exported",
+        "fact_id": "34f6182f3334cc23db70c888bc682622"
+      },
+      {
+        "symbol": "frontend/src/theme.applyThemeClass",
+        "detail": "exported",
+        "fact_id": "5534f8232e006a1fbef929ebcfdb9963"
+      },
+      {
+        "symbol": "frontend/src/theme.getSystemPrefersDark",
+        "detail": "exported",
+        "fact_id": "6a483faeadf474888a7f6c333c46b5f1"
+      }
+    ],
+    "suggested_actions": [
+      "Unexport symbols that are only used within the module",
+      "Define a small, intentional public API and hide the rest",
+      "Split the module if it has several independent public responsibilities"
+    ]
+  },
+  {
+    "title": "High cyclomatic complexity: frontend/src/components/common.Dropdown (36)",
+    "source": "complexity-outliers",
+    "description": "\"frontend/src/components/common.Dropdown\" has a cyclomatic complexity of 36 — well above the repo average. Highly branched functions are hard to test fully and are frequent defect sites.",
+    "confidence": 0.7,
+    "evidence": [
+      {
+        "file": "frontend/src/components/common/Dropdown.tsx",
+        "symbol": "frontend/src/components/common.Dropdown",
+        "detail": "cyclomatic complexity 36 at line 39",
+        "line": 39,
+        "fact_id": "91fb2fbf5942f4d8a84feaec12655036"
+      }
+    ],
+    "suggested_actions": [
+      "Extract guard clauses and nested branches into helper functions",
+      "Replace deep conditionals with table/strategy dispatch where possible",
+      "Add tests covering the distinct branches before refactoring"
+    ]
+  },
+  {
+    "title": "High cyclomatic complexity: .github/modernize/.runtime/agent-hooks.evaluateModernizeTool (30)",
+    "source": "complexity-outliers",
+    "description": "\".github/modernize/.runtime/agent-hooks.evaluateModernizeTool\" has a cyclomatic complexity of 30 — well above the repo average. Highly branched functions are hard to test fully and are frequent defect sites.",
+    "confidence": 0.7,
+    "evidence": [
+      {
+        "file": ".github/modernize/.runtime/agent-hooks/guardModernizeDelegation.mjs",
+        "symbol": ".github/modernize/.runtime/agent-hooks.evaluateModernizeTool",
+        "detail": "cyclomatic complexity 30 at line 306",
+        "line": 306,
+        "fact_id": "f529596e79a57fb0049515eb5d74e314"
+      }
+    ],
+    "suggested_actions": [
+      "Extract guard clauses and nested branches into helper functions",
+      "Replace deep conditionals with table/strategy dispatch where possible",
+      "Add tests covering the distinct branches before refactoring"
+    ]
+  },
+  {
+    "title": "High cyclomatic complexity: frontend/src/components/common.CommandPalette (24)",
+    "source": "complexity-outliers",
+    "description": "\"frontend/src/components/common.CommandPalette\" has a cyclomatic complexity of 24 — well above the repo average. Highly branched functions are hard to test fully and are frequent defect sites.",
+    "confidence": 0.7,
+    "evidence": [
+      {
+        "file": "frontend/src/components/common/CommandPalette.tsx",
+        "symbol": "frontend/src/components/common.CommandPalette",
+        "detail": "cyclomatic complexity 24 at line 42",
+        "line": 42,
+        "fact_id": "fae8d4fcad8543c43f176e3597ef6e26"
+      }
+    ],
+    "suggested_actions": [
+      "Extract guard clauses and nested branches into helper functions",
+      "Replace deep conditionals with table/strategy dispatch where possible",
+      "Add tests covering the distinct branches before refactoring"
+    ]
+  },
+  {
+    "title": "High cyclomatic complexity: frontend/src/pages.DashboardPage (22)",
+    "source": "complexity-outliers",
+    "description": "\"frontend/src/pages.DashboardPage\" has a cyclomatic complexity of 22 — well above the repo average. Highly branched functions are hard to test fully and are frequent defect sites.",
+    "confidence": 0.7,
+    "evidence": [
+      {
+        "file": "frontend/src/pages/DashboardPage.tsx",
+        "symbol": "frontend/src/pages.DashboardPage",
+        "detail": "cyclomatic complexity 22 at line 62",
+        "line": 62,
+        "fact_id": "b986bc8cc39a2bbde337e7d1456fe541"
+      }
+    ],
+    "suggested_actions": [
+      "Extract guard clauses and nested branches into helper functions",
+      "Replace deep conditionals with table/strategy dispatch where possible",
+      "Add tests covering the distinct branches before refactoring"
+    ]
+  },
+  {
+    "title": "High cyclomatic complexity: frontend/src/pages.PapersPage (19)",
+    "source": "complexity-outliers",
+    "description": "\"frontend/src/pages.PapersPage\" has a cyclomatic complexity of 19 — well above the repo average. Highly branched functions are hard to test fully and are frequent defect sites.",
+    "confidence": 0.7,
+    "evidence": [
+      {
+        "file": "frontend/src/pages/PapersPage.tsx",
+        "symbol": "frontend/src/pages.PapersPage",
+        "detail": "cyclomatic complexity 19 at line 40",
+        "line": 40,
+        "fact_id": "33d28207ec9ce788c84ca529b53ff65a"
+      }
+    ],
+    "suggested_actions": [
+      "Extract guard clauses and nested branches into helper functions",
+      "Replace deep conditionals with table/strategy dispatch where possible",
+      "Add tests covering the distinct branches before refactoring"
+    ]
+  },
+  {
+    "title": "High cyclomatic complexity: .github/modernize/.runtime/agent-hooks.evaluateCliGlobalTool (17)",
+    "source": "complexity-outliers",
+    "description": "\".github/modernize/.runtime/agent-hooks.evaluateCliGlobalTool\" has a cyclomatic complexity of 17 — well above the repo average. Highly branched functions are hard to test fully and are frequent defect sites.",
+    "confidence": 0.7,
+    "evidence": [
+      {
+        "file": ".github/modernize/.runtime/agent-hooks/guardModernizeDelegation.mjs",
+        "symbol": ".github/modernize/.runtime/agent-hooks.evaluateCliGlobalTool",
+        "detail": "cyclomatic complexity 17 at line 384",
+        "line": 384,
+        "fact_id": "4fc43d1f7a381566945503bb96f97b3e"
+      }
+    ],
+    "suggested_actions": [
+      "Extract guard clauses and nested branches into helper functions",
+      "Replace deep conditionals with table/strategy dispatch where possible",
+      "Add tests covering the distinct branches before refactoring"
+    ]
+  },
+  {
+    "title": "High cyclomatic complexity: frontend/src/pages.PaperDetailPage (16)",
+    "source": "complexity-outliers",
+    "description": "\"frontend/src/pages.PaperDetailPage\" has a cyclomatic complexity of 16 — well above the repo average. Highly branched functions are hard to test fully and are frequent defect sites.",
+    "confidence": 0.7,
+    "evidence": [
+      {
+        "file": "frontend/src/pages/PaperDetailPage.tsx",
+        "symbol": "frontend/src/pages.PaperDetailPage",
+        "detail": "cyclomatic complexity 16 at line 24",
+        "line": 24,
+        "fact_id": "5a4c72a59ae5c03698c4051bd45f497b"
+      }
+    ],
+    "suggested_actions": [
+      "Extract guard clauses and nested branches into helper functions",
+      "Replace deep conditionals with table/strategy dispatch where possible",
+      "Add tests covering the distinct branches before refactoring"
+    ]
+  },
+  {
+    "title": "High cyclomatic complexity: .github/modernize/.runtime/agent-hooks.evaluateAssessmentTool (15)",
+    "source": "complexity-outliers",
+    "description": "\".github/modernize/.runtime/agent-hooks.evaluateAssessmentTool\" has a cyclomatic complexity of 15 — well above the repo average. Highly branched functions are hard to test fully and are frequent defect sites.",
+    "confidence": 0.7,
+    "evidence": [
+      {
+        "file": ".github/modernize/.runtime/agent-hooks/guardModernizeDelegation.mjs",
+        "symbol": ".github/modernize/.runtime/agent-hooks.evaluateAssessmentTool",
+        "detail": "cyclomatic complexity 15 at line 242",
+        "line": 242,
+        "fact_id": "4413b3778ed64b4a14d427249fa8aaad"
+      }
+    ],
+    "suggested_actions": [
+      "Extract guard clauses and nested branches into helper functions",
+      "Replace deep conditionals with table/strategy dispatch where possible",
+      "Add tests covering the distinct branches before refactoring"
+    ]
+  },
+  {
+    "title": "High cyclomatic complexity: .github/modernize/.runtime/agent-hooks.run (11)",
+    "source": "complexity-outliers",
+    "description": "\".github/modernize/.runtime/agent-hooks.run\" has a cyclomatic complexity of 11 — well above the repo average. Highly branched functions are hard to test fully and are frequent defect sites.",
+    "confidence": 0.7,
+    "evidence": [
+      {
+        "file": ".github/modernize/.runtime/agent-hooks/guardModernizeDelegation.mjs",
+        "symbol": ".github/modernize/.runtime/agent-hooks.run",
+        "detail": "cyclomatic complexity 11 at line 436",
+        "line": 436,
+        "fact_id": "b6d6acdebf803f9967f7ce05a2db7f11"
+      }
+    ],
+    "suggested_actions": [
+      "Extract guard clauses and nested branches into helper functions",
+      "Replace deep conditionals with table/strategy dispatch where possible",
+      "Add tests covering the distinct branches before refactoring"
+    ]
+  },
+  {
+    "title": "Off main sequence: worker/src/mlsl_worker/core (D=1.00)",
+    "source": "package-metrics",
+    "description": "Package \"worker/src/mlsl_worker/core\" sits 1.00 from the main sequence (I=0.00, A=0.00) — rigid (zone of pain: stable + concrete — many packages depend on it, so it is hard to change without editing dependents).",
+    "confidence": 0.9,
+    "evidence": [
+      {
+        "fact": "worker/src/mlsl_worker/core",
+        "detail": "Ca=4 Ce=0 N=7 I=0.00 A=0.00 D=1.00",
+        "fact_id": "22b697466c8a72c76ca489b6d8ea23f2"
+      }
+    ],
+    "suggested_actions": [
+      "Stable hub: keep its public contract small, cohesive and stable; split it if it spans multiple responsibilities. (Abstractness is only an approximation for dynamically-typed languages, so \"extract interfaces\" may not apply.)"
+    ]
+  },
+  {
+    "title": "Off main sequence: backend/src/main/java/com/mlsystemslab/experiment/domain (D=0.83)",
+    "source": "package-metrics",
+    "description": "Package \"backend/src/main/java/com/mlsystemslab/experiment/domain\" sits 0.83 from the main sequence (I=0.17, A=0.00) — rigid (zone of pain: stable + concrete — many packages depend on it, so it is hard to change without editing dependents).",
+    "confidence": 0.733,
+    "evidence": [
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/experiment/domain",
+        "detail": "Ca=5 Ce=1 N=4 I=0.17 A=0.00 D=0.83",
+        "fact_id": "14b5ecfc855cc0483fd57a41162f37f9"
+      }
+    ],
+    "suggested_actions": [
+      "Stable hub: keep its public contract small, cohesive and stable; split it if it spans multiple responsibilities. (Abstractness is only an approximation for dynamically-typed languages, so \"extract interfaces\" may not apply.)"
+    ]
+  },
+  {
+    "title": "Off main sequence: backend/src/main/java/com/mlsystemslab/shared/web (D=0.80)",
+    "source": "package-metrics",
+    "description": "Package \"backend/src/main/java/com/mlsystemslab/shared/web\" sits 0.80 from the main sequence (I=0.20, A=0.00) — rigid (zone of pain: stable + concrete — many packages depend on it, so it is hard to change without editing dependents).",
+    "confidence": 0.7000000000000001,
+    "evidence": [
+      {
+        "fact": "backend/src/main/java/com/mlsystemslab/shared/web",
+        "detail": "Ca=4 Ce=1 N=6 I=0.20 A=0.00 D=0.80",
+        "fact_id": "f6156c1021c7b51697e22d72b98aa9d2"
+      }
+    ],
+    "suggested_actions": [
+      "Stable hub: keep its public contract small, cohesive and stable; split it if it spans multiple responsibilities. (Abstractness is only an approximation for dynamically-typed languages, so \"extract interfaces\" may not apply.)"
+    ]
+  },
+  {
+    "title": "Most depended-upon package: frontend/src/types (Ca=6)",
+    "source": "package-metrics",
+    "description": "\"frontend/src/types\" is depended upon by 6 other packages — a change-risk concentrator. Edits ripple across dependents, so keep its public contract stable.",
+    "confidence": 0.6,
+    "evidence": [
+      {
+        "fact": "frontend/src/types",
+        "detail": "Ca=6 I=0.00",
+        "fact_id": "0f9b950a77c61d26a7ea952fba42304d"
+      }
+    ],
+    "suggested_actions": [
+      "Stabilize the package's public contract; split it if it spans multiple responsibilities"
+    ]
+  },
+  {
+    "title": "Dead code candidate: function .github/modernize/.runtime/agent-hooks.serializedToolInput",
+    "source": "dead-code",
+    "description": "function \".github/modernize/.runtime/agent-hooks.serializedToolInput\" is isolated — nothing in the snapshot graph references it (medium confidence). References are matched by short name and biased conservative, so verify against dynamic/reflective dispatch and consumers outside the snapshot before removing.",
+    "confidence": 0.6,
+    "evidence": [
+      {
+        "file": ".github/modernize/.runtime/agent-hooks/guardModernizeDelegation.mjs",
+        "symbol": ".github/modernize/.runtime/agent-hooks.serializedToolInput",
+        "detail": "function · isolated · .github/modernize/.runtime/agent-hooks/guardModernizeDelegation.mjs:214",
+        "line": 214,
+        "fact_id": "8103b7be4c80b8108c281b085879f246"
+      }
+    ],
+    "suggested_actions": [
+      "Confirm no dynamic/reflective or out-of-snapshot callers, then remove the symbol"
+    ]
+  },
+  {
+    "title": "Dead code candidate: class backend/src/main/java/com/mlsystemslab/experiment/web/dto.RerunExperimentRequest",
+    "source": "dead-code",
+    "description": "class \"backend/src/main/java/com/mlsystemslab/experiment/web/dto.RerunExperimentRequest\" is isolated — nothing in the snapshot graph references it (medium confidence). References are matched by short name and biased conservative, so verify against dynamic/reflective dispatch and consumers outside the snapshot before removing.",
+    "confidence": 0.6,
+    "evidence": [
+      {
+        "file": "backend/src/main/java/com/mlsystemslab/experiment/web/dto/RerunExperimentRequest.java",
+        "symbol": "backend/src/main/java/com/mlsystemslab/experiment/web/dto.RerunExperimentRequest",
+        "detail": "class · isolated · backend/src/main/java/com/mlsystemslab/experiment/web/dto/RerunExperimentRequest.java:17",
+        "line": 17,
+        "fact_id": "97e141b8f7a1bb7e0f0392914419aa3d"
+      },
+      {
+        "symbol": "backend/src/main/java/com/mlsystemslab/experiment/web/dto.RerunExperimentRequest",
+        "detail": "exported — may be used outside this snapshot; verify before removal",
+        "fact_id": "97e141b8f7a1bb7e0f0392914419aa3d"
+      }
+    ],
+    "suggested_actions": [
+      "Confirm no dynamic/reflective or out-of-snapshot callers, then remove the symbol"
+    ]
+  },
+  {
+    "title": "Dead code candidate: class backend/src/main/java/com/mlsystemslab/telemetry/domain.ExperimentLog",
+    "source": "dead-code",
+    "description": "class \"backend/src/main/java/com/mlsystemslab/telemetry/domain.ExperimentLog\" is isolated — nothing in the snapshot graph references it (medium confidence). References are matched by short name and biased conservative, so verify against dynamic/reflective dispatch and consumers outside the snapshot before removing.",
+    "confidence": 0.6,
+    "evidence": [
+      {
+        "file": "backend/src/main/java/com/mlsystemslab/telemetry/domain/ExperimentLog.java",
+        "symbol": "backend/src/main/java/com/mlsystemslab/telemetry/domain.ExperimentLog",
+        "detail": "class · isolated · backend/src/main/java/com/mlsystemslab/telemetry/domain/ExperimentLog.java:35",
+        "line": 35
+      },
+      {
+        "symbol": "backend/src/main/java/com/mlsystemslab/telemetry/domain.ExperimentLog",
+        "detail": "exported — may be used outside this snapshot; verify before removal"
+      }
+    ],
+    "suggested_actions": [
+      "Confirm no dynamic/reflective or out-of-snapshot callers, then remove the symbol"
+    ]
+  },
+  {
+    "title": "Dead code candidate: function frontend.EslintConfig",
+    "source": "dead-code",
+    "description": "function \"frontend.EslintConfig\" is isolated — nothing in the snapshot graph references it (medium confidence). References are matched by short name and biased conservative, so verify against dynamic/reflective dispatch and consumers outside the snapshot before removing.",
+    "confidence": 0.6,
+    "evidence": [
+      {
+        "file": "frontend/eslint.config.js",
+        "symbol": "frontend.EslintConfig",
+        "detail": "function · isolated · frontend/eslint.config.js:7",
+        "line": 7,
+        "fact_id": "7ea17e25a2f3ba706392afe37069f2ca"
+      },
+      {
+        "symbol": "frontend.EslintConfig",
+        "detail": "exported — may be used outside this snapshot; verify before removal",
+        "fact_id": "7ea17e25a2f3ba706392afe37069f2ca"
+      }
+    ],
+    "suggested_actions": [
+      "Confirm no dynamic/reflective or out-of-snapshot callers, then remove the symbol"
+    ]
+  },
+  {
+    "title": "Dead code candidate: class backend/src/main/java/com/mlsystemslab/shared/web.GlobalExceptionHandler",
+    "source": "dead-code",
+    "description": "class \"backend/src/main/java/com/mlsystemslab/shared/web.GlobalExceptionHandler\" is unreferenced — nothing in the snapshot graph references it (medium confidence). References are matched by short name and biased conservative, so verify against dynamic/reflective dispatch and consumers outside the snapshot before removing.",
+    "confidence": 0.6,
+    "evidence": [
+      {
+        "file": "backend/src/main/java/com/mlsystemslab/shared/web/GlobalExceptionHandler.java",
+        "symbol": "backend/src/main/java/com/mlsystemslab/shared/web.GlobalExceptionHandler",
+        "detail": "class · unreferenced · backend/src/main/java/com/mlsystemslab/shared/web/GlobalExceptionHandler.java:51",
+        "line": 51,
+        "fact_id": "c656a46a5b2cf0723c49a16026cf753d"
+      },
+      {
+        "symbol": "backend/src/main/java/com/mlsystemslab/shared/web.GlobalExceptionHandler",
+        "detail": "exported — may be used outside this snapshot; verify before removal",
+        "fact_id": "c656a46a5b2cf0723c49a16026cf753d"
+      }
+    ],
+    "suggested_actions": [
+      "Confirm no dynamic/reflective or out-of-snapshot callers, then remove the symbol"
+    ]
+  },
+  {
+    "title": "Dead code candidate: function frontend.ViteConfig",
+    "source": "dead-code",
+    "description": "function \"frontend.ViteConfig\" is unreferenced — nothing in the snapshot graph references it (medium confidence). References are matched by short name and biased conservative, so verify against dynamic/reflective dispatch and consumers outside the snapshot before removing.",
+    "confidence": 0.6,
+    "evidence": [
+      {
+        "file": "frontend/vite.config.ts",
+        "symbol": "frontend.ViteConfig",
+        "detail": "function · unreferenced · frontend/vite.config.ts:9",
+        "line": 9,
+        "fact_id": "24ceb4684cada458cf5bc27cc1df188a"
+      },
+      {
+        "symbol": "frontend.ViteConfig",
+        "detail": "exported — may be used outside this snapshot; verify before removal",
+        "fact_id": "24ceb4684cada458cf5bc27cc1df188a"
+      }
+    ],
+    "suggested_actions": [
+      "Confirm no dynamic/reflective or out-of-snapshot callers, then remove the symbol"
+    ]
+  },
+  {
+    "title": "Dead code candidate: class worker/src/mlsl_worker/metrics/recorder.MetricRecorder",
+    "source": "dead-code",
+    "description": "class \"worker/src/mlsl_worker/metrics/recorder.MetricRecorder\" is unreferenced — nothing in the snapshot graph references it (medium confidence). References are matched by short name and biased conservative, so verify against dynamic/reflective dispatch and consumers outside the snapshot before removing.",
+    "confidence": 0.6,
+    "evidence": [
+      {
+        "file": "worker/src/mlsl_worker/metrics/recorder.py",
+        "symbol": "worker/src/mlsl_worker/metrics/recorder.MetricRecorder",
+        "detail": "class · unreferenced · worker/src/mlsl_worker/metrics/recorder.py:33",
+        "line": 33,
+        "fact_id": "e58f4785a851981089a744273f470848"
+      },
+      {
+        "symbol": "worker/src/mlsl_worker/metrics/recorder.MetricRecorder",
+        "detail": "exported — may be used outside this snapshot; verify before removal",
+        "fact_id": "e58f4785a851981089a744273f470848"
+      }
+    ],
+    "suggested_actions": [
+      "Confirm no dynamic/reflective or out-of-snapshot callers, then remove the symbol"
+    ]
+  },
+  {
+    "title": "Additional dead-code candidates: 351 more (see find_orphans)",
+    "source": "dead-code",
+    "description": "0 further high/medium-confidence orphan(s) were omitted from individual insights and 351 low-confidence orphan(s) (methods/types/consts/vars — usage not edge-tracked) were not surfaced individually. Use the find_orphans tool (output_mode=full) for the complete list.",
+    "confidence": 0.4,
+    "evidence": null,
+    "suggested_actions": [
+      "Run find_orphans with confidence=high and visibility=unexported for the safest cleanup set"
+    ]
+  },
+  {
+    "title": "Performance risk (call-in-loop, O(n)): backend/src/main/java/com/mlsystemslab/catalog/service.CatalogService.listPapers",
+    "source": "performance",
+    "description": "Calls implementationRepository.countByPaperAndActiveTrue inside a loop — a likely N+1 / per-iteration I/O pattern; batch or hoist out of the loop. Big-O is a deterministic estimate of structural worst case from parser facts, not a proof — treat as a lead to verify.",
+    "confidence": 0.9,
+    "evidence": [
+      {
+        "file": "backend/src/main/java/com/mlsystemslab/catalog/service/CatalogService.java",
+        "symbol": "backend/src/main/java/com/mlsystemslab/catalog/service.CatalogService.listPapers",
+        "detail": "Calls implementationRepository.countByPaperAndActiveTrue inside a loop — a likely N+1 / per-iteration I/O pattern; batch or hoist out of the loop.",
+        "line": 63,
+        "fact_id": "b70b32ab5f5b106e3ec96a4be4231c0b"
+      },
+      {
+        "symbol": "backend/src/main/java/com/mlsystemslab/catalog/service.CatalogService.listPapers",
+        "detail": "call_in_loop=implementationRepository.countByPaperAndActiveTrue",
+        "fact_id": "b70b32ab5f5b106e3ec96a4be4231c0b"
+      }
+    ],
+    "suggested_actions": [
+      "Confirm the hot path with a profiler or benchmark before optimizing",
+      "Batch or hoist per-iteration I/O out of loops; add memoization or an iterative rewrite for recursion"
+    ]
+  },
+  {
+    "title": "Performance risk (nested-loop, O(n²)): backend/src/main/java/com/mlsystemslab/telemetry/service.MetricService.getMetrics",
+    "source": "performance",
+    "description": "Loops nest 2 deep, so the body runs about O(n²) in the loop bounds. Big-O is a deterministic estimate of structural worst case from parser facts, not a proof — treat as a lead to verify.",
+    "confidence": 0.8,
+    "evidence": [
+      {
+        "file": "backend/src/main/java/com/mlsystemslab/telemetry/service/MetricService.java",
+        "symbol": "backend/src/main/java/com/mlsystemslab/telemetry/service.MetricService.getMetrics",
+        "detail": "Loops nest 2 deep, so the body runs about O(n²) in the loop bounds.",
+        "line": 46,
+        "fact_id": "fce454e19c1e532244305682b5f3cf05"
+      },
+      {
+        "symbol": "backend/src/main/java/com/mlsystemslab/telemetry/service.MetricService.getMetrics",
+        "detail": "loop_depth=2, loop_count=3, cyclomatic=9",
+        "fact_id": "fce454e19c1e532244305682b5f3cf05"
+      }
+    ],
+    "suggested_actions": [
+      "Confirm the hot path with a profiler or benchmark before optimizing",
+      "Batch or hoist per-iteration I/O out of loops; add memoization or an iterative rewrite for recursion"
+    ]
+  },
+  {
+    "title": "Performance risk (nested-loop, O(n²)): worker/src/mlsl_worker/execution/registry.ModuleRegistry.validate_config",
+    "source": "performance",
+    "description": "Loops nest 2 deep, so the body runs about O(n²) in the loop bounds. Big-O is a deterministic estimate of structural worst case from parser facts, not a proof — treat as a lead to verify.",
+    "confidence": 0.8,
+    "evidence": [
+      {
+        "file": "worker/src/mlsl_worker/execution/registry.py",
+        "symbol": "worker/src/mlsl_worker/execution/registry.ModuleRegistry.validate_config",
+        "detail": "Loops nest 2 deep, so the body runs about O(n²) in the loop bounds.",
+        "line": 53,
+        "fact_id": "6752121f667f714e5f84452788d3f5af"
+      },
+      {
+        "symbol": "worker/src/mlsl_worker/execution/registry.ModuleRegistry.validate_config",
+        "detail": "loop_depth=2, loop_count=2, cyclomatic=4",
+        "fact_id": "6752121f667f714e5f84452788d3f5af"
+      }
+    ],
+    "suggested_actions": [
+      "Confirm the hot path with a profiler or benchmark before optimizing",
+      "Batch or hoist per-iteration I/O out of loops; add memoization or an iterative rewrite for recursion"
+    ]
+  }
+]

@@ -16,9 +16,16 @@ ON THE FRONTEND
 
 from mlsl_worker.core.config import Settings
 from mlsl_worker.core.config import get_settings as _load_settings
+from mlsl_worker.execution.registry import ModuleRegistry
+from mlsl_worker.execution.registry import get_registry as _load_registry
 
 
 # A thin wrapper (rather than re-exporting core.config.get_settings) gives the app ONE stable key
 # for dependency_overrides, independent of how settings are loaded.
 def get_settings() -> Settings:
     return _load_settings()
+
+
+# Same pattern for the module registry: tests can swap it via dependency_overrides[get_registry].
+def get_registry() -> ModuleRegistry:
+    return _load_registry()
