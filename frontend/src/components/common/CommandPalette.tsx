@@ -9,7 +9,7 @@
  *   setPreference(...) -> onClose() unmounts it.
  *
  * ON THE FRONTEND
- *   A centred glass dialog over a blurred page.
+ *   A centred dialog over a dimmed page.
  */
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, CornerDownLeft, FileText, Monitor, Moon, Plus, Search, Sun, type LucideIcon } from 'lucide-react'
@@ -131,16 +131,16 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       <div
         aria-hidden
         onClick={onClose}
-        className="animate-in fade-in-0 absolute inset-0 bg-zinc-950/30 backdrop-blur-sm duration-200 dark:bg-black/50"
+        className="animate-in fade-in-0 absolute inset-0 bg-black/40 duration-150"
       />
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Command palette"
-        className="glass-strong animate-in fade-in-0 zoom-in-95 slide-in-from-top-2 relative w-full max-w-xl overflow-hidden rounded-2xl duration-200"
+        className="animate-in fade-in-0 zoom-in-98 relative w-full max-w-xl overflow-hidden rounded-xl border border-line-strong bg-surface shadow-2xl duration-150"
       >
-        <div className="flex items-center gap-3 border-b border-zinc-900/5 px-4 dark:border-white/5">
-          <Search className="size-4 text-zinc-400" aria-hidden />
+        <div className="flex items-center gap-3 border-b border-line px-4">
+          <Search className="size-4 text-fg-muted" aria-hidden />
           <input
             autoFocus
             value={query}
@@ -155,14 +155,14 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
             aria-expanded="true"
             aria-controls={listId}
             aria-activedescendant={activeCommand ? `${listId}-${activeCommand.id}` : undefined}
-            className="h-14 flex-1 bg-transparent text-[15px] outline-none placeholder:text-zinc-400"
+            className="h-12 flex-1 bg-transparent text-[14px] outline-none placeholder:text-fg-muted"
           />
           <Kbd>esc</Kbd>
         </div>
 
         <div id={listId} role="listbox" aria-label="Commands" className="max-h-[50vh] overflow-y-auto p-2">
           {results.length === 0 && (
-            <p className="px-3 py-10 text-center text-sm text-zinc-500">No results for “{query}”</p>
+            <p className="px-3 py-10 text-center text-[13px] text-fg-muted">No results for “{query}”</p>
           )}
           {results.map((command, index) => {
             // A group heading above the first command of each group.
@@ -172,7 +172,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
             return (
               <div key={command.id}>
                 {showHeading && (
-                  <div className="px-3 pt-3 pb-1.5 text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
+                  <div className="px-3 pt-3 pb-1.5 text-[11px] font-medium text-fg-muted">
                     {command.group}
                   </div>
                 )}
@@ -183,32 +183,32 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
                   onClick={() => runCommand(command)}
                   onMouseMove={() => setActive(index)}
                   className={cn(
-                    'flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors',
-                    isActive ? 'bg-violet-500/10 text-zinc-950 dark:text-white' : 'text-zinc-700 dark:text-zinc-300',
+                    'flex cursor-pointer items-center gap-3 rounded-md px-2.5 py-2 text-[13px] transition-colors',
+                    isActive ? 'bg-surface-hover text-fg' : 'text-fg-muted',
                   )}
                 >
                   <span
                     className={cn(
-                      'flex size-8 items-center justify-center rounded-lg ring-1 transition-colors',
+                      'flex size-7 items-center justify-center rounded-md border transition-colors',
                       isActive
-                        ? 'bg-violet-500/15 text-violet-600 ring-violet-500/30 dark:text-violet-300'
-                        : 'bg-zinc-900/[0.03] text-zinc-500 ring-zinc-900/5 dark:bg-white/[0.03] dark:ring-white/5',
+                        ? 'border-line-strong bg-surface text-fg'
+                        : 'border-line bg-bg text-fg-muted',
                     )}
                   >
                     <Icon className="size-4" aria-hidden />
                   </span>
                   <span className="flex-1">
                     <span className="font-medium">{command.label}</span>
-                    {command.hint && <span className="ml-2 text-xs text-zinc-500">{command.hint}</span>}
+                    {command.hint && <span className="ml-2 text-[12px] text-fg-muted">{command.hint}</span>}
                   </span>
-                  {isActive && <ArrowRight className="size-4 text-violet-500" aria-hidden />}
+                  {isActive && <ArrowRight className="size-3.5 text-fg-muted" aria-hidden />}
                 </div>
               </div>
             )
           })}
         </div>
 
-        <div className="flex items-center gap-4 border-t border-zinc-900/5 px-4 py-2.5 text-[11px] text-zinc-500 dark:border-white/5">
+        <div className="flex items-center gap-4 border-t border-line px-4 py-2 text-[11px] text-fg-muted">
           <span className="flex items-center gap-1.5">
             <Kbd>↑</Kbd>
             <Kbd>↓</Kbd> navigate

@@ -42,3 +42,6 @@ frontend/coverage/
 artifacts/*
 !artifacts/.gitkeep
 !artifacts/README.md
+
+# Local cache written by the Enola code-analysis tool (regenerated on every run).
+.enola/

@@ -1,14 +1,15 @@
 /*
  * WHAT THIS FILE IS FOR
- * Global styles: Tailwind, the dark-mode switch, design tokens (fonts, animations), and the custom
- * utilities the whole UI is built from: .glass panels, gradient text, the background grid, scroll
- * reveal, and the circular theme-switch transition.
+ * Global styles: Tailwind, the dark-mode switch, and the design tokens (eight colours per theme,
+ * fonts, a few animations) that every component uses through Tailwind classes such as bg-surface,
+ * border-line, text-fg-muted and text-accent.
  *
  * WHERE IT SITS IN THE WORKFLOW
  *   main.tsx imports it once -> Vite/Tailwind compile it -> every component uses its classes.
  *
  * ON THE FRONTEND
- *   The whole look: aurora background, frosted-glass cards, light/dark colours, motion.
+ *   The whole look: a neutral, dense "instrument panel" (flat surfaces, 1px borders, one blue
+ *   accent) in light and dark, with almost no decorative motion.
  */
 @import 'tailwindcss';
 @import 'tw-animate-css'; /* animate-in / fade-in / zoom-in ... used by menus and dialogs */
@@ -22,37 +23,15 @@
     'Inter', ui-sans-serif, system-ui, -apple-system, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
 
-  --animate-aurora: aurora 24s ease-in-out infinite alternate;
   --animate-shimmer: shimmer 1.6s linear infinite;
-  --animate-float: float 9s ease-in-out infinite;
   --animate-pulse-ring: pulse-ring 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
 
-  @keyframes aurora {
-    0% {
-      transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
-    }
-    50% {
-      transform: translate3d(6%, -8%, 0) scale(1.15) rotate(8deg);
-    }
-    100% {
-      transform: translate3d(-8%, 6%, 0) scale(0.95) rotate(-6deg);
-    }
-  }
   @keyframes shimmer {
     from {
       background-position: 200% 0;
     }
     to {
       background-position: -200% 0;
-    }
-  }
-  @keyframes float {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-10px);
     }
   }
   @keyframes pulse-ring {
@@ -68,61 +47,42 @@
 }
 
 /* ---------------------------------------------------------------- theme tokens (CSS variables) */
+/* The only colours the UI uses. Components never hard-code a grey: they ask for a role (surface,
+   line, muted text) so light and dark stay consistent. Status/evidence colours are the exception. */
 :root {
-  --glass-bg: rgb(255 255 255 / 0.55);
-  --glass-bg-strong: rgb(255 255 255 / 0.78);
-  --glass-border: rgb(24 24 27 / 0.08);
-  --glass-highlight: rgb(255 255 255 / 0.9);
-  --glass-shadow: 0 1px 2px rgb(24 24 27 / 0.04), 0 8px 32px -12px rgb(24 24 27 / 0.12);
-  --grid-line: rgb(24 24 27 / 0.045);
-  --spotlight: rgb(124 58 237 / 0.1);
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-hover: #f4f4f5;
+  --line: #e4e4e7;
+  --line-strong: #d4d4d8;
+  --fg: #18181b;
+  --fg-muted: #71717a;
+  --accent: #2563eb;
 }
 .dark {
-  --glass-bg: rgb(24 24 27 / 0.42);
-  --glass-bg-strong: rgb(12 12 15 / 0.72);
-  --glass-border: rgb(255 255 255 / 0.08);
-  --glass-highlight: rgb(255 255 255 / 0.06);
-  --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 40px -16px rgb(0 0 0 / 0.6);
-  --grid-line: rgb(255 255 255 / 0.035);
-  --spotlight: rgb(167 139 250 / 0.14);
+  --bg: #09090b;
+  --surface: #111113;
+  --surface-hover: #1c1c1f;
+  --line: #27272a;
+  --line-strong: #3f3f46;
+  --fg: #f4f4f5;
+  --fg-muted: #a1a1aa;
+  --accent: #60a5fa;
+}
+
+/* Expose the variables as Tailwind colours: bg-bg, bg-surface, border-line, text-fg-muted, ... */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-accent: var(--accent);
 }
 
 /* ---------------------------------------------------------------- custom utilities */
-/* Frosted glass panel: translucent fill + blur of what's behind + hairline border + top highlight. */
-@utility glass {
-  background-color: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
-  box-shadow:
-    inset 0 1px 0 0 var(--glass-highlight),
-    var(--glass-shadow);
-}
-/* Denser glass for overlays (menus, dialogs, the scrolled top bar). */
-@utility glass-strong {
-  background-color: var(--glass-bg-strong);
-  border: 1px solid var(--glass-border);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  backdrop-filter: blur(28px) saturate(180%);
-  box-shadow:
-    inset 0 1px 0 0 var(--glass-highlight),
-    var(--glass-shadow);
-}
-/* Violet -> fuchsia -> cyan text. */
-@utility text-gradient {
-  background-image: linear-gradient(110deg, #8b5cf6 0%, #d946ef 45%, #06b6d4 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-/* Faint measurement grid, faded out towards the edges. */
-@utility bg-grid {
-  background-image:
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 30%, transparent 100%);
-}
 /* Loading placeholder with a moving sheen. */
 @utility skeleton {
   background-image: linear-gradient(
@@ -140,36 +100,19 @@ html {
   scroll-behavior: smooth;
 }
 body {
-  @apply bg-zinc-50 font-sans text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
+  @apply bg-bg font-sans text-fg antialiased;
   font-feature-settings: 'cv11', 'ss01';
 }
 ::selection {
-  @apply bg-violet-500/25;
+  @apply bg-accent/25;
 }
 :focus-visible {
-  @apply outline-2 outline-offset-2 outline-violet-500;
+  @apply outline-2 outline-offset-2 outline-accent;
 }
 /* Slim scrollbars that match the theme. */
 * {
   scrollbar-width: thin;
   scrollbar-color: rgb(127 127 127 / 0.35) transparent;
-}
-
-/* ---------------------------------------------------------------- scroll reveal (see Reveal.tsx) */
-[data-reveal] {
-  opacity: 0;
-  transform: translateY(18px) scale(0.985);
-  filter: blur(4px);
-  transition:
-    opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1),
-    filter 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-[data-reveal='visible'] {
-  opacity: 1;
-  transform: none;
-  filter: none;
 }
 
 /* ---------------------------------------------------------------- theme switch (View Transitions) */
@@ -190,10 +133,5 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-  [data-reveal] {
-    opacity: 1;
-    transform: none;
-    filter: none;
   }
 }

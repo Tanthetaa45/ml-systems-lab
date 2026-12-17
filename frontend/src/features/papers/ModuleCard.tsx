@@ -1,15 +1,20 @@
 /*
  * WHAT THIS FILE IS FOR
- * One runnable module of a paper: name, module key + version, description, supported devices, and
- * how many config fields its JSON Schema defines (the future form's size).
+ * One runnable module of a paper: name, module key + version, description, supported devices,
+ * how many config fields its JSON Schema defines, and a "Run" shortcut to the New experiment form
+ * with this module pre-selected.
  *
  * WHERE IT SITS IN THE WORKFLOW
  *   PaperDetailPage -> GET /api/papers/{slug}/modules -> one PaperModule -> <ModuleCard/>.
  *   Modules appear once the worker syncs its registry to the backend (Milestone 2b).
+ *
+ * ON THE FRONTEND
+ *   A bordered row under "Modules" on a paper page.
  */
-import { Cpu, Settings2, Sparkles } from 'lucide-react'
+import { Play } from 'lucide-react'
+import { Link } from 'react-router'
 
-import { GlassCard } from '@/components/common/GlassCard'
+import { buttonClasses } from '@/components/common/button'
 import type { PaperModule } from '@/types/api'
 
 function countConfigFields(schema: Record<string, unknown>): number {
@@ -17,32 +22,23 @@ function countConfigFields(schema: Record<string, unknown>): number {
   return properties && typeof properties === 'object' ? Object.keys(properties).length : 0
 }
 
-export function ModuleCard({ module }: { module: PaperModule }) {
+export function ModuleCard({ module, paperSlug }: { module: PaperModule; paperSlug: string }) {
   const fields = countConfigFields(module.configSchema)
   return (
-    <GlassCard className="p-5">
-      <div className="flex flex-wrap items-center gap-2">
-        <h3 className="font-semibold tracking-tight">{module.name}</h3>
-        <span className="rounded-md bg-violet-500/10 px-1.5 py-0.5 font-mono text-[11px] text-violet-700 dark:text-violet-300">
-          v{module.version}
-        </span>
+    <div className="flex flex-wrap items-start justify-between gap-3 px-4 py-3">
+      <div className="min-w-0">
+        <p className="text-[13px] font-medium">{module.name}</p>
+        <p className="font-mono text-[12px] text-fg-muted">
+          {module.moduleKey}@{module.version}
+        </p>
+        {module.description && <p className="mt-1 text-[13px] text-fg-muted">{module.description}</p>}
+        <p className="mt-1.5 text-[12px] text-fg-muted">
+          {module.supportedDevices.map((d) => d.toUpperCase()).join(' · ')} · {fields === 1 ? '1 config field' : `${fields} config fields`}
+        </p>
       </div>
-      <p className="mt-1 font-mono text-xs text-zinc-500">{module.moduleKey}</p>
-      {module.description && (
-        <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{module.description}</p>
-      )}
-      <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-        {module.supportedDevices.map((device) => (
-          <span key={device} className="inline-flex items-center gap-1 rounded-full bg-zinc-900/5 px-2 py-1 font-medium dark:bg-white/5">
-            {device === 'mps' ? <Sparkles className="size-3" aria-hidden /> : <Cpu className="size-3" aria-hidden />}
-            {device.toUpperCase()}
-          </span>
-        ))}
-        <span className="inline-flex items-center gap-1 rounded-full bg-zinc-900/5 px-2 py-1 text-zinc-600 dark:bg-white/5 dark:text-zinc-400">
-          <Settings2 className="size-3" aria-hidden />
-          {fields === 1 ? '1 config field' : `${fields} config fields`}
-        </span>
-      </div>
-    </GlassCard>
+      <Link to={`/experiments/new?paper=${paperSlug}&module=${module.id}`} className={buttonClasses({ size: 'sm' })}>
+        <Play className="size-3.5" aria-hidden /> Run
+      </Link>
+    </div>
   )
 }

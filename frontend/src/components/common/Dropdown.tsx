@@ -3,7 +3,7 @@
  * A reusable, accessible single-choice dropdown menu (no UI library needed):
  *   - click or ArrowDown on the trigger opens it; the selected option gets focus
  *   - ArrowUp/ArrowDown/Home/End move, Enter/Space choose, Escape closes and returns focus
- *   - clicking outside closes it; it animates in (scale + fade) with a glass panel
+ *   - clicking outside closes it; it fades in as a bordered panel
  * onChange also receives the trigger's screen position, which the theme switch uses as the centre
  * of its circular reveal.
  *
@@ -139,18 +139,18 @@ export function Dropdown<T extends string>({
           }
         }}
         className={cn(
-          'glass inline-flex h-9 items-center gap-2 rounded-xl text-sm font-medium text-zinc-700 transition-colors hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white',
+          'inline-flex h-8 items-center gap-2 rounded-md border border-line bg-surface text-[13px] font-medium text-fg transition-colors hover:bg-surface-hover',
           iconOnly ? 'w-9 justify-center' : 'px-3',
-          open && 'border-violet-500/40',
+          open && 'border-line-strong',
         )}
       >
         {TriggerIcon && <TriggerIcon className="size-4" aria-hidden />}
         {!iconOnly && (
           <>
-            <span className="text-zinc-500 dark:text-zinc-500">{label}</span>
+            <span className="text-fg-muted">{label}</span>
             <span>{selected?.label}</span>
             <ChevronDown
-              className={cn('size-3.5 text-zinc-500 transition-transform duration-200', open && 'rotate-180')}
+              className={cn('size-3.5 text-fg-muted transition-transform duration-150', open && 'rotate-180')}
               aria-hidden
             />
           </>
@@ -164,7 +164,7 @@ export function Dropdown<T extends string>({
           aria-label={label}
           onKeyDown={onMenuKeyDown}
           className={cn(
-            'glass-strong animate-in fade-in-0 zoom-in-95 slide-in-from-top-1 absolute z-50 mt-2 min-w-52 rounded-xl p-1.5 duration-150',
+            'animate-in fade-in-0 zoom-in-98 absolute z-50 mt-1 min-w-52 rounded-lg border border-line bg-surface p-1 shadow-lg duration-100',
             align === 'end' ? 'right-0 origin-top-right' : 'left-0 origin-top-left',
           )}
         >
@@ -185,16 +185,16 @@ export function Dropdown<T extends string>({
                 onMouseEnter={() => setActive(index)}
                 className={cn(
                   'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm outline-none transition-colors',
-                  index === active && 'bg-zinc-900/5 dark:bg-white/[0.07]',
-                  checked ? 'text-zinc-950 dark:text-white' : 'text-zinc-700 dark:text-zinc-300',
+                  index === active && 'bg-surface-hover',
+                  checked ? 'text-fg' : 'text-fg-muted',
                 )}
               >
-                {Icon && <Icon className="size-4 text-zinc-500 dark:text-zinc-400" aria-hidden />}
+                {Icon && <Icon className="size-4 text-fg-muted" aria-hidden />}
                 <span className="flex-1">
                   {option.label}
-                  {option.hint && <span className="block text-xs text-zinc-500">{option.hint}</span>}
+                  {option.hint && <span className="block text-[12px] text-fg-muted">{option.hint}</span>}
                 </span>
-                {checked && <Check className="size-4 text-violet-500" aria-hidden />}
+                {checked && <Check className="size-3.5 text-fg-muted" aria-hidden />}
               </button>
             )
           })}

@@ -21,7 +21,6 @@ import { createBrowserRouter } from 'react-router'
 import { AppShell } from '@/components/layout/AppShell'
 import { ComparePage } from '@/pages/ComparePage'
 import { DashboardPage } from '@/pages/DashboardPage'
-import { ExperimentDetailPage } from '@/pages/ExperimentDetailPage'
 import { ExperimentsPage } from '@/pages/ExperimentsPage'
 import { NewExperimentPage } from '@/pages/NewExperimentPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -41,7 +40,11 @@ export const router = createBrowserRouter([
       { path: 'experiments', Component: ExperimentsPage },
       // Static segment `new` outranks the dynamic `:id`, so /experiments/new is never an id.
       { path: 'experiments/new', Component: NewExperimentPage },
-      { path: 'experiments/:id', Component: ExperimentDetailPage },
+      {
+        path: 'experiments/:id',
+        // Lazy: this page pulls in recharts (~400 kB), so it is downloaded only when first opened.
+        lazy: async () => ({ Component: (await import('@/pages/ExperimentDetailPage')).ExperimentDetailPage }),
+      },
       { path: 'compare', Component: ComparePage },
       { path: '*', Component: NotFoundPage }, // catch-all for unknown URLs
     ],

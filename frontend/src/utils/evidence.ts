@@ -8,35 +8,40 @@ import { BookOpen, Calculator, Cpu, Sparkles, Waypoints, type LucideIcon } from 
 
 import type { EvidenceClass } from '@/types/api'
 
-export const EVIDENCE: Record<EvidenceClass, { label: string; description: string; icon: LucideIcon; className: string }> = {
+export const EVIDENCE: Record<EvidenceClass, { label: string; description: string; icon: LucideIcon; className: string; stroke: string }> = {
   MEASURED_CPU: {
     label: 'Measured · CPU',
     description: 'Timed on this machine’s CPU, with warm-up and repeats.',
     icon: Cpu,
-    className: 'bg-emerald-500/10 text-emerald-700 ring-emerald-500/25 dark:text-emerald-300',
+    className: 'text-emerald-700 dark:text-emerald-400',
+    stroke: '#10b981', // line colour in metric charts
   },
   MEASURED_MPS: {
     label: 'Measured · GPU',
     description: 'Timed on the Apple GPU through PyTorch MPS.',
     icon: Sparkles,
-    className: 'bg-cyan-500/10 text-cyan-700 ring-cyan-500/25 dark:text-cyan-300',
+    className: 'text-sky-700 dark:text-sky-400',
+    stroke: '#0ea5e9', // line colour in metric charts
   },
   SIMULATED: {
     label: 'Simulated',
     description: 'Produced by our simulator; deterministic for a given seed.',
     icon: Waypoints,
-    className: 'bg-violet-500/10 text-violet-700 ring-violet-500/25 dark:text-violet-300',
+    className: 'text-indigo-700 dark:text-indigo-400',
+    stroke: '#6366f1', // line colour in metric charts
   },
   ANALYTICAL: {
     label: 'Analytical',
     description: 'Computed from a formula or cost model, not run.',
     icon: Calculator,
-    className: 'bg-amber-500/10 text-amber-700 ring-amber-500/25 dark:text-amber-300',
+    className: 'text-amber-700 dark:text-amber-400',
+    stroke: '#f59e0b', // line colour in metric charts
   },
   PAPER_REPORTED: {
     label: 'Paper-reported',
     description: 'Copied from the paper for reference; never plotted as ours.',
     icon: BookOpen,
-    className: 'bg-zinc-500/10 text-zinc-700 ring-zinc-500/20 dark:text-zinc-300',
+    className: 'text-fg-muted',
+    stroke: '#a1a1aa', // line colour in metric charts
   },
 }

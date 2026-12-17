@@ -14,7 +14,7 @@ const TONES: Record<DotTone, string> = {
   bad: 'bg-rose-500',
   warn: 'bg-amber-500',
   muted: 'bg-zinc-400 dark:bg-zinc-500',
-  info: 'bg-violet-500',
+  info: 'bg-blue-500',
 }
 
 export function StatusDot({ tone, pulse = false, className }: { tone: DotTone; pulse?: boolean; className?: string }) {

@@ -14,10 +14,10 @@ export interface Milestone {
 
 export const MILESTONES: readonly Milestone[] = [
   { id: '1', title: 'Foundation', summary: 'Postgres, backend, worker and frontend boot, report health, and pass CI.', status: 'done' },
-  { id: '2a', title: 'Experiment infrastructure · backend', summary: 'Schema, paper catalog, experiment state machine and REST API.', status: 'active' },
-  { id: '2b', title: 'Worker & pipeline', summary: 'Module registry, subprocess runs, ordered events, scheduler and watchdog.', status: 'planned' },
+  { id: '2a', title: 'Experiment infrastructure · backend', summary: 'Schema, paper catalog, experiment state machine and REST API.', status: 'done' },
+  { id: '2b', title: 'Worker & pipeline', summary: 'Module registry, subprocess runs, ordered events, scheduler and watchdog.', status: 'active' },
   { id: '3', title: 'PagedAttention', summary: 'Block allocator, copy-on-write, prefix cache and fragmentation study.', status: 'planned' },
-  { id: '4', title: 'Frontend dashboard', summary: 'Live monitoring, schema-driven forms, charts with evidence badges.', status: 'planned' },
+  { id: '4', title: 'Frontend dashboard', summary: 'Live monitoring, schema-driven forms, charts with evidence badges.', status: 'active' },
   { id: '5', title: 'ZeRO', summary: 'Partitioned optimizer state across processes; memory accounting.', status: 'planned' },
   { id: '6', title: 'Orca', summary: 'Discrete-event serving simulator: iteration- vs request-level scheduling.', status: 'planned' },
   { id: '7', title: 'TVM', summary: 'Tiny graph compiler: IR, fusion, memory planning, CPU executor.', status: 'planned' },
