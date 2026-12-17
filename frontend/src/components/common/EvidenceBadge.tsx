@@ -15,7 +15,7 @@ import { cn } from '@/utils/cn'
 export function EvidenceBadge({ evidence }: { evidence: EvidenceClass }) {
   const { label, icon: Icon, className } = EVIDENCE[evidence]
   return (
-    <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1', className)}>
+    <span className={cn('inline-flex h-5 items-center gap-1 rounded-md border border-line bg-surface px-1.5 text-[12px] font-medium whitespace-nowrap', className)}>
       <Icon className="size-3" aria-hidden />
       {label}
     </span>

@@ -1,7 +1,8 @@
 """HTTP-level tests through FastAPI's in-process TestClient (no real server or network).
 
 WHAT THIS FILE IS FOR
-    Checks that GET /v1/health matches docs/api/worker-protocol.md §1 exactly: status code,
+    Checks that GET /v1/health and GET /v1/modules match docs/api/worker-protocol.md §1 exactly:
+    status code,
     the camelCase key names the Java backend will read, and the capacity arithmetic.
 
 WHERE IT SITS IN THE WORKFLOW
@@ -47,3 +48,22 @@ def test_health_reports_capacity_and_settings(client: TestClient) -> None:
     assert body["availableSlots"] == body["maxConcurrentRuns"]
     assert body["gitCommit"] == "testsha"
     assert "cpu" in body["devices"]  # cpu is always available (mps depends on the machine)
+
+
+# Pins the exact camelCase keys the Java WorkerClient will read (Step 2).
+def test_modules_lists_the_dummy_with_camel_case_keys(client: TestClient) -> None:
+    response = client.get("/v1/modules")
+    assert response.status_code == 200
+    modules = response.json()
+    dummy = next(m for m in modules if m["moduleKey"] == "diagnostics.dummy")
+    assert set(dummy) == {
+        "moduleKey",
+        "version",
+        "paperSlug",
+        "name",
+        "description",
+        "supportedDevices",
+        "configSchema",
+    }
+    assert dummy["paperSlug"] is None
+    assert dummy["configSchema"]["type"] == "object"

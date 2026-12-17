@@ -1,28 +1,31 @@
 /*
  * WHAT THIS FILE IS FOR
- * Shared button / link-button styles so every action looks the same:
- *   primary -> gradient fill with glow     secondary -> glass     ghost -> text only
- * buttonClasses() returns the class string, so it can style <button>, <Link> and <a> alike.
+ * The one button style for the whole app, as a class-name generator (cva): pick a variant and a
+ * size, get Tailwind classes. Works on <button>, <Link> and <a> alike.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   any component -> buttonClasses({ variant, size }) -> className on the element.
  *
  * ON THE FRONTEND
- *   "Browse papers", "Read paper", "Retry", "New experiment", ...
+ *   Primary = solid dark (light theme) / light (dark theme) button for the main action of a page;
+ *   secondary = bordered; ghost = text-only; danger = for Cancel run.
  */
 import { cva, type VariantProps } from 'class-variance-authority'
 
 export const buttonClasses = cva(
-  'inline-flex items-center justify-center gap-2 rounded-xl text-sm font-medium transition-all duration-200 select-none disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]',
+  'inline-flex items-center justify-center gap-1.5 rounded-md text-[13px] font-medium whitespace-nowrap transition-colors duration-150 select-none disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
-        primary:
-          'bg-linear-to-r from-violet-600 via-fuchsia-600 to-violet-600 bg-[length:200%_100%] text-white shadow-lg shadow-violet-600/25 hover:bg-[position:100%_0] hover:shadow-violet-600/40',
-        secondary: 'glass text-zinc-800 hover:border-violet-500/30 hover:text-zinc-950 dark:text-zinc-200 dark:hover:text-white',
-        ghost: 'text-zinc-600 hover:bg-zinc-900/5 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white',
+        primary: 'bg-fg text-bg hover:bg-fg/85', // inverted colours: the strongest emphasis without a brand colour
+        secondary: 'border border-line bg-surface text-fg hover:border-line-strong hover:bg-surface-hover',
+        ghost: 'text-fg-muted hover:bg-surface-hover hover:text-fg',
+        danger: 'border border-rose-500/30 bg-surface text-rose-600 hover:bg-rose-500/10 dark:text-rose-400',
       },
       size: {
-        sm: 'h-8 px-3',
-        md: 'h-10 px-4',
-        lg: 'h-11 px-5 text-[15px]',
+        sm: 'h-7 px-2.5',
+        md: 'h-8 px-3',
+        lg: 'h-9 px-4',
       },
     },
     defaultVariants: { variant: 'secondary', size: 'md' },

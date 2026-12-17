@@ -99,3 +99,31 @@ export async function getJson<T>(path: string, init?: RequestInit): Promise<T> {
   // 4. Success: hand back the parsed JSON, typed as whatever the caller expects (T).
   return body as T
 }
+
+/**
+ * POST a JSON body (or no body) and read the JSON answer. Same error handling as getJson, which
+ * it reuses: this only adds the method, the body and the Content-Type header.
+ */
+export function postJson<T>(path: string, body?: unknown): Promise<T> {
+  const init: RequestInit = { method: 'POST' }
+  if (body !== undefined) {
+    init.body = JSON.stringify(body)
+    init.headers = { 'Content-Type': 'application/json' }
+  }
+  return getJson<T>(path, init)
+}
+
+/**
+ * One human-readable sentence for any error a request can throw, for inline error messages:
+ *   ApiError     -> its detail (plus each invalid field from a 400 validation error)
+ *   NetworkError -> "Backend unreachable"
+ */
+export function describeError(error: unknown): string {
+  if (error instanceof ApiError) {
+    const body = error.body as { errors?: { field: string; message: string }[] } | undefined
+    const fields = body?.errors?.map((e) => `${e.field}: ${e.message}`).join('; ')
+    return fields ? `${error.detail ?? error.title} (${fields})` : (error.detail ?? error.title)
+  }
+  if (error instanceof NetworkError) return 'Backend unreachable. Is Spring Boot running on :8080?'
+  return error instanceof Error ? error.message : 'Something went wrong'
+}

@@ -1,10 +1,9 @@
 /*
- * one place that turns every exception into a consistent JSON error in the
- * Problem Details standard (RFC 9457), with content type
- * application/problem+json. Without it, an unknown paper would return a generic
- * 500 Internal Server Error, which is wrong and unhelpful.
- */
-/*
+ * WHAT THIS FILE IS FOR
+ * One place that turns every exception into a consistent JSON error in the Problem Details
+ * standard (RFC 9457), with content type application/problem+json. Without it, an unknown paper
+ * would return a generic 500 Internal Server Error, which is wrong and unhelpful.
+ *
  * WHERE IT SITS IN THE WORKFLOW
  *   Any controller method -> service throws -> the exception escapes the controller
  *   -> Spring looks here for a matching @ExceptionHandler -> calls it
@@ -12,6 +11,10 @@
  *        ResourceNotFoundException              -> 404 not-found
  *        IllegalStateTransitionException        -> 409 illegal-state-transition
  *        ObjectOptimisticLockingFailureException -> 409 concurrent-update (two writers, @Version)
+ *        MethodArgumentNotValidException        -> 400 validation-error (+ "errors" list)
+ *        InvalidRequestException                -> 400 validation-error (business rule, one field)
+ *        PropertyReferenceException             -> 400 validation-error (unknown ?sort= field)
+ *        ConflictException                      -> 409 conflict
  *        Spring's own errors (bad JSON, wrong method, ...) -> handled by the parent class, same format
  *
  * ON THE FRONTEND
@@ -22,12 +25,19 @@
 package com.mlsystemslab.shared.web;
 
 import java.net.URI;
+import java.util.List;
 
+import org.springframework.data.core.PropertyReferenceException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import com.mlsystemslab.experiment.domain.IllegalStateTransitionException;
@@ -88,6 +98,56 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 "The resource was changed by another request. Reload and try again.");
         problem.setType(URI.create(TYPE_PREFIX + "concurrent-update"));
         problem.setTitle("Concurrent update");
+        return problem;
+    }
+
+    // 400: Bean Validation failed on a @Valid @RequestBody (e.g. blank name, negative seed).
+    // The parent class already handles this exception; @Override replaces its version with one that
+    // lists EVERY invalid field in "errors": [{"field": "...", "message": "..."}].
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
+            HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        List<ApiError> errors = ex.getBindingResult().getFieldErrors().stream()
+                .map(error -> new ApiError(error.getField(), error.getDefaultMessage()))
+                .toList();
+        // detail reads as a sentence: "seed must be greater than or equal to 0" or "6 fields are invalid".
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                errors.size() == 1 ? errors.getFirst().field() + " " + errors.getFirst().message()
+                        : errors.size() + " fields are invalid");
+        problem.setType(URI.create(TYPE_PREFIX + "validation-error"));
+        problem.setTitle("Request validation failed");
+        problem.setProperty("errors", errors);
+        return ResponseEntity.badRequest().body(problem);
+    }
+
+    // 400: valid JSON that breaks a business rule (unsupported device, workload given twice, ...).
+    // Same type/title/"errors" shape as above, so the frontend handles both kinds of 400 the same way.
+    @ExceptionHandler(InvalidRequestException.class)
+    ProblemDetail handleInvalidRequest(InvalidRequestException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        problem.setType(URI.create(TYPE_PREFIX + "validation-error"));
+        problem.setTitle("Request validation failed");
+        problem.setProperty("errors", List.of(new ApiError(ex.getField(), ex.getMessage())));
+        return problem;
+    }
+
+    // 400: ?sort=someUnknownField on a list endpoint. Without this, Spring Data's exception would
+    // surface as a 500, wrongly blaming the server for a bad client parameter.
+    @ExceptionHandler(PropertyReferenceException.class)
+    ProblemDetail handleBadSort(PropertyReferenceException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                "Cannot sort by '" + ex.getPropertyName() + "'");
+        problem.setType(URI.create(TYPE_PREFIX + "validation-error"));
+        problem.setTitle("Request validation failed");
+        return problem;
+    }
+
+    // 409: valid request, but the resource's state forbids it (e.g. rerun of a retired module version).
+    @ExceptionHandler(ConflictException.class)
+    ProblemDetail handleConflict(ConflictException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        problem.setType(URI.create(TYPE_PREFIX + "conflict"));
+        problem.setTitle("Conflict");
         return problem;
     }
 }

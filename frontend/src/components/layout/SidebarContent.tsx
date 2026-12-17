@@ -1,13 +1,17 @@
 /*
  * WHAT THIS FILE IS FOR
- * What's inside the sidebar: the logo, the main navigation, a "New experiment" shortcut and a live
- * system-status card. Shared by the desktop sidebar and the mobile drawer (onNavigate lets the
- * drawer close itself after a link is clicked).
+ * What's inside the sidebar: the "ML" mark with a collapse button, the main navigation, a
+ * "New experiment" shortcut, and live Backend/Database status at the bottom. Shared by the desktop
+ * sidebar and the mobile drawer (onNavigate lets the drawer close itself after a click). When
+ * collapsed, labels become screen-reader-only and only icons show.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   AppShell / MobileNav -> <SidebarContent /> -> useBackendHealth() polls GET /actuator/health.
  *
  * ON THE FRONTEND
- *   The glass column on the left of every page (or the slide-in menu on phones).
+ *   Left column: Dashboard · Papers · Experiments · Compare, then "Backend  Online / Database  Up".
  */
-import { Plus } from 'lucide-react'
+import { PanelLeftClose, PanelLeftOpen, Plus } from 'lucide-react'
 import { Link, NavLink } from 'react-router'
 
 import { type DotTone, StatusDot } from '@/components/common/StatusDot'
@@ -17,108 +21,125 @@ import { cn } from '@/utils/cn'
 import { NAV_ITEMS } from './nav'
 
 const BACKEND_LABEL: Record<BackendState, { text: string; tone: DotTone }> = {
-  checking: { text: 'Checking…', tone: 'muted' },
-  up: { text: 'Operational', tone: 'ok' },
+  checking: { text: 'Checking', tone: 'muted' },
+  up: { text: 'Online', tone: 'ok' },
   down: { text: 'Degraded', tone: 'warn' },
-  unreachable: { text: 'Unreachable', tone: 'bad' },
+  unreachable: { text: 'Offline', tone: 'bad' },
 }
 
-export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+// Shared look for nav links and the New experiment link (32px rows, 13px text).
+const itemClass =
+  'flex h-8 items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium transition-colors duration-150'
+
+interface SidebarContentProps {
+  collapsed?: boolean
+  onToggleCollapsed?: () => void
+  onNavigate?: () => void
+}
+
+export function SidebarContent({ collapsed = false, onToggleCollapsed, onNavigate }: SidebarContentProps) {
   const { state, data } = useBackendHealth()
   const backend = BACKEND_LABEL[state]
-  const dbStatus = data?.components?.db?.status
+  const dbUp = data?.components?.db?.status === 'UP' // Actuator's "db" health component
 
   return (
     <div className="flex h-full flex-col">
-      {/* Brand */}
-      <Link to="/" onClick={onNavigate} className="group flex items-center gap-3 px-3 py-2">
-        <span className="relative flex size-9 items-center justify-center rounded-xl bg-linear-to-br from-violet-500 via-fuchsia-500 to-cyan-400 shadow-lg shadow-violet-500/30 transition-transform duration-300 group-hover:scale-105 group-hover:rotate-3">
-          <svg viewBox="0 0 24 24" className="size-5 text-white" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="M5 18V6l7 8 7-8v12" />
-          </svg>
-        </span>
-        <span className="leading-tight">
-          <span className="block text-[15px] font-semibold tracking-tight">ML Systems Lab</span>
-          <span className="block text-xs text-zinc-500">Research platform</span>
-        </span>
-      </Link>
+      {/* Brand row: same 48px height as the top bar so their borders line up. */}
+      <div className={cn('flex h-12 shrink-0 items-center border-b border-line', collapsed ? 'justify-center' : 'gap-2 px-3')}>
+        <Link to="/" onClick={onNavigate} className="flex min-w-0 items-center gap-2" aria-label="ML Systems Lab home">
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-fg font-mono text-[11px] font-semibold text-bg">
+            ML
+          </span>
+          {!collapsed && <span className="truncate text-[13px] font-semibold">ML Systems Lab</span>}
+        </Link>
+        {onToggleCollapsed && !collapsed && (
+          <button
+            type="button"
+            onClick={onToggleCollapsed}
+            aria-label="Collapse sidebar"
+            className="ml-auto flex size-7 items-center justify-center rounded-md text-fg-muted hover:bg-surface-hover hover:text-fg"
+          >
+            <PanelLeftClose className="size-4" aria-hidden />
+          </button>
+        )}
+      </div>
 
-      {/* Main navigation */}
-      <div className="mt-8 px-3 text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">Workspace</div>
-      <nav aria-label="Main" className="mt-2 flex flex-col gap-1">
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              onClick={onNavigate}
-              className={({ isActive }) =>
-                cn(
-                  'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200',
-                  isActive
-                    ? 'bg-linear-to-r from-violet-500/15 to-fuchsia-500/5 text-zinc-950 ring-1 ring-violet-500/20 dark:text-white'
-                    : 'text-zinc-600 hover:bg-zinc-900/[0.04] hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-white/[0.04] dark:hover:text-white',
-                )
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  {isActive && (
-                    <span aria-hidden className="absolute top-1/2 -left-3 h-5 w-1 -translate-y-1/2 rounded-r-full bg-linear-to-b from-violet-500 to-cyan-400 shadow-[0_0_12px_rgb(139_92_246/0.8)]" />
-                  )}
-                  <Icon
-                    className={cn(
-                      'size-[18px] transition-colors',
-                      isActive ? 'text-violet-600 dark:text-violet-400' : 'text-zinc-400 group-hover:text-zinc-600 dark:group-hover:text-zinc-300',
-                    )}
-                    aria-hidden
-                  />
-                  {item.label}
-                </>
-              )}
-            </NavLink>
-          )
-        })}
-      </nav>
+      <div className="flex-1 overflow-y-auto px-2 py-3">
+        {!collapsed && <div className="px-2.5 pb-1.5 text-[11px] font-medium text-fg-muted">Workspace</div>}
+        <nav aria-label="Main" className="flex flex-col gap-px">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                onClick={onNavigate}
+                title={collapsed ? item.label : undefined} // tooltip when only the icon shows
+                className={({ isActive }) =>
+                  cn(
+                    itemClass,
+                    collapsed && 'justify-center px-0',
+                    isActive ? 'bg-surface-hover text-fg' : 'text-fg-muted hover:bg-surface-hover hover:text-fg',
+                  )
+                }
+              >
+                <Icon className="size-4 shrink-0" aria-hidden />
+                {/* sr-only keeps the label for screen readers (and tests) when collapsed */}
+                <span className={cn(collapsed && 'sr-only')}>{item.label}</span>
+              </NavLink>
+            )
+          })}
+        </nav>
 
-      <div className="mt-8 px-3 text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">Shortcuts</div>
-      <Link
-        to="/experiments/new"
-        onClick={onNavigate}
-        className="mt-2 flex items-center gap-3 rounded-xl border border-dashed border-zinc-900/15 px-3 py-2.5 text-sm font-medium text-zinc-600 transition-colors hover:border-violet-500/50 hover:text-violet-700 dark:border-white/15 dark:text-zinc-400 dark:hover:text-violet-300"
-      >
-        <Plus className="size-[18px]" aria-hidden />
-        New experiment
-      </Link>
+        <div className="my-3 border-t border-line" />
+        <Link
+          to="/experiments/new"
+          onClick={onNavigate}
+          title={collapsed ? 'New experiment' : undefined}
+          className={cn(itemClass, collapsed && 'justify-center px-0', 'text-fg-muted hover:bg-surface-hover hover:text-fg')}
+        >
+          <Plus className="size-4 shrink-0" aria-hidden />
+          <span className={cn(collapsed && 'sr-only')}>New experiment</span>
+        </Link>
+      </div>
 
-      {/* Live status card, pinned to the bottom */}
-      <div className="mt-auto rounded-xl border border-zinc-900/5 bg-white/40 p-3.5 dark:border-white/5 dark:bg-white/[0.02]">
-        <div className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">System</div>
-        <ul className="mt-2.5 space-y-2 text-sm">
-          <li className="flex items-center justify-between">
-            <span className="text-zinc-600 dark:text-zinc-400">Backend</span>
-            <span className="flex items-center gap-2 font-medium">
-              <StatusDot tone={backend.tone} pulse={state === 'up'} />
-              {backend.text}
+      {/* Footer: live status; collapsed shows just a dot plus the expand button. */}
+      <div className="shrink-0 border-t border-line px-2 py-2">
+        {collapsed ? (
+          <div className="flex flex-col items-center gap-2 py-1">
+            <span title={`Backend: ${backend.text}`}>
+              <StatusDot tone={backend.tone} />
             </span>
-          </li>
-          <li className="flex items-center justify-between">
-            <span className="text-zinc-600 dark:text-zinc-400">Database</span>
-            <span className="flex items-center gap-2 font-medium">
-              <StatusDot tone={dbStatus === 'UP' ? 'ok' : 'muted'} />
-              {dbStatus ?? '—'}
-            </span>
-          </li>
-          <li className="flex items-center justify-between">
-            <span className="text-zinc-600 dark:text-zinc-400">Worker</span>
-            <span className="flex items-center gap-2 text-zinc-500">
-              <StatusDot tone="muted" />
-              M2b
-            </span>
-          </li>
-        </ul>
+            {onToggleCollapsed && (
+              <button
+                type="button"
+                onClick={onToggleCollapsed}
+                aria-label="Expand sidebar"
+                className="flex size-7 items-center justify-center rounded-md text-fg-muted hover:bg-surface-hover hover:text-fg"
+              >
+                <PanelLeftOpen className="size-4" aria-hidden />
+              </button>
+            )}
+          </div>
+        ) : (
+          <dl className="space-y-1 px-2.5 py-1 text-[12px]">
+            <div className="flex items-center justify-between">
+              <dt className="text-fg-muted">Backend</dt>
+              <dd className="flex items-center gap-1.5">
+                <StatusDot tone={backend.tone} />
+                {backend.text}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between">
+              <dt className="text-fg-muted">Database</dt>
+              <dd className="flex items-center gap-1.5">
+                <StatusDot tone={dbUp ? 'ok' : 'muted'} />
+                {dbUp ? 'Up' : '—'}
+              </dd>
+            </div>
+          </dl>
+        )}
       </div>
     </div>
   )

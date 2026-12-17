@@ -1,11 +1,11 @@
 /*
  * WHAT THIS FILE IS FOR
- * The phone/tablet version of the sidebar: a glass drawer that slides in from the left over a
- * blurred backdrop. Closes on backdrop click, Escape, the X button, or after following a link.
+ * The phone/tablet version of the sidebar: a bordered drawer that slides in from the left over a
+ * dimmed backdrop. Closes on backdrop click, Escape, the X button, or after following a link.
  * Only mounted while open.
  *
  * ON THE FRONTEND
- *   Tap the ☰ button in the top bar on a narrow screen.
+ *   On phones/tablets: the menu button slides this panel in from the left over a dim backdrop.
  */
 import { X } from 'lucide-react'
 import { useEffect } from 'react'
@@ -31,14 +31,14 @@ export function MobileNav({ onClose }: { onClose: () => void }) {
       <div
         aria-hidden
         onClick={onClose}
-        className="animate-in fade-in-0 absolute inset-0 bg-zinc-950/30 backdrop-blur-sm duration-200 dark:bg-black/50"
+        className="animate-in fade-in-0 absolute inset-0 bg-black/40 duration-150"
       />
-      <div className="glass-strong animate-in slide-in-from-left absolute inset-y-3 left-3 w-72 rounded-2xl p-4 duration-300">
+      <div className="animate-in slide-in-from-left absolute inset-y-0 left-0 w-64 border-r border-line bg-surface duration-200">
         <button
           type="button"
           onClick={onClose}
           aria-label="Close navigation"
-          className="absolute top-4 right-4 inline-flex size-8 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-900/5 dark:hover:bg-white/5"
+          className="absolute top-2.5 right-2 z-10 inline-flex size-7 items-center justify-center rounded-md text-fg-muted hover:bg-surface-hover hover:text-fg"
         >
           <X className="size-4" aria-hidden />
         </button>

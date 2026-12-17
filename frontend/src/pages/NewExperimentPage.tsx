@@ -1,60 +1,99 @@
 /*
  * WHAT THIS FILE IS FOR
- * The "New experiment" flow (/experiments/new). The form needs the experiment API (next backend
- * step) and synced module schemas (Milestone 2b), so for now it previews the four steps the form
- * will have, honestly marked as upcoming.
+ * /experiments/new: pick a paper, pick one of its modules, then fill in the generated form.
+ * ?paper=<slug>&module=<id> pre-selects (the paper page links here), and both choices are kept in
+ * the URL so refresh doesn't lose them.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   GET /api/papers -> paper select; GET /api/papers/{slug}/modules -> module list;
+ *   chosen module -> <NewExperimentForm key={module.id} /> -> POST /api/experiments.
+ *   Note: diagnostics modules (no paper, e.g. diagnostics.dummy) are not listed by any endpoint
+ *   yet; a future GET /api/implementations would let this page offer them too.
+ *
+ * ON THE FRONTEND
+ *   Left: "1 Paper" select and "2 Module" cards. Right: the form for the selected module.
  */
-import { ClipboardCheck, Dices, Plus, Settings2, SquareStack, type LucideIcon } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { Boxes } from 'lucide-react'
+import { useSearchParams } from 'react-router'
 
 import { EmptyState } from '@/components/common/EmptyState'
-import { GlassCard } from '@/components/common/GlassCard'
 import { PageHeader } from '@/components/common/PageHeader'
-import { Reveal } from '@/components/common/Reveal'
-
-const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
-  { icon: SquareStack, title: 'Choose a module', text: 'Pick a paper and one of its runnable module versions.' },
-  { icon: Settings2, title: 'Configure', text: 'A form generated from the module’s JSON Schema, validated live.' },
-  { icon: Dices, title: 'Workload & seed', text: 'Use a saved workload template or define one; set the seed and device.' },
-  { icon: ClipboardCheck, title: 'Review & run', text: 'Save as a draft or queue it straight away.' },
-]
+import { inputClasses, labelClasses } from '@/components/ui/form'
+import { Panel } from '@/components/ui/Panel'
+import { NewExperimentForm } from '@/features/experiments/NewExperimentForm'
+import { paperModulesQueryOptions, papersQueryOptions } from '@/services/api/papers'
+import { describeError } from '@/services/http-client'
+import { cn } from '@/utils/cn'
 
 export function NewExperimentPage() {
+  const [params, setParams] = useSearchParams()
+  const papers = useQuery(papersQueryOptions())
+  const paperSlug = params.get('paper') ?? papers.data?.[0]?.slug ?? ''
+  const modules = useQuery({ ...paperModulesQueryOptions(paperSlug), enabled: paperSlug !== '' })
+  const moduleId = params.get('module') ?? modules.data?.[0]?.id
+  const module = modules.data?.find((m) => m.id === moduleId)
+
   return (
     <>
-      <PageHeader
-        eyebrow="Create"
-        icon={Plus}
-        title="New experiment"
-        description="Configure a run once; the lab records everything needed to reproduce it bit-for-bit."
-      />
-      <div className="grid gap-4 md:grid-cols-4">
-        {STEPS.map((step, index) => {
-          const Icon = step.icon
-          return (
-            <Reveal key={step.title} delay={index * 80} className="h-full">
-              <GlassCard className="h-full p-5">
-                <div className="flex items-center justify-between">
-                  <span className="flex size-9 items-center justify-center rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-300">
-                    <Icon className="size-[18px]" aria-hidden />
-                  </span>
-                  <span className="font-mono text-xs text-zinc-400">Step {index + 1}</span>
-                </div>
-                <h3 className="mt-4 font-semibold">{step.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{step.text}</p>
-              </GlassCard>
-            </Reveal>
-          )
-        })}
-      </div>
-      <Reveal delay={200} className="mt-6">
-        <GlassCard spotlight={false}>
+      <PageHeader title="New experiment" description="Choose a module, configure it, and queue it for the worker." />
+
+      <div className="grid items-start gap-4 lg:grid-cols-[18rem_1fr]">
+        <Panel title="Module">
+          <div className="grid gap-4">
+            <div className="grid gap-1.5">
+              <label htmlFor="paper" className={labelClasses}>Paper</label>
+              <select
+                id="paper"
+                value={paperSlug}
+                disabled={!papers.data}
+                onChange={(e) => setParams({ paper: e.target.value }, { replace: true })}
+                className={inputClasses}
+              >
+                {papers.data?.map((p) => (
+                  <option key={p.slug} value={p.slug}>{p.shortName}</option>
+                ))}
+              </select>
+              {papers.error && <p className="text-[12px] text-rose-600">{describeError(papers.error)}</p>}
+            </div>
+
+            <div role="radiogroup" aria-label="Module" className="grid gap-1.5">
+              <span className={labelClasses}>Implementation</span>
+              {modules.isPending && paperSlug && <p className="text-[12px] text-fg-muted">Loading…</p>}
+              {modules.data?.length === 0 && <p className="text-[12px] text-fg-muted">No modules for this paper yet.</p>}
+              {modules.data?.map((m) => {
+                const active = m.id === module?.id
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => setParams({ paper: paperSlug, module: m.id }, { replace: true })}
+                    className={cn(
+                      'rounded-md border px-3 py-2 text-left transition-colors',
+                      active ? 'border-accent bg-accent/5' : 'border-line hover:bg-surface-hover',
+                    )}
+                  >
+                    <span className="block text-[13px] font-medium">{m.name}</span>
+                    <span className="block font-mono text-[11px] text-fg-muted">{m.moduleKey}@{m.version}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        </Panel>
+
+        {module ? (
+          <NewExperimentForm key={module.id} module={module} />
+        ) : (
           <EmptyState
-            icon={Settings2}
-            title="The form unlocks with the experiment API"
-            description="Creating experiments needs POST /api/experiments (next backend step) and module schemas synced from the worker (Milestone 2b)."
+            icon={Boxes}
+            title="Pick a module"
+            description="Modules are registered by the Python worker. Papers whose modules haven't been implemented yet have none to choose."
           />
-        </GlassCard>
-      </Reveal>
+        )}
+      </div>
     </>
   )
 }
