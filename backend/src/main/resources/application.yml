@@ -8,9 +8,9 @@ spring:
     username: ${SPRING_DATASOURCE_USERNAME:mlsl}
     password: ${SPRING_DATASOURCE_PASSWORD:change-me-locally}
   jpa:
-    open-in-view: false          # no lazy loading during view rendering; keep transactions in services
+    open-in-view: false # no lazy loading during view rendering; keep transactions in services
     hibernate:
-      ddl-auto: validate         # Flyway owns the schema; Hibernate only checks entities match it
+      ddl-auto: validate # Flyway owns the schema; Hibernate only checks entities match it
     properties:
       hibernate:
         jdbc:
@@ -20,10 +20,10 @@ spring:
     locations: classpath:db/migration
   web:
     error:
-      include-stacktrace: never  # never leak stack traces in HTTP error bodies
+      include-stacktrace: never # never leak stack traces in HTTP error bodies
   threads:
     virtual:
-      enabled: true              # Java 21+ virtual threads for request handling and blocking I/O
+      enabled: true # Java 21+ virtual threads for request handling and blocking I/O
 
 server:
   port: ${BACKEND_PORT:8080}
@@ -35,12 +35,12 @@ management:
         include: health,info
   endpoint:
     health:
-      show-components: always    # list db/diskSpace/ping status, but not their details (URLs, sizes)
+      show-components: always # list db/diskSpace/ping status, but not their details (URLs, sizes)
 
 logging:
   structured:
     format:
-      console: ${LOG_FORMAT:}    # set LOG_FORMAT=ecs for JSON logs (containers); empty = human-readable
+      console: ${LOG_FORMAT:} # set LOG_FORMAT=ecs for JSON logs (containers); empty = human-readable
 
 # ---- Application-specific settings (bound by your @ConfigurationProperties classes) ----
 mlsl:
@@ -49,6 +49,11 @@ mlsl:
     shared-secret: ${WORKER_SHARED_SECRET:dev-only-secret}
     connect-timeout: 2s
     read-timeout: 10s
+
+  catalog:
+    auto-sync: ${CATALOG_AUTO_SYNC:true}  # copy the worker's /v1/modules into `implementations`
+    initial-delay: 5s                     # first sync shortly after start-up
+    sync-interval: 60s                    # then every minute (a down worker is retried next time)
   scheduler:
     poll-interval: 2s
   watchdog:

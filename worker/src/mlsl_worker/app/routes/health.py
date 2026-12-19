@@ -9,6 +9,7 @@ WHERE IT SITS IN THE WORKFLOW
     Backend ExperimentScheduler (M2b), every poll interval:
       GET http://localhost:8000/v1/health -> availableSlots
       -> 0 or unreachable: dispatch nothing this round; >= 1: claim a QUEUED experiment and send it.
+    availableSlots = maxConcurrentRuns - RunManager.active_runs (real since Step 3).
     Today you can call it with curl or open http://localhost:8000/docs.
 
 ON THE FRONTEND (Milestone 4)
@@ -23,9 +24,10 @@ from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
 from mlsl_worker import __version__
-from mlsl_worker.app.dependencies import get_settings
+from mlsl_worker.app.dependencies import get_run_manager, get_settings
 from mlsl_worker.core.config import Settings
 from mlsl_worker.core.device import available_devices
+from mlsl_worker.execution.run_manager import RunManager
 
 # A group of routes with a shared URL prefix; create_app() plugs it into the application.
 router = APIRouter(prefix="/v1", tags=["health"])
@@ -47,8 +49,11 @@ class HealthResponse(BaseModel):
 # response_model: FastAPI validates the result against HealthResponse and serialises it using the
 # camelCase aliases. Depends(get_settings): FastAPI injects the Settings (or the test override).
 @router.get("/health", response_model=HealthResponse)
-def health(settings: Annotated[Settings, Depends(get_settings)]) -> HealthResponse:
-    active_runs = 0  # the run manager (Milestone 2b) will supply the real count
+def health(
+    settings: Annotated[Settings, Depends(get_settings)],
+    runs: Annotated[RunManager, Depends(get_run_manager)],
+) -> HealthResponse:
+    active_runs = runs.active_runs  # live count from the RunManager (Step 3)
     return HealthResponse(
         status="UP",
         worker_version=__version__,

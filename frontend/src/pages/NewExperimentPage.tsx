@@ -21,6 +21,7 @@ import { EmptyState } from '@/components/common/EmptyState'
 import { PageHeader } from '@/components/common/PageHeader'
 import { inputClasses, labelClasses } from '@/components/ui/form'
 import { Panel } from '@/components/ui/Panel'
+import { Skeleton } from '@/components/ui/Skeleton'
 import { NewExperimentForm } from '@/features/experiments/NewExperimentForm'
 import { paperModulesQueryOptions, papersQueryOptions } from '@/services/api/papers'
 import { describeError } from '@/services/http-client'
@@ -54,13 +55,26 @@ export function NewExperimentPage() {
                   <option key={p.slug} value={p.slug}>{p.shortName}</option>
                 ))}
               </select>
-              {papers.error && <p className="text-[12px] text-rose-600">{describeError(papers.error)}</p>}
+              {papers.error && <p className="text-[12px] text-bad">{describeError(papers.error)}</p>}
             </div>
 
             <div role="radiogroup" aria-label="Module" className="grid gap-1.5">
               <span className={labelClasses}>Implementation</span>
-              {modules.isPending && paperSlug && <p className="text-[12px] text-fg-muted">Loading…</p>}
-              {modules.data?.length === 0 && <p className="text-[12px] text-fg-muted">No modules for this paper yet.</p>}
+              {modules.isPending && paperSlug && (
+                <div className="grid gap-1.5" aria-hidden>
+                  {[0, 1].map((i) => (
+                    <div key={i} className="grid gap-1.5 rounded-md border border-line px-3 py-2.5">
+                      <Skeleton className="h-3 w-32" />
+                      <Skeleton className="h-2.5 w-24" />
+                    </div>
+                  ))}
+                </div>
+              )}
+              {modules.data?.length === 0 && (
+                <p className="rounded-md border border-dashed border-line px-3 py-2.5 text-[12px] text-fg-muted">
+                  No modules for this paper yet. The worker registers them when its implementation lands.
+                </p>
+              )}
               {modules.data?.map((m) => {
                 const active = m.id === module?.id
                 return (
@@ -71,8 +85,8 @@ export function NewExperimentPage() {
                     aria-checked={active}
                     onClick={() => setParams({ paper: paperSlug, module: m.id }, { replace: true })}
                     className={cn(
-                      'rounded-md border px-3 py-2 text-left transition-colors',
-                      active ? 'border-accent bg-accent/5' : 'border-line hover:bg-surface-hover',
+                      'rounded-md border px-3 py-2 text-left transition-[background-color,border-color,transform] active:scale-[0.99]',
+                      active ? 'border-accent bg-accent/5 shadow-panel' : 'border-line hover:border-line-strong hover:bg-surface-hover',
                     )}
                   >
                     <span className="block text-[13px] font-medium">{m.name}</span>
@@ -91,6 +105,7 @@ export function NewExperimentPage() {
             icon={Boxes}
             title="Pick a module"
             description="Modules are registered by the Python worker. Papers whose modules haven't been implemented yet have none to choose."
+            context={`GET /api/papers/${paperSlug || '{slug}'}/modules`}
           />
         )}
       </div>

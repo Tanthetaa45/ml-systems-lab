@@ -17,7 +17,7 @@ import { EmptyState } from '@/components/common/EmptyState'
 export function NotFoundPage() {
   return (
     <EmptyState icon={Compass} title="Page not found" description="Nothing lives at this address. Try ⌘K, or head back to the dashboard." className="mt-10">
-      <Link to="/" className={buttonClasses({ size: 'sm' })}>
+      <Link to="/dashboard" className={buttonClasses({ size: 'sm' })}>
         Back to dashboard
       </Link>
     </EmptyState>

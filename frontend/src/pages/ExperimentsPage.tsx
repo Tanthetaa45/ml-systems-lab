@@ -10,19 +10,22 @@
  *   Polls every 3 s while any visible row is QUEUED/RUNNING.
  *
  * ON THE FRONTEND
- *   Header with "New experiment", status chips with the active filter, the table, a pager, and a
+ *   Header with "New experiment", status chips (coloured lifecycle dot + label) with the active
+ *   filter, the table (skeleton rows of the same columns while loading), a pager, and a
  *   "Compare (n)" button once 2+ rows are ticked.
  */
 import { useQuery } from '@tanstack/react-query'
-import { ChevronLeft, ChevronRight, FlaskConical, GitCompareArrows, Plus } from 'lucide-react'
+import { ChevronLeft, ChevronRight, FlaskConical, GitCompareArrows, Plus, ServerCrash } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 
 import { buttonClasses } from '@/components/common/button'
 import { EmptyState } from '@/components/common/EmptyState'
 import { PageHeader } from '@/components/common/PageHeader'
+import { type DotTone, StatusDot } from '@/components/common/StatusDot'
 import type { SortState } from '@/components/ui/DataTable'
 import { Panel } from '@/components/ui/Panel'
+import { TableSkeleton } from '@/components/ui/Skeleton'
 import { ExperimentLifecycle } from '@/features/experiments/ExperimentLifecycle'
 import { ExperimentsTable } from '@/features/experiments/ExperimentsTable'
 import { type ExperimentListQuery, experimentListQueryOptions } from '@/services/api/experiments'
@@ -33,6 +36,16 @@ import { cn } from '@/utils/cn'
 const PAGE_SIZE = 20
 const SORTABLE = new Set(['name', 'status', 'createdAt'])
 const DEFAULT_SORT: SortState = { key: 'createdAt', direction: 'desc' }
+
+/** Same widths as ExperimentsTable's columns (select, name, module, status, created, duration). */
+const SKELETON_COLUMNS = [
+  { width: 'w-3.5' },
+  { width: 'w-40' },
+  { width: 'w-32', className: 'hidden md:table-cell' },
+  { width: 'w-20' },
+  { width: 'w-16' },
+  { width: 'w-12', align: 'right' as const },
+]
 
 /** Reads ?status, ?sort and ?page from the URL (ignoring anything invalid). */
 function readParams(params: URLSearchParams) {
@@ -101,14 +114,17 @@ export function ExperimentsPage() {
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2">
           <div role="group" aria-label="Filter by status" className="flex flex-wrap items-center gap-1">
             <StatusChip label="All" active={!status} onClick={() => update({ status: null })} />
-            {ExperimentLifecycle.ORDER.map((s: ExperimentStatus) => (
-              <StatusChip key={s} label={ExperimentLifecycle.of(s).label} active={status === s} onClick={() => update({ status: s })} />
-            ))}
+            {ExperimentLifecycle.ORDER.map((s: ExperimentStatus) => {
+              const lifecycle = ExperimentLifecycle.of(s)
+              return <StatusChip key={s} label={lifecycle.label} tone={lifecycle.tone} active={status === s} onClick={() => update({ status: s })} />
+            })}
           </div>
-          {data && <span className="text-[12px] text-fg-muted tabular-nums">{data.totalItems} total</span>}
+          {data && <span className="metric text-[12px] text-fg-muted">{data.totalItems} total</span>}
         </div>
-        {error && <p className="p-4 text-[13px] text-rose-600">{describeError(error)}</p>}
-        {!error && isPending && <p className="p-4 text-[13px] text-fg-muted">Loading…</p>}
+        {error && (
+          <EmptyState icon={ServerCrash} tone="danger" title="Couldn’t load experiments" description={describeError(error)} context="GET /api/experiments" className="m-4" />
+        )}
+        {!error && isPending && <TableSkeleton columns={SKELETON_COLUMNS} rows={8} label="Loading experiments" />}
         {data && !error && (
           <div className={cn(isPlaceholderData && 'opacity-60 transition-opacity')}>
             <ExperimentsTable
@@ -121,12 +137,23 @@ export function ExperimentsPage() {
                 <EmptyState
                   icon={FlaskConical}
                   title={status ? `No ${ExperimentLifecycle.of(status).label.toLowerCase()} experiments` : 'No experiments yet'}
-                  description="Create one from a paper's module to see it here."
+                  description={
+                    status
+                      ? 'Nothing is in this state right now. Clear the filter to see every run.'
+                      : 'Create one from a paper’s module; it shows up here with live status, and ticking two or more rows lets you compare them.'
+                  }
+                  context={`GET /api/experiments${status ? `?status=${status}` : ''} → 0 items`}
                   className="m-4"
                 >
-                  <Link to="/experiments/new" className={buttonClasses({ variant: 'primary', size: 'sm' })}>
-                    <Plus className="size-3.5" aria-hidden /> New experiment
-                  </Link>
+                  {status ? (
+                    <button type="button" onClick={() => update({ status: null })} className={buttonClasses({ size: 'sm' })}>
+                      Clear filter
+                    </button>
+                  ) : (
+                    <Link to="/experiments/new" className={buttonClasses({ variant: 'primary', size: 'sm' })}>
+                      <Plus className="size-3.5" aria-hidden /> New experiment
+                    </Link>
+                  )}
                 </EmptyState>
               }
             />
@@ -152,17 +179,18 @@ export function ExperimentsPage() {
   )
 }
 
-function StatusChip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
+function StatusChip({ label, tone, active, onClick }: { label: string; tone?: DotTone; active: boolean; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        'h-6 rounded-md px-2 text-[12px] font-normal transition-colors',
-        active ? 'bg-surface-hover font-medium text-fg' : 'text-fg-muted hover:text-fg',
+        'flex h-7 items-center gap-1.5 rounded-md border px-2 text-[12px] transition-colors active:scale-[0.97]',
+        active ? 'border-line-strong bg-surface-raised font-medium text-fg shadow-panel' : 'border-transparent text-fg-muted hover:bg-surface-hover hover:text-fg',
       )}
     >
+      {tone && <StatusDot tone={tone} />}
       {label}
     </button>
   )

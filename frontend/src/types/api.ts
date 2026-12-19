@@ -68,6 +68,7 @@ export type FailureReason =
   | 'HEARTBEAT_TIMEOUT'
   | 'CHILD_CRASHED'
   | 'OUT_OF_MEMORY'
+  | 'INTERNAL_ERROR'
 
 export type EvidenceClass = 'MEASURED_CPU' | 'MEASURED_MPS' | 'SIMULATED' | 'ANALYTICAL' | 'PAPER_REPORTED'
 

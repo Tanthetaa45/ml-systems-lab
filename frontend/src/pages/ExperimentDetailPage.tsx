@@ -13,21 +13,23 @@
  *   404 shows a "not found" panel instead of a blank page.
  */
 import { useQuery } from '@tanstack/react-query'
-import { FileQuestion } from 'lucide-react'
+import { FileCode2, FileQuestion, LayoutDashboard, LineChart, ScrollText } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router'
 
 import { buttonClasses } from '@/components/common/button'
 import { EmptyState } from '@/components/common/EmptyState'
 import { PageHeader } from '@/components/common/PageHeader'
 import { StatusBadge } from '@/components/common/StatusBadge'
-import { Tabs } from '@/components/ui/Tabs'
+import { Panel } from '@/components/ui/Panel'
+import { KeyValueSkeleton, PageHeaderSkeleton, Skeleton, TimelineSkeleton } from '@/components/ui/Skeleton'
+import { TabPanel, Tabs } from '@/components/ui/Tabs'
 import { ConfigTab } from '@/features/experiments/ConfigTab'
 import { ExperimentActions } from '@/features/experiments/ExperimentActions'
 import { ExperimentLifecycle } from '@/features/experiments/ExperimentLifecycle'
 import { ExperimentOverview } from '@/features/experiments/ExperimentOverview'
 import { LogViewer } from '@/features/experiments/LogViewer'
 import { MetricsTab } from '@/features/experiments/MetricsTab'
-import { experimentQueryOptions } from '@/services/api/experiments'
+import { experimentMetricsQueryOptions, experimentQueryOptions } from '@/services/api/experiments'
 import { ApiError, describeError } from '@/services/http-client'
 import { formatRelative } from '@/utils/format'
 
@@ -39,8 +41,11 @@ export function ExperimentDetailPage() {
   const [params, setParams] = useSearchParams()
   const tab: TabKey = TABS.find((t) => t === params.get('tab')) ?? 'overview'
   const { data: experiment, error, isPending } = useQuery(experimentQueryOptions(id))
+  const live = experiment ? ExperimentLifecycle.of(experiment.status).isLive : false
+  // Shares its cache entry with MetricsTab, so the count on the tab costs no extra request.
+  const metrics = useQuery({ ...experimentMetricsQueryOptions(id, live), enabled: experiment !== undefined })
 
-  if (isPending) return <p className="text-[13px] text-fg-muted">Loading experiment…</p>
+  if (isPending) return <ExperimentDetailSkeleton />
   if (error) {
     const notFound = error instanceof ApiError && error.status === 404
     return (
@@ -48,14 +53,15 @@ export function ExperimentDetailPage() {
         icon={FileQuestion}
         tone={notFound ? 'default' : 'danger'}
         title={notFound ? 'Experiment not found' : 'Could not load experiment'}
-        description={notFound ? `No experiment with id ${id}.` : describeError(error)}
+        description={notFound ? 'There is no experiment with this id. It may have been created in another database.' : describeError(error)}
+        context={`GET /api/experiments/${id}`}
       >
         <Link to="/experiments" className={buttonClasses({ size: 'sm' })}>Back to experiments</Link>
       </EmptyState>
     )
   }
 
-  const live = ExperimentLifecycle.of(experiment.status).isLive
+  const metricCount = metrics.data ? metrics.data.summary.length + metrics.data.series.length : undefined
   return (
     <>
       <PageHeader
@@ -79,23 +85,43 @@ export function ExperimentDetailPage() {
       />
 
       <Tabs<TabKey>
+        idPrefix="experiment"
         label="Experiment sections"
         value={tab}
         onChange={(next) => setParams(next === 'overview' ? {} : { tab: next }, { replace: true })}
         tabs={[
-          { key: 'overview', label: 'Overview' },
-          { key: 'metrics', label: 'Metrics' },
-          { key: 'logs', label: 'Logs' },
-          { key: 'config', label: 'Config' },
+          { key: 'overview', label: 'Overview', icon: LayoutDashboard },
+          { key: 'metrics', label: 'Metrics', icon: LineChart, ...(metricCount !== undefined ? { count: metricCount } : {}) },
+          { key: 'logs', label: 'Logs', icon: ScrollText },
+          { key: 'config', label: 'Config', icon: FileCode2, count: Object.keys(experiment.config).length },
         ]}
       />
 
-      <div className="mt-4">
+      <TabPanel idPrefix="experiment" value={tab}>
         {tab === 'overview' && <ExperimentOverview experiment={experiment} />}
         {tab === 'metrics' && <MetricsTab experimentId={experiment.id} live={live} />}
         {tab === 'logs' && <LogViewer experimentId={experiment.id} live={live} />}
         {tab === 'config' && <ConfigTab experiment={experiment} />}
-      </div>
+      </TabPanel>
     </>
+  )
+}
+
+/** The page's shape while the experiment loads: header, tab strip, facts strip, run + timeline panels. */
+function ExperimentDetailSkeleton() {
+  return (
+    <div role="status" aria-label="Loading experiment">
+      <PageHeaderSkeleton actions={2} />
+      <div className="flex h-10 items-center gap-5 border-b border-line" aria-hidden>
+        {['w-20', 'w-16', 'w-12', 'w-14'].map((w) => <Skeleton key={w} className={`h-3 ${w}`} />)}
+      </div>
+      <div className="mt-5 grid gap-4">
+        <Skeleton className="h-[62px] w-full rounded-lg" />
+        <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
+          <Panel title="Run"><KeyValueSkeleton rows={8} /></Panel>
+          <Panel title="Timeline"><TimelineSkeleton rows={3} /></Panel>
+        </div>
+      </div>
+    </div>
   )
 }
