@@ -11,9 +11,9 @@
  *   Toolbar (search · venue), then rows: short name + title, venue, year, module count.
  */
 import { useQuery } from '@tanstack/react-query'
-import { RefreshCw, Search, SearchX, ServerCrash } from 'lucide-react'
+import { LayoutGrid, RefreshCw, Rows3, Search, SearchX, ServerCrash } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 
 import { buttonClasses } from '@/components/common/button'
 import { Dropdown, type DropdownOption } from '@/components/common/Dropdown'
@@ -22,6 +22,11 @@ import { PageHeader } from '@/components/common/PageHeader'
 import { type Column, DataTable } from '@/components/ui/DataTable'
 import { inputClasses } from '@/components/ui/form'
 import { Panel } from '@/components/ui/Panel'
+import { SegmentedControl } from '@/components/ui/SegmentedControl'
+import { PaperCardSkeleton, TableSkeleton } from '@/components/ui/Skeleton'
+import { DeviceBadge } from '@/components/common/DeviceBadge'
+import { PaperCard } from '@/features/papers/PaperCard'
+import { PaperProfile } from '@/features/papers/PaperProfile'
 import { papersQueryOptions } from '@/services/api/papers'
 import type { PaperSummary } from '@/types/api'
 import { cn } from '@/utils/cn'
@@ -40,14 +45,48 @@ const COLUMNS: Column<PaperSummary>[] = [
       </div>
     ),
   },
+  {
+    key: 'focus',
+    header: 'Focus',
+    className: 'hidden lg:table-cell',
+    render: (p) => <span className="text-[12px] text-fg-muted">{PaperProfile.of(p.slug).tags.join(' · ') || '—'}</span>,
+  },
+  {
+    key: 'hardware',
+    header: 'Hardware',
+    className: 'hidden xl:table-cell',
+    render: (p) => (
+      <span className="flex gap-1">
+        {PaperProfile.of(p.slug).devices.map((d) => <DeviceBadge key={d} device={d} />)}
+      </span>
+    ),
+  },
   { key: 'venue', header: 'Venue', sortValue: (p) => p.venue, className: 'hidden sm:table-cell', render: (p) => <span className="font-mono text-[12px]">{p.venue}</span> },
   { key: 'year', header: 'Year', align: 'right', sortValue: (p) => p.year, render: (p) => p.year },
-  { key: 'modules', header: 'Modules', align: 'right', sortValue: (p) => p.moduleCount, render: (p) => p.moduleCount },
+  { key: 'modules', header: 'Modules', align: 'right', sortValue: (p) => p.moduleCount, render: (p) => <span className="metric">{p.moduleCount}</span> },
+]
+
+/** Skeleton column widths matching COLUMNS above (paper, focus, hardware, venue, year, modules). */
+const SKELETON_COLUMNS = [
+  { width: 'w-48' },
+  { width: 'w-40', className: 'hidden lg:table-cell' },
+  { width: 'w-24', className: 'hidden xl:table-cell' },
+  { width: 'w-12', className: 'hidden sm:table-cell' },
+  { width: 'w-10', align: 'right' as const },
+  { width: 'w-6', align: 'right' as const },
+]
+
+type View = 'cards' | 'table'
+const VIEWS = [
+  { value: 'cards' as const, label: 'Cards', icon: LayoutGrid },
+  { value: 'table' as const, label: 'Table', icon: Rows3 },
 ]
 
 export function PapersPage() {
   const { data, isPending, isError, refetch, isRefetching } = useQuery(papersQueryOptions())
   const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
+  const view: View = params.get('view') === 'table' ? 'table' : 'cards' // in the URL, so it survives reloads
   const [search, setSearch] = useState('')
   const [venue, setVenue] = useState('all')
 
@@ -74,7 +113,13 @@ export function PapersPage() {
       />
 
       {isError ? (
-        <EmptyState icon={ServerCrash} tone="danger" title="Couldn’t load the catalog" description="The backend didn’t answer. Is it running (make backend-run)?">
+        <EmptyState
+          icon={ServerCrash}
+          tone="danger"
+          title="Couldn’t load the catalog"
+          description="The backend didn’t answer. Is it running (make backend-run)?"
+          context="GET /api/papers"
+        >
           <button type="button" onClick={() => void refetch()} className={buttonClasses({ size: 'sm' })}>
             <RefreshCw className={cn('size-3.5', isRefetching && 'animate-spin')} aria-hidden /> Retry
           </button>
@@ -94,29 +139,54 @@ export function PapersPage() {
               />
             </div>
             <Dropdown label="Venue" value={venue} options={venueOptions} onChange={setVenue} />
+            <SegmentedControl
+              label="Layout"
+              iconOnly
+              value={view}
+              options={VIEWS}
+              onChange={(next) => setParams(next === 'cards' ? {} : { view: next }, { replace: true })}
+            />
             {data && (
               <span className="ml-auto text-[12px] text-fg-muted tabular-nums" aria-live="polite">
                 {visible.length === data.length ? `${data.length} papers` : `${visible.length} of ${data.length}`}
               </span>
             )}
           </div>
-          {isPending ? (
-            <p className="p-4 text-[13px] text-fg-muted">Loading…</p>
+          {isPending && (view === 'table' ? (
+            <TableSkeleton columns={SKELETON_COLUMNS} rows={5} label="Loading papers" />
           ) : (
-            <DataTable
-              caption="Papers"
-              columns={COLUMNS}
-              rows={visible}
-              rowKey={(p) => p.slug}
-              onRowClick={(p) => void navigate(`/papers/${p.slug}`)}
-              empty={
-                <EmptyState icon={SearchX} title="No papers match" description="Try a different search or venue." className="m-4">
-                  <button type="button" onClick={() => { setSearch(''); setVenue('all') }} className={buttonClasses({ size: 'sm' })}>
-                    Clear filters
-                  </button>
-                </EmptyState>
-              }
-            />
+            <div className="grid gap-3 p-3 sm:grid-cols-2 xl:grid-cols-3">
+              {[0, 1, 2, 3, 4, 5].map((i) => <PaperCardSkeleton key={i} index={i} />)}
+            </div>
+          ))}
+          {!isPending && visible.length === 0 && (
+            <EmptyState
+              icon={SearchX}
+              title="No papers match"
+              description="Nothing in the catalog matches this search and venue."
+              context={`q="${search.trim()}" · venue=${venue}`}
+              className="m-4"
+            >
+              <button type="button" onClick={() => { setSearch(''); setVenue('all') }} className={buttonClasses({ size: 'sm' })}>
+                Clear filters
+              </button>
+            </EmptyState>
+          )}
+          {!isPending && visible.length > 0 && view === 'cards' && (
+            <div key={`${venue}-${search}`} className="grid gap-3 p-3 sm:grid-cols-2 xl:grid-cols-3">
+              {visible.map((paper, i) => <PaperCard key={paper.slug} paper={paper} index={i} />)}
+            </div>
+          )}
+          {!isPending && visible.length > 0 && view === 'table' && (
+            <div className="animate-fade">
+              <DataTable
+                caption="Papers"
+                columns={COLUMNS}
+                rows={visible}
+                rowKey={(p) => p.slug}
+                onRowClick={(p) => void navigate(`/papers/${p.slug}`)}
+              />
+            </div>
           )}
         </Panel>
       )}

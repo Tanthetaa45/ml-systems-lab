@@ -43,7 +43,7 @@ describe('AppShell', () => {
     // Find elements by accessible role + name (not CSS classes), which keeps tests robust.
     const nav = screen.getByRole('navigation', { name: 'Main' })
     expect(nav).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/dashboard')
     expect(screen.getByRole('link', { name: 'Papers' })).toHaveAttribute('href', '/papers')
     expect(screen.getByRole('link', { name: 'Experiments' })).toHaveAttribute('href', '/experiments')
     expect(screen.getByRole('link', { name: 'Compare' })).toHaveAttribute('href', '/compare')

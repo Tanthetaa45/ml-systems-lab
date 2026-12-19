@@ -35,4 +35,7 @@ public interface ImplementationRepository extends JpaRepository<Implementation, 
 
     // SELECT ... WHERE module_key = ? AND version = ?  (uses the UNIQUE (module_key, version) index)
     Optional<Implementation> findByModuleKeyAndVersion(String moduleKey, String version);
+
+    // WHERE active = true: ImplementationSyncService retires the ones the worker stopped advertising.
+    List<Implementation> findByActiveTrue();
 }

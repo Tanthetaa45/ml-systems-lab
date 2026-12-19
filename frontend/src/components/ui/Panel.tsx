@@ -1,7 +1,7 @@
 /*
  * WHAT THIS FILE IS FOR
- * The basic container of the UI: a flat surface with a 1px border and an optional titled header.
- * Flat by design: no blur or backdrop-filter, which keeps scrolling smooth.
+ * The basic container of the UI: a surface with a hairline border, soft elevation and an optional
+ * titled header on a slightly raised strip. No blur or backdrop-filter, which keeps scrolling smooth.
  *
  * WHERE IT SITS IN THE WORKFLOW
  *   pages / feature components -> <Panel title="..." actions={...}>content</Panel>
@@ -23,9 +23,9 @@ interface PanelProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
 export function Panel({ title, description, actions, padded = true, className, children, ...rest }: PanelProps) {
   const hasHeader = title !== undefined || actions !== undefined
   return (
-    <section {...rest} className={cn('rounded-lg border border-line bg-surface', className)}>
+    <section {...rest} className={cn('rounded-lg border border-line bg-surface shadow-panel', className)}>
       {hasHeader && (
-        <header className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2">
+        <header className="flex min-h-11 flex-wrap items-center justify-between gap-2 rounded-t-lg border-b border-line bg-surface-raised px-4 py-2">
           <div className="min-w-0">
             {title !== undefined && <h2 className="text-[13px] font-semibold">{title}</h2>}
             {description !== undefined && <p className="text-[12px] text-fg-muted">{description}</p>}

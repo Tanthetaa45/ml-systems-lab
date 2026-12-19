@@ -85,4 +85,5 @@ export const FAILURE_REASON_LABEL: Record<FailureReason, string> = {
   HEARTBEAT_TIMEOUT: 'Started, then stopped sending heartbeats',
   CHILD_CRASHED: 'The run process crashed',
   OUT_OF_MEMORY: 'The run process ran out of memory',
+  INTERNAL_ERROR: 'A bug on our side (backend or worker)',
 }

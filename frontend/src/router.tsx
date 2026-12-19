@@ -1,7 +1,8 @@
 /*
  * WHAT THIS FILE IS FOR
  * The route table: which page is drawn for which URL (from docs/implementation-guides/file-map.md).
- * Every page is a CHILD of AppShell, so the sidebar is always visible.
+ * The landing page (/) stands alone, full-bleed; every app page is a CHILD of AppShell, so the
+ * sidebar is always visible inside the lab.
  *
  * WHERE IT SITS IN THE WORKFLOW
  *   App.tsx: <RouterProvider router={router} /> -> on every URL change, React Router walks this
@@ -10,7 +11,8 @@
  *   routes still work after a page refresh.
  *
  * ON THE FRONTEND
- *   /                  Dashboard (live backend health)
+ *   /                  landing page (what this study lab is)
+ *   /dashboard         Dashboard (live backend health)
  *   /papers            paper library          /papers/:slug      paper detail
  *   /experiments       experiments table      /experiments/new   new-experiment form
  *   /experiments/:id   experiment detail      /compare           comparison
@@ -22,6 +24,7 @@ import { AppShell } from '@/components/layout/AppShell'
 import { ComparePage } from '@/pages/ComparePage'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { ExperimentsPage } from '@/pages/ExperimentsPage'
+import { LandingPage } from '@/pages/LandingPage'
 import { NewExperimentPage } from '@/pages/NewExperimentPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { PaperDetailPage } from '@/pages/PaperDetailPage'
@@ -30,11 +33,12 @@ import { PapersPage } from '@/pages/PapersPage'
 /** Route table (docs/implementation-guides/file-map.md). Every page renders inside AppShell. */
 // createBrowserRouter uses real URLs (/papers), not "#/papers" hash URLs.
 export const router = createBrowserRouter([
+  { path: '/', Component: LandingPage }, // "/" exactly: no sidebar, full-bleed
   {
-    path: '/',
-    Component: AppShell, // layout route: wraps all children
+    // path-less layout route: wraps all children in the sidebar shell without adding a URL segment
+    Component: AppShell,
     children: [
-      { index: true, Component: DashboardPage }, // index = the parent's own path, "/"
+      { path: 'dashboard', Component: DashboardPage },
       { path: 'papers', Component: PapersPage },
       { path: 'papers/:slug', Component: PaperDetailPage }, // ":slug" = URL parameter
       { path: 'experiments', Component: ExperimentsPage },

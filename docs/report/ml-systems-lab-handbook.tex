@@ -1,0 +1,1379 @@
+% =====================================================================================
+%  ML Systems Lab -- Engineering Handbook
+%  Everything built so far (Milestone 1, Milestone 2a, Milestone 2b step 1, frontend v2):
+%  code breakdown, concepts, system design, Spring Boot + Python, TikZ flow diagrams.
+%  Build:  latexmk -pdf ml-systems-lab-handbook.tex
+% =====================================================================================
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------- packages
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[scaled=0.86]{sourcecodepro}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.2cm,headheight=14pt]{geometry}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.multipart,fit,backgrounds,calc,decorations.pathreplacing}
+\usepackage{listings}
+\usepackage{booktabs,longtable,tabularx,array}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+% ---------------------------------------------------------------- colours (match the app's tokens)
+\definecolor{fg}{HTML}{18181B}
+\definecolor{muted}{HTML}{71717A}
+\definecolor{line}{HTML}{D4D4D8}
+\definecolor{panel}{HTML}{F4F4F5}
+\definecolor{accent}{HTML}{2563EB}
+\definecolor{javac}{HTML}{B45309}
+\definecolor{pyc}{HTML}{047857}
+\definecolor{tsc}{HTML}{1D4ED8}
+\definecolor{dbc}{HTML}{7C3AED}
+\definecolor{okc}{HTML}{059669}
+\definecolor{badc}{HTML}{E11D48}
+\definecolor{warnc}{HTML}{D97706}
+
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent}
+
+% ---------------------------------------------------------------- layout
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\titleformat{\section}{\Large\bfseries\color{fg}}{\thesection}{0.8em}{}[\vspace{-2pt}{\color{line}\titlerule}]
+\titleformat{\subsection}{\large\bfseries\color{fg}}{\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{fg}}{\thesubsubsection}{0.6em}{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}ML Systems Lab -- Engineering Handbook}
+\fancyhead[R]{\small\color{muted}\leftmark}
+\fancyfoot[C]{\small\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+% ---------------------------------------------------------------- code listings
+\lstdefinelanguage{TypeScript}{
+  keywords={const,let,function,return,if,else,for,of,in,new,class,extends,implements,interface,type,export,import,from,as,readonly,private,protected,public,static,abstract,get,async,await,switch,case,default,throw,try,catch,null,undefined,true,false,this,super},
+  sensitive=true, comment=[l]{//}, morecomment=[s]{/*}{*/}, string=[b]', morestring=[b]", morestring=[b]`}
+\lstdefinelanguage{yaml}{keywords={true,false,null},comment=[l]{\#},string=[b]"}
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{accent}\bfseries,
+  commentstyle=\color{muted}\itshape,
+  stringstyle=\color{okc!70!black},
+  backgroundcolor=\color{panel},
+  frame=single, rulecolor=\color{line}, framesep=4pt,
+  breaklines=true, breakatwhitespace=false, columns=fullflexible, keepspaces=true,
+  showstringspaces=false, tabsize=2, xleftmargin=4pt, xrightmargin=4pt,
+  aboveskip=6pt, belowskip=6pt, upquote=true,
+  literate={->}{{$\rightarrow$}}2 {<-}{{$\leftarrow$}}2
+}
+
+% ---------------------------------------------------------------- boxes and helpers
+\newtcolorbox{keyidea}[1][Key idea]{colback=accent!4,colframe=accent!60,boxrule=0.5pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries\small,title={#1}}
+\newtcolorbox{tradeoff}[1][Trade-off]{colback=warnc!5,colframe=warnc!70,boxrule=0.5pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries\small,title={#1}}
+\newtcolorbox{planned}[1][Planned (not built yet)]{colback=panel,colframe=muted,boxrule=0.5pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries\small,title={#1}}
+
+\newcommand{\java}{\textcolor{javac}{\textbf{Java}}}
+\newcommand{\py}{\textcolor{pyc}{\textbf{Python}}}
+\newcommand{\ts}{\textcolor{tsc}{\textbf{TypeScript}}}
+\newcommand{\new}{\textcolor{okc}{\scriptsize\textbf{NEW}}}
+\newcommand{\old}{\textcolor{muted}{\scriptsize\textbf{EARLIER}}}
+\newcommand{\plan}{\textcolor{muted}{\scriptsize\textbf{PLANNED}}}
+
+% TikZ styles shared by every diagram
+\tikzset{
+  >={Stealth[length=2.2mm]},
+  box/.style={draw=line,fill=white,rounded corners=2pt,align=center,font=\small,inner sep=5pt},
+  jbox/.style={box,draw=javac!70,fill=javac!6},
+  pbox/.style={box,draw=pyc!70,fill=pyc!6},
+  tbox/.style={box,draw=tsc!70,fill=tsc!6},
+  dbox/.style={box,draw=dbc!70,fill=dbc!6},
+  gbox/.style={box,draw=muted,fill=panel,dashed},
+  grp/.style={draw=line,rounded corners=4pt,inner sep=8pt},
+  lbl/.style={font=\scriptsize\color{muted},align=center},
+  arr/.style={->,draw=fg!80,thick},
+  darr/.style={->,draw=muted,thick,dashed},
+  state/.style={draw,rounded corners=8pt,minimum width=2.3cm,minimum height=0.85cm,font=\small\bfseries,align=center},
+  entity/.style={rectangle split,rectangle split parts=2,draw=dbc!70,fill=white,rounded corners=1pt,
+    font=\scriptsize,align=left,inner sep=3pt,rectangle split part fill={dbc!12,white}},
+}
+
+% Scale a diagram down to the text width (never up).
+\newcommand{\fitfig}[1]{\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Sequence-diagram helpers: \lifeline{name}{x}{label}{style}, then \msg{from}{to}{y}{text}
+\newcommand{\lifeline}[5]{%
+  \node[#4,minimum width=2.1cm,minimum height=0.95cm] (#1) at (#2,0) {#3};
+  \draw[line,dashed] (#2,-0.5) -- ++(0,-#5);}
+% every message and note is placed on a fixed baseline (y = -0.5 - offset), so arrows stay
+% horizontal even when lifeline heads have different heights
+\newcommand{\msg}[4]{%
+  \draw[arr] ($(#1 |- 0,-0.5)+(0,-#3)$) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt]{#4} ($(#2 |- 0,-0.5)+(0,-#3)$);}
+\newcommand{\rmsg}[4]{%
+  \draw[darr] ($(#1 |- 0,-0.5)+(0,-#3)$) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt]{#4} ($(#2 |- 0,-0.5)+(0,-#3)$);}
+\newcommand{\note}[3]{%
+  \node[font=\scriptsize,fill=warnc!10,draw=warnc!50,align=left,inner sep=3pt,anchor=west] at ($(#1 |- 0,-0.5)+(0.15,-#2)$) {#3};}
+
+% =====================================================================================
+% long monospace identifiers: let lines stretch instead of overflowing the margin
+\tolerance=2000 \emergencystretch=4em
+
+\begin{document}
+
+% ---------------------------------------------------------------- title page
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\color{muted}\large ML SYSTEMS LAB\par}
+\vspace{0.6cm}
+{\Huge\bfseries Engineering Handbook\par}
+\vspace{0.4cm}
+{\Large Architecture, code, concepts and flows of everything built so far\par}
+\vspace{1.4cm}
+\begin{tikzpicture}[scale=0.9,transform shape]
+  \node[tbox] (ui) {React UI};
+  \node[jbox,right=1.1cm of ui] (be) {Spring Boot};
+  \node[dbox,below=0.9cm of be] (db) {PostgreSQL};
+  \node[pbox,right=1.1cm of be] (wk) {Python worker};
+  \draw[arr] (ui) -- (be);
+  \draw[arr] (be) -- (db);
+  \draw[arr] (be) -- (wk);
+  \draw[darr] (wk.south) |- (db.east) node[lbl,pos=0.25,right]{events\\(via backend)};
+\end{tikzpicture}
+\vfill
+{\small\color{muted}
+Covers: Milestone 1 (Foundation), Milestone 2a (Experiment infrastructure, backend),\\
+Milestone 2b step 1 (worker module registry) and the redesigned frontend.\\[4pt]
+State of \texttt{main} after PR \#3 (commit \texttt{1b71a6d}), 17 December 2026.\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% =====================================================================================
+\section{What this project is}
+% =====================================================================================
+
+ML Systems Lab is a learning-and-research workbench. It reproduces ideas from five landmark
+machine-learning-systems papers -- \textbf{PagedAttention} (vLLM), \textbf{ZeRO}, \textbf{Orca},
+\textbf{TVM} and \textbf{FlexGen} -- as small, runnable modules on an Apple Silicon laptop, and
+measures them \emph{honestly}: every number records how it was obtained (measured on the CPU,
+measured on the Apple GPU, simulated, computed analytically, or copied from the paper).
+
+It is built as three cooperating programs plus a database:
+
+\begin{itemize}
+  \item a \java{} / Spring Boot \textbf{backend} that owns all state: the paper catalog, experiments
+        and their lifecycle, metrics and logs;
+  \item a \py{} / FastAPI \textbf{worker} that knows how to \emph{run} research modules (in later
+        milestones: in a separate child process per run, streaming events back);
+  \item a \ts{} / React \textbf{frontend} where you browse papers, configure and launch experiments,
+        follow them live, and compare results;
+  \item \textbf{PostgreSQL} as the single source of truth -- and, by design, also as the job queue.
+\end{itemize}
+
+\subsection{What is built and what is planned}
+
+\begin{longtable}{@{}l L{4.2cm} L{8.4cm} l@{}}
+\toprule
+\textbf{M} & \textbf{Milestone} & \textbf{Scope} & \textbf{Status}\\
+\midrule\endhead
+1  & Foundation & Postgres, backend, worker and frontend boot, report health, pass CI. & \textcolor{okc}{done}\\
+2a & Experiment infrastructure (backend) & Schema, paper catalog, experiment state machine, experiment + telemetry REST API. & \textcolor{okc}{done}\\
+2b & Worker \& pipeline & Module registry (\textbf{step 1 done}); worker client + sync, dispatch, subprocess runs, ordered events, scheduler, watchdog, artifacts (next). & \textcolor{accent}{active}\\
+3  & PagedAttention & Block allocator, copy-on-write, prefix cache, fragmentation study. & planned\\
+4  & Frontend dashboard & Live monitoring, schema-driven forms, charts with evidence badges (most UI now exists). & \textcolor{accent}{active}\\
+5--8 & ZeRO, Orca, TVM, FlexGen & One research module family per paper. & planned\\
+9  & Final engineering & Reports, bit-for-bit reproducibility check, tagged release. & planned\\
+\bottomrule
+\end{longtable}
+
+\begin{keyidea}[How to read this document]
+Section~\ref{sec:design} explains the \emph{system design} with diagrams. Sections~\ref{sec:spring}
+and~\ref{sec:python} teach the \emph{Spring Boot} and \emph{Python} concepts the code uses, with real
+excerpts. Section~\ref{sec:interact} shows how the two languages cooperate. Section~\ref{sec:frontend}
+covers the React side. Section~\ref{sec:flows} walks through every important request flow end to end.
+Section~\ref{sec:code} is the \emph{file-by-file code breakdown}. Section~\ref{sec:concepts} lists every
+concept, marked \new{} (learned during M2a/M2b/frontend v2) or \old{} (from Milestone 1).
+Files that exist but are still empty are marked \plan{} -- they are placeholders from the file map.
+\end{keyidea}
+
+\subsection{Repository layout}
+
+\begin{lstlisting}[language={},basicstyle=\ttfamily\footnotesize]
+ml-systems-lab/
+  backend/                 Spring Boot 4.1.3, Java 25, Gradle (Kotlin DSL)
+    src/main/java/com/mlsystemslab/
+      catalog/  experiment/  telemetry/  execution/  artifact/  shared/
+    src/main/resources/    application.yml, db/migration/V1, V2 (Flyway)
+    src/test/java/...      JUnit 5 + Testcontainers
+  worker/                  Python 3.12, FastAPI, Pydantic, src-layout package mlsl_worker
+    src/mlsl_worker/       app/ core/ execution/ metrics/ diagnostics/ papers/ ...
+    tests/                 pytest: unit/ integration/ papers/ benchmarks/
+  frontend/                React 19, Vite 8, Tailwind 4, TanStack Query 5, react-router 8
+    src/                   pages/ features/ components/ services/ types/ utils/ theme/
+  docs/                    architecture, ADRs, API contracts, research notes, roadmap
+  infrastructure/          DB init script, dev-environment checks
+  docker-compose.yml       postgres (always) + backend/worker/frontend (profile "full")
+  Makefile                 one-word commands for every workflow
+  .github/workflows/ci.yml backend, worker, frontend and compose jobs
+\end{lstlisting}
+
+% =====================================================================================
+\section{System design}\label{sec:design}
+% =====================================================================================
+
+\subsection{Architecture at a glance}
+
+\begin{figure}[h]
+\centering
+\fitfig{\begin{tikzpicture}
+  % frontend column (x=0)
+  \node[tbox,text width=3.9cm] (browser) at (0,0) {Browser\\\scriptsize React SPA: pages, features};
+  \node[tbox,text width=3.9cm] (rq) at (0,-1.5) {TanStack Query cache\\\scriptsize polling, invalidation};
+  \node[tbox,text width=3.9cm] (http) at (0,-3.0) {\texttt{http-client.ts}\\\scriptsize getJson / postJson};
+  \draw[arr] (browser) -- (rq);
+  \draw[arr] (rq) -- (http);
+  \begin{scope}[on background layer]
+    \node[grp,draw=tsc!50,fit=(browser)(rq)(http),label={[lbl]above:Frontend (Vite :5173 / nginx)}] {};
+  \end{scope}
+
+  % backend column (x=6)
+  \node[jbox,text width=3.9cm] (web) at (6.9,0) {Web layer\\\scriptsize @RestController + DTO records};
+  \node[jbox,text width=3.9cm] (svc) at (6.9,-1.5) {Service layer\\\scriptsize @Service, @Transactional};
+  \node[jbox,text width=3.9cm] (dom) at (6.9,-3.0) {Domain + repositories\\\scriptsize JPA entities, Spring Data};
+  \draw[arr] (web) -- (svc);
+  \draw[arr] (svc) -- (dom);
+  \begin{scope}[on background layer]
+    \node[grp,draw=javac!50,fit=(web)(svc)(dom),label={[lbl]above:Backend -- Spring Boot :8080}] {};
+  \end{scope}
+
+  % database
+  \node[dbox,text width=3.9cm] (db) at (6.9,-5.3) {PostgreSQL 17 :5433\\\scriptsize 8 tables, Flyway V1 + V2};
+  \draw[arr] (dom) -- node[lbl,right]{JDBC / Hibernate} (db);
+
+  % worker column (x=12.4)
+  \node[pbox,text width=3.9cm] (api) at (13.8,0) {FastAPI app\\\scriptsize /v1/health, /v1/modules};
+  \node[pbox,text width=3.9cm] (reg) at (13.8,-1.5) {ModuleRegistry\\\scriptsize ExperimentModule subclasses};
+  \node[gbox,text width=3.9cm] (child) at (13.8,-3.0) {Run supervisor + child\\\scriptsize one process per run};
+  \draw[arr] (api) -- (reg);
+  \draw[darr] (reg) -- (child);
+  \begin{scope}[on background layer]
+    \node[grp,draw=pyc!50,fit=(api)(reg)(child),label={[lbl]above:Worker -- Python :8000}] {};
+  \end{scope}
+
+  % edges between systems, labels kept in the gaps
+  \draw[arr] (http.east) -- ++(0.55,0) |- (web.west);
+  \node[lbl,text width=1.9cm] at (3.45,-1.5) {/api/**\\JSON,\\Problem Details};
+  \draw[arr] (svc.east) -- (reg.west) node[lbl,midway,above,align=center]{/v1/**\\commands};
+  \draw[darr] (child.west) -- (dom.east) node[lbl,midway,below,align=center]{/internal/v1/**\\events};
+\end{tikzpicture}}
+\caption{Runtime architecture. Solid arrows exist today; dashed ones arrive in Milestone 2b.}
+\end{figure}
+
+\paragraph{Who talks to whom.}
+The browser only ever talks to the backend (through the Vite proxy in development, nginx in Docker).
+The backend is the only component that writes to PostgreSQL. The worker never touches the database:
+it receives commands from the backend over HTTP and (from M2b on) pushes \emph{events} -- logs, metrics,
+heartbeats, completion -- back to an internal backend endpoint, which stores them. This makes the
+backend the single owner of state and keeps the worker replaceable.
+
+\subsection{The backend: a modular monolith}
+
+The backend is \textbf{one} Spring Boot application split into \textbf{modules} (top-level packages).
+Each module has the same internal layering, and modules call each other only through services
+(ADR~0001).
+
+\begin{figure}[h]
+\centering
+\fitfig{\begin{tikzpicture}[node distance=0.35cm and 0.35cm,every node/.style={font=\scriptsize}]
+  \foreach \m/\x/\st in {catalog/0/jbox, experiment/3.2/jbox, telemetry/6.4/jbox, execution/9.6/gbox, artifact/12.8/gbox}{
+    \node[\st,minimum width=2.6cm] (\m-w) at (\x,0) {\textbf{\m}\\web};
+    \node[\st,minimum width=2.6cm,below=of \m-w] (\m-s) {service};
+    \node[\st,minimum width=2.6cm,below=of \m-s] (\m-r) {repository};
+    \node[\st,minimum width=2.6cm,below=of \m-r] (\m-d) {domain};
+    \draw[arr] (\m-w) -- (\m-s); \draw[arr] (\m-s) -- (\m-r); \draw[arr] (\m-r) -- (\m-d);
+  }
+  \draw[arr] (experiment-s) -- (catalog-s);
+  \draw[arr] (telemetry-s) -- (experiment-s);
+  \node[jbox,text width=14.6cm,anchor=north west] (shared) at ($(catalog-d.south west)+(0,-0.5)$)
+    {\textbf{shared}: ClockConfig, GlobalExceptionHandler, PageResponse, ApiError, ConflictException, InvalidRequestException, ResourceNotFoundException};
+\end{tikzpicture}}
+\caption{Backend modules and layers. Horizontal arrows: \textit{experiment} asks \textit{catalog} for the module version; \textit{telemetry} asks \textit{experiment} whether the experiment exists. Grey dashed modules contain only placeholder files today.}
+\end{figure}
+
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Layer} & \textbf{Responsibility (single responsibility per layer)}\\
+\midrule
+web        & Map URL + JSON to a service call and pick the HTTP status. No rules, no SQL. DTOs are Java \texttt{record}s.\\
+service    & The use cases. One transaction per public method. Business rules annotations can't express. Entities never leave this layer.\\
+repository & Interfaces only; Spring Data generates the implementation and the SQL.\\
+domain     & JPA entities and enums. The \texttt{Experiment} entity enforces its own state machine.\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Data model}
+
+\begin{figure}[h]
+\centering
+\fitfig{\begin{tikzpicture}[node distance=0.9cm and 1.1cm]
+  \node[entity] (papers) {\textbf{papers}\nodepart{two}id, slug (unique), short\_name, title\\authors text[], venue, year, url\\summary, doc\_path};
+  \node[entity,right=of papers] (impl) {\textbf{implementations}\nodepart{two}id, paper\_id (nullable)\\module\_key + version (unique)\\name, description\\supported\_devices text[]\\config\_schema jsonb, active, synced\_at};
+  \node[entity,right=of impl] (work) {\textbf{workloads}\nodepart{two}id, name, generator\_key\\parameters jsonb};
+  \node[entity,below=1.3cm of impl,xshift=0cm] (exp) {\textbf{experiments}\nodepart{two}id, name, status (CHECK), version\\implementation\_id, workload\_id\\workload\_snapshot jsonb, config jsonb\\config\_sha256 char(64), seed, device\\failure\_reason (CHECK: FAILED iff set)\\created/queued/started/completed\_at\\cancel\_requested\_at, last\_heartbeat\_at\\last\_event\_seq, rerun\_of\_id (self)\\git\_commit, git\_dirty, environment jsonb};
+  \node[entity,left=1.1cm of exp] (tr) {\textbf{experiment\_status\_transitions}\nodepart{two}id, experiment\_id\\from\_status, to\_status\\occurred\_at, reason};
+  \node[entity,right=1.1cm of exp,yshift=1.0cm] (met) {\textbf{experiment\_metrics}\nodepart{two}experiment\_id, name, value, unit\\evidence\_class (CHECK)\\step (null = summary row)\\tags jsonb};
+  \node[entity,right=1.1cm of exp,yshift=-1.2cm] (log) {\textbf{experiment\_logs}\nodepart{two}experiment\_id, seq (unique per exp)\\ts, level (CHECK), logger\\message, fields jsonb};
+  \node[entity,below=0.8cm of tr] (art) {\textbf{artifacts}\nodepart{two}experiment\_id, kind, relative\_path\\content\_type, size\_bytes, sha256};
+
+  \draw[arr,dbc] (impl) -- node[lbl,above]{N:1} (papers);
+  \draw[arr,dbc] (exp) -- node[lbl,right]{N:1} (impl);
+  \draw[arr,dbc] (exp.north east) -- node[lbl,right]{N:0..1} (work);
+  \draw[arr,dbc] (tr) -- node[lbl,above]{N:1} (exp);
+  \draw[arr,dbc] (met.west) -- (exp);
+  \draw[arr,dbc] (log.west) -- (exp);
+  \draw[arr,dbc] (art.east) -- (exp);
+\end{tikzpicture}}
+\caption{The 8 tables created by \texttt{V1\_\_init\_schema.sql}. Arrows point from child to parent (foreign key); \texttt{experiments.rerun\_of\_id} also references \texttt{experiments} itself.}
+\end{figure}
+
+Integrity lives \emph{in the database}, not only in Java: \texttt{CHECK} constraints mirror every enum
+(status, failure reason, evidence class, log level), a \texttt{CHECK} enforces ``\texttt{status = 'FAILED'}
+if and only if \texttt{failure\_reason} is set'', lifecycle timestamps must be ordered, and artifact paths
+may not escape their folder. Indexes are created \emph{per known query}, including two partial indexes:
+\texttt{WHERE status = 'QUEUED'} for the scheduler's claim query and \texttt{WHERE status = 'RUNNING'} for
+the watchdog's heartbeat scan. \texttt{V2\_\_seed\_papers.sql} inserts the five papers.
+
+\subsection{The experiment lifecycle (state machine)}
+
+\begin{figure}[h]
+\centering
+\fitfig{\begin{tikzpicture}[node distance=1.0cm and 2.3cm]
+  \node[state,fill=panel] (created) {CREATED\\\scriptsize\normalfont draft};
+  \node[state,fill=accent!10,right=of created] (queued) {QUEUED};
+  \node[state,fill=warnc!12,right=of queued] (running) {RUNNING};
+  \node[state,fill=okc!12,right=of running] (completed) {COMPLETED};
+  \node[state,fill=badc!10,below=1.5cm of running] (failed) {FAILED\\\scriptsize\normalfont + reason};
+  \node[state,fill=panel,below=1.5cm of queued] (cancelled) {CANCELLED};
+
+  \draw[arr] (created) -- node[lbl,above]{submit} (queued);
+  \draw[arr] (queued) -- node[lbl,above]{started} (running);
+  \draw[arr] (running) -- node[lbl,above]{finished} (completed);
+  \draw[arr] (running) -- node[lbl,right]{error / crash /\\heartbeat lost} (failed);
+  \draw[arr] (queued) -- node[lbl,pos=0.2,above right=0pt]{dispatch failed} (failed);
+  \draw[arr] (queued) -- node[lbl,left]{cancel} (cancelled);
+  \draw[arr] (running) -- node[lbl,pos=0.75,below right=-1pt]{cancel\\confirmed} (cancelled);
+  \draw[arr] (created) |- node[lbl,pos=0.25,left]{cancel} (cancelled);
+  \node[lbl,below=0.25cm of completed,text width=3cm] {COMPLETED, FAILED and CANCELLED are \textbf{terminal}};
+\end{tikzpicture}}
+\caption{Allowed transitions (\texttt{ExperimentStatus.allowedTargets()}). Every move writes one
+\texttt{experiment\_status\_transitions} row.}
+\end{figure}
+
+The rule table lives in exactly one place, the Java enum; the frontend mirrors it in its
+\texttt{ExperimentLifecycle} class:
+
+\begin{lstlisting}[language=Java]
+public Set<ExperimentStatus> allowedTargets(){
+    return switch (this) {
+        case CREATED -> EnumSet.of(QUEUED,CANCELLED);           // submit or cancel
+        case QUEUED -> EnumSet.of(RUNNING,CANCELLED,FAILED);    // start, cancel, fail
+        case RUNNING -> EnumSet.of(COMPLETED,FAILED,CANCELLED); // finish, fail, cancel
+        case COMPLETED, FAILED, CANCELLED ->
+            EnumSet.noneOf(ExperimentStatus.class);             // terminal: nowhere
+    };
+}
+\end{lstlisting}
+
+Because the \texttt{switch} is exhaustive, adding a seventh status will not compile until its rules
+are written. \textbf{Cancel} has two speeds: an experiment never handed to the worker is cancelled
+immediately; a dispatched or running one only gets \texttt{cancel\_requested\_at} and becomes
+CANCELLED when the worker confirms (M2b). Cancelling twice is harmless (idempotent); cancelling a
+finished experiment is a 409.
+
+\subsection{Design patterns used}
+
+\begin{longtable}{@{}L{3.4cm} L{12.6cm}@{}}
+\toprule
+\textbf{Pattern} & \textbf{Where and why}\\
+\midrule\endhead
+Layered architecture & web $\rightarrow$ service $\rightarrow$ repository $\rightarrow$ domain in every backend module; pages $\rightarrow$ features $\rightarrow$ services $\rightarrow$ http-client in the frontend.\\
+Modular monolith & One deployable backend, internally split by feature (ADR 0001). Cheaper than microservices, still has clear boundaries.\\
+Aggregate root (DDD) & \texttt{Experiment} owns its status history; transitions only happen through its lifecycle methods, which validate, timestamp and append history in one place.\\
+State machine & \texttt{ExperimentStatus} (Java) and \texttt{ExperimentLifecycle} (TS) encode legal transitions as data.\\
+DTO & Java records / TS interfaces decouple the public JSON from entities and from each other.\\
+Repository & Spring Data interfaces; the SQL is derived from method names or Specifications.\\
+Specification & Optional list filters composed with \texttt{.and(...)} instead of $2^n$ query methods.\\
+Dependency injection & Spring constructor injection (backend), FastAPI \texttt{Depends} (worker). Enables test doubles and an injectable \texttt{Clock}.\\
+Factory & \texttt{create\_app()} (worker) builds the FastAPI app on demand; \texttt{ConfigSchema.createField} picks the \texttt{SchemaField} subclass.\\
+Template method / plugin & \texttt{ExperimentModule.run()} is abstract; each research module is a subclass registered in \texttt{ModuleRegistry}.\\
+Registry & \texttt{ModuleRegistry}: one list of runnable modules with lookup, validation and description.\\
+Flyweight & \texttt{ExperimentLifecycle.of(status)} returns one shared immutable object per status.\\
+Immutable value object & \texttt{LogTail.append()} returns a new object, so React sees a change; Java records everywhere.\\
+Strategy / polymorphism & \texttt{SchemaField.parse()} -- each subclass (Integer, Number, String, Enum, Boolean, Json) parses its own way.\\
+Problem Details (RFC 9457) & One error format for every failure, produced centrally by \texttt{GlobalExceptionHandler}.\\
+Cursor pagination & Logs are fetched ``after seq N'', so polling never re-reads or skips lines.\\
+Database as queue & QUEUED rows \emph{are} the job queue (ADR 0003): \texttt{SELECT ... FOR UPDATE SKIP LOCKED} (M2b).\\
+\bottomrule
+\end{longtable}
+
+\subsection{Key trade-offs (Architecture Decision Records)}
+
+\begin{tradeoff}[ADR 0001 -- Modular monolith instead of microservices]
+One process, one database, one deploy. Module boundaries are enforced by convention (services only),
+not by the network. Cost: discipline is needed to keep modules from reaching into each other's
+repositories. Gain: transactions across modules, simple debugging, no distributed-systems tax.
+\end{tradeoff}
+
+\begin{tradeoff}[ADR 0002 -- Python worker over HTTP/JSON]
+The research code must be Python (PyTorch, NumPy), the system code is Java. HTTP/JSON is debuggable
+with \texttt{curl} and supported natively by both stacks. gRPC or a message broker would add code
+generation or another service for message rates of a few per second.
+\end{tradeoff}
+
+\begin{tradeoff}[ADR 0003 -- Postgres as the job queue]
+The experiment row is the job, so queue state and domain state can never disagree, and there is no
+broker to operate. \texttt{FOR UPDATE SKIP LOCKED} lets several schedulers claim distinct rows safely.
+Throughput needed: a few jobs per minute; Postgres handles thousands per second.
+\end{tradeoff}
+
+\begin{tradeoff}[ADR 0004 -- Polling instead of WebSockets]
+TanStack Query re-fetches every 2--3 s while an experiment is QUEUED/RUNNING and stops once it is
+terminal; logs use an \texttt{afterSeq} cursor. Stateless, correct after reconnects, zero extra
+infrastructure. Cost: up to one interval of latency and some redundant requests.
+\end{tradeoff}
+
+\begin{tradeoff}[ADR 0005 -- Evidence class on every metric]
+A NOT NULL \texttt{evidence\_class} on every metric row, mirrored in Java, Python and TypeScript. We
+study GPU systems on a laptop; without provenance a chart could silently imply a CPU timing equals
+a paper's GPU result. The UI never plots PAPER\_REPORTED values as our own and never mixes classes on
+one chart.
+\end{tradeoff}
+
+\begin{tradeoff}[ADR 0006 -- One subprocess per run (M2b)]
+The FastAPI supervisor will spawn \texttt{python -m mlsl\_worker.execution.child} per run and read
+NDJSON events from its stdout. Gains: real cancellation (kill the process), crash and out-of-memory
+isolation, per-run resource measurement, no GIL contention. Cost: process start-up time per run.
+\end{tradeoff}
+
+% =====================================================================================
+\section{Spring Boot concepts used in the backend}\label{sec:spring}
+% =====================================================================================
+
+This section teaches each Spring/Java concept the backend relies on, in the order a request meets
+them. Every example is taken from the code.
+
+\subsection{Boot, auto-configuration and the application context}
+\texttt{MlSystemsLabApplication.main()} calls \texttt{SpringApplication.run}. Spring Boot then
+\emph{auto-configures} what it finds on the classpath: a Hikari connection pool and Hibernate because
+\texttt{spring-boot-starter-data-jpa} and the Postgres driver are present, Flyway because
+\texttt{flyway-core} is present, an embedded Tomcat because of \texttt{spring-boot-starter-web}. It scans
+\texttt{com.mlsystemslab} for annotated classes and creates one object (a \textbf{bean}) for each,
+held in the \textbf{application context}.
+
+\begin{keyidea}[Inversion of control]
+Our classes never call \texttt{new ExperimentService(...)}. They \emph{declare} what they need in their
+constructor and Spring supplies it. This is \textbf{constructor injection}: dependencies are explicit,
+fields can be \texttt{final}, and a test can pass in fakes.
+\end{keyidea}
+
+\begin{lstlisting}[language=Java]
+@Service
+@Transactional
+public class ExperimentService {
+    private final ExperimentRepository experimentRepository;
+    private final Clock clock;            // injected, so tests control "now"
+    public ExperimentService(ExperimentRepository experimentRepository, ..., Clock clock) { ... }
+}
+\end{lstlisting}
+
+Stereotype annotations say what a bean is: \texttt{@RestController} (web), \texttt{@Service}
+(use cases), \texttt{@Component} (anything else, e.g. \texttt{ConfigHasher}),
+\texttt{@Configuration} + \texttt{@Bean} (factory methods, e.g. \texttt{ClockConfig} returning
+\texttt{Clock.systemUTC()}).
+
+\subsection{Configuration: \texttt{application.yml} and typed properties}
+Settings come from \texttt{application.yml} with environment-variable overrides
+(\texttt{\$\{SPRING\_DATASOURCE\_URL:jdbc:postgresql://localhost:5433/mlsl\}} means ``use the env var,
+else this default''). Important choices made there:
+\begin{itemize}
+  \item \texttt{jpa.hibernate.ddl-auto: validate} -- Flyway owns the schema; Hibernate only
+        \emph{checks} that entities match it and refuses to start otherwise.
+  \item \texttt{jpa.open-in-view: false} -- no lazy loading outside service transactions.
+  \item \texttt{threads.virtual.enabled: true} -- Java 21+ \textbf{virtual threads} serve requests,
+        so blocking JDBC/HTTP calls no longer pin scarce platform threads.
+  \item \texttt{management.endpoint.health.show-components: always} -- \texttt{/actuator/health}
+        lists \texttt{db}, \texttt{diskSpace}, \texttt{ping}; the frontend shows them.
+\end{itemize}
+Our own settings bind to an immutable, validated record with \texttt{@ConfigurationProperties}; the
+app refuses to start if a value is missing:
+\begin{lstlisting}[language=Java]
+@Validated
+@ConfigurationProperties(prefix = "mlsl.worker")
+public record WorkerProperties(
+        @NotNull URI baseUrl,          // http://localhost:8000
+        @NotBlank String sharedSecret, // X-Worker-Token, both directions
+        @NotNull Duration connectTimeout,
+        @NotNull Duration readTimeout) {}
+\end{lstlisting}
+
+\subsection{The web layer: controllers, records and validation}
+A controller maps URLs to service calls and chooses status codes -- nothing else:
+\begin{lstlisting}[language=Java]
+@PostMapping
+ResponseEntity<ExperimentResponse> create(@Valid @RequestBody CreateExperimentRequest request) {
+    ExperimentResponse created = experimentService.create(request);
+    return ResponseEntity.created(URI.create("/api/experiments/" + created.id())).body(created);
+}
+\end{lstlisting}
+\textbf{Jackson} turns JSON into the request \textbf{record} and the response record back into JSON.
+\textbf{Bean Validation} (\texttt{@Valid}) runs the annotations on the record \emph{before} our code:
+\begin{lstlisting}[language=Java]
+public record CreateExperimentRequest(
+        @NotBlank @Size(max = 200) String name,
+        @NotNull UUID implementationId,
+        @NotNull Map<String, Object> config,
+        @NotNull @Valid WorkloadSpec workload,
+        @NotNull @PositiveOrZero Long seed,
+        @NotBlank String device,
+        Boolean draft) {
+    public record WorkloadSpec(UUID workloadId, String generator, Map<String, Object> params) {}
+}
+\end{lstlisting}
+Rules annotations cannot express (``the device must be one \emph{this} module supports'', ``exactly
+one of workloadId or generator'') live in the service and throw \texttt{InvalidRequestException}.
+
+\subsection{Errors as Problem Details (RFC 9457)}
+\texttt{GlobalExceptionHandler} is a \texttt{@RestControllerAdvice} that extends Spring's
+\texttt{ResponseEntityExceptionHandler}. Every exception becomes \texttt{application/problem+json}:
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Exception} & \textbf{HTTP}\\
+\midrule
+\texttt{MethodArgumentNotValidException} (Bean Validation) & 400 + \texttt{errors: [\{field, message\}]}\\
+\texttt{InvalidRequestException} (business rule) & 400 + the offending field\\
+invalid \texttt{?sort=} property & 400\\
+\texttt{ResourceNotFoundException} & 404 + \texttt{resourceType}, \texttt{resourceId}\\
+\texttt{IllegalState\allowbreak{}TransitionException} & 409 + \texttt{from}, \texttt{to}\\
+\texttt{ConflictException}, optimistic-lock failure & 409\\
+\bottomrule
+\end{tabular}
+\end{center}
+The frontend's \texttt{ApiError} reads exactly these fields, and \texttt{describeError()} turns them
+into one readable sentence.
+
+\subsection{Services and transactions}
+\texttt{@Transactional} on the class wraps every public method in one database transaction: all
+changes commit together or none do. Read-only methods use \texttt{@Transactional(readOnly = true)} so
+Hibernate skips dirty checking. \textbf{Dirty checking} means a loaded entity whose fields change is
+written back automatically at commit -- \texttt{submit()} never calls \texttt{save()}:
+\begin{lstlisting}[language=Java]
+public ExperimentResponse submit(UUID id) {
+    Experiment experiment = load(id);           // 404 if missing
+    experiment.submit(clock.instant());         // entity enforces the state machine
+    return toResponse(experiment);              // UPDATE + INSERT happen at commit
+}
+\end{lstlisting}
+
+\subsection{JPA entities and Hibernate mapping}
+An entity is a class mapped to a table (\texttt{@Entity}, \texttt{@Table}, \texttt{@Id}, \texttt{@Column}).
+Techniques used in \texttt{Experiment}:
+\begin{itemize}
+  \item \textbf{Protected no-arg constructor + public domain constructor}: JPA needs the former; the
+        latter guarantees a new experiment is valid (status set, first transition recorded).
+  \item \textbf{No setters}: state changes only through lifecycle methods (\textbf{encapsulation}).
+  \item \texttt{@Enumerated(EnumType.STRING)} stores \texttt{'QUEUED'}, not an ordinal.
+  \item \texttt{@JdbcTypeCode(SqlTypes.JSON)} maps \texttt{Map<String,Object>} to \texttt{jsonb};
+        \texttt{SqlTypes.CHAR} maps the \texttt{char(64)} hash.
+  \item \texttt{@ManyToOne(fetch = LAZY)} for implementation/workload; \texttt{@OneToMany(cascade =
+        PERSIST)} for transitions, so adding to the list inserts history rows.
+  \item \textbf{Optimistic locking}: a \texttt{@Version Long version} column. Two concurrent writers
+        cannot both win; the loser gets a conflict (409) instead of silently overwriting.
+        It is \texttt{Long}, not \texttt{long}: Spring Data treats \texttt{version == null} as ``new''.
+\end{itemize}
+
+\subsection{Spring Data repositories}
+Repositories are \emph{interfaces}; Spring generates the implementation at start-up.
+\begin{itemize}
+  \item \textbf{Derived queries}: \texttt{findBySlug}, \texttt{findByModuleKeyAndVersion} -- SQL from
+        the method name.
+  \item \textbf{\texttt{@EntityGraph}} loads related rows in the same query, avoiding the
+        \textbf{N+1 problem} (one query for the list, then one per row):
+\end{itemize}
+\begin{lstlisting}[language=Java]
+@EntityGraph(attributePaths = {"implementation", "implementation.paper", "transitions"})
+Optional<Experiment> findWithDetailsById(UUID id);
+\end{lstlisting}
+\begin{itemize}
+  \item \textbf{Specifications} (\texttt{JpaSpecificationExecutor}) build a WHERE clause from optional
+        filters, and \textbf{\texttt{Pageable}} adds \texttt{LIMIT/OFFSET/ORDER BY}:
+\end{itemize}
+\begin{lstlisting}[language=Java]
+Specification<Experiment> spec = Specification.unrestricted();
+if (status != null)
+    spec = spec.and((root, query, cb) -> cb.equal(root.get("status"), status));
+if (paperSlug != null && !paperSlug.isBlank())
+    spec = spec.and((root, query, cb) ->
+            cb.equal(root.get("implementation").get("paper").get("slug"), paperSlug));
+return PageResponse.from(experimentRepository.findAll(spec, pageable), e -> toSummary(e, now));
+\end{lstlisting}
+\texttt{@PageableDefault(size = 20, sort = "createdAt", direction = DESC)} on the controller parameter
+gives newest-first pages of 20 when the URL has no \texttt{page/size/sort}.
+
+\subsection{Flyway migrations}
+\texttt{V1\_\_init\_schema.sql} and \texttt{V2\_\_seed\_papers.sql} run once, in order, at start-up;
+Flyway records them in \texttt{flyway\_schema\_history} with a checksum. An applied migration is
+\textbf{never edited} (the checksum would no longer match); changes go in a new \texttt{V3\_\_...}.
+
+\subsection{Time as a dependency}
+\texttt{ClockConfig} provides one \texttt{java.time.Clock}. Services call \texttt{clock.instant()}
+instead of \texttt{Instant.now()}, so a test can use \texttt{Clock.fixed(...)} and assert exact
+timestamps and durations.
+
+\subsection{Testing with JUnit 5 and Testcontainers}
+\begin{itemize}
+  \item \textbf{Unit tests} (\texttt{ExperimentStatusTest}, 55 cases): the full $6\times6$ transition
+        matrix with \texttt{@ParameterizedTest}, plus entity lifecycle behaviour. No Spring, no DB.
+  \item \textbf{Integration tests} extend \texttt{PostgresIntegrationTest}, which starts one real
+        \texttt{postgres:17-alpine} container (Testcontainers) for the whole run -- a static singleton,
+        because \texttt{@Container} would stop it after the first class while Spring's cached context
+        still points at it. \texttt{ExperimentService\allowbreak{}IntegrationTest} (9) checks that jsonb, history rows
+        and hashes really round-trip and that rules throw the right exceptions.
+  \item \texttt{MlSystemsLabApplicationTests}: the whole context starts, Flyway applies, Hibernate
+        validation passes.
+\end{itemize}
+
+\subsection{Build: Gradle Kotlin DSL}
+\texttt{build.gradle.kts} declares the Java 25 toolchain and dependencies (Spring Boot BOM via
+\texttt{platform(...)}). The wrapper (\texttt{./gradlew}, pinned to 9.9.2 with a SHA-256) means no
+Gradle install is needed. \texttt{./gradlew build} compiles, runs all tests and packages a jar;
+\texttt{bootRun} starts the app.
+
+% =====================================================================================
+\section{Python concepts used in the worker}\label{sec:python}
+% =====================================================================================
+
+\subsection{Packaging: src layout and entry point}
+The worker is an installable package (\texttt{pyproject.toml}, \texttt{src/mlsl\_worker}).
+\texttt{python -m mlsl\_worker} runs \texttt{\_\_main\_\_.py}: load settings, configure JSON logging, start
+\textbf{Uvicorn} (the ASGI server) with the app. The version lives in \texttt{\_\_init\_\_.py} only.
+
+\subsection{FastAPI: app factory, routers and dependency injection}
+\texttt{create\_app(settings=None)} builds the app inside a function (the \textbf{factory pattern}), so
+importing the module has no side effects and tests build their own app with test settings.
+Routes live in \texttt{APIRouter}s included by the factory (\texttt{/v1/health}, \texttt{/v1/modules}).
+FastAPI's \texttt{Depends} is its dependency injection: a route declares what it needs and FastAPI
+calls the provider.
+
+\begin{lstlisting}[language=Python]
+router = APIRouter(prefix="/v1", tags=["modules"])
+
+@router.get("/modules", response_model=list[ModuleInfo], response_model_by_alias=True)
+def list_modules(registry: Annotated[ModuleRegistry, Depends(get_registry)]) -> list[ModuleInfo]:
+    return registry.describe()
+\end{lstlisting}
+
+\subsection{Pydantic: validated models, settings and JSON Schema}
+\begin{itemize}
+  \item \textbf{\texttt{BaseSettings}} (\texttt{core/config.py}) reads environment variables and the
+        repo's \texttt{.env}, converts types, and refuses to start on invalid values. A validator
+        anchors a relative \texttt{ARTIFACT\_ROOT} at the repository root.
+  \item \textbf{\texttt{BaseModel}} validates data. A module's config model both \emph{validates} input
+        and \emph{generates its JSON Schema} -- the schema the UI turns into a form:
+\end{itemize}
+\begin{lstlisting}[language=Python]
+class DummyConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")   # {"stpes": 5} is rejected, not ignored
+    steps: int = Field(default=10, ge=1, le=10_000, description="Number of steps to run")
+    step_seconds: float = Field(default=0.2, ge=0, le=60, description="Sleep per step")
+    fail_at_step: int | None = Field(default=None, ge=0, description="Raise an error at this step")
+\end{lstlisting}
+\begin{itemize}
+  \item \texttt{ModuleInfo} in \texttt{core/contracts.py} uses \textbf{aliases} so Python's
+        \texttt{snake\_case} fields serialise as the \texttt{camelCase} JSON Java expects.
+\end{itemize}
+
+\subsection{Abstract base classes, generics and the module plugin system}
+Every research module extends one abstract base class. Python 3.12's \textbf{PEP 695} generic syntax
+ties each module to its config type, so \texttt{mypy --strict} checks that \texttt{run()} receives the
+right config:
+\begin{lstlisting}[language=Python]
+class ExperimentModule[C: BaseModel](ABC):
+    key: ClassVar[str]                      # "paged_attention.block_manager"
+    version: ClassVar[str]                  # new version = new implementations row
+    paper_slug: ClassVar[str | None] = None # None = diagnostics module
+    supported_devices: ClassVar[tuple[str, ...]] = ("cpu",)
+    config_model: type[C]
+
+    @abstractmethod
+    def run(self, config: C, ctx: ExperimentContext) -> None: ...
+\end{lstlisting}
+\texttt{ExperimentContext} gives a run everything it may touch -- ids, seed, a seeded RNG, device,
+workload, artifact folder, a \texttt{MetricRecorder}, a logger, \texttt{heartbeat()} -- so modules never
+print, open sockets or pick their own randomness (\textbf{abstraction} and \textbf{encapsulation}).
+\texttt{ModuleRegistry} is the single list of modules: \texttt{get(key, version)},
+\texttt{validate\_config(module, raw)} (raises \texttt{InvalidConfigError}) and \texttt{describe()}.
+
+\subsection{Errors, logging and metrics}
+\begin{itemize}
+  \item \texttt{core/errors.py}: a \texttt{WorkerError} hierarchy (\texttt{UnknownModuleError},
+        \texttt{InvalidConfigError}, ...) -- the Python twins of the backend's 404/400 exceptions.
+  \item \texttt{core/logging.py}: a JSON formatter so every log line is one machine-readable object;
+        \texttt{extra=\{...\}} fields become keys. Uvicorn's loggers share it.
+  \item \texttt{metrics/evidence.py}: \texttt{EvidenceClass}, a \texttt{StrEnum} identical to the Java
+        enum and the DB CHECK. \texttt{metrics/recorder.py} validates names, units and limits
+        \emph{inside} the module, so a bad metric fails early with a clear message.
+  \item \texttt{core/device.py}: always \texttt{cpu}, plus \texttt{mps} (Apple GPU via Metal) when
+        running natively on Apple Silicon -- not inside Docker.
+\end{itemize}
+
+\subsection{Quality gates}
+\textbf{pytest} (19 test cases: health, modules endpoint, registry, logging), \textbf{ruff} (lint and
+format), and \textbf{mypy --strict} (every function fully typed). Tests use FastAPI's
+\texttt{TestClient} against an app built by \texttt{create\_app(test\_settings)}.
+
+% =====================================================================================
+\section{How Spring Boot and Python interact}\label{sec:interact}
+% =====================================================================================
+
+The two runtimes share \emph{contracts}, not code. Each contract is written down once in
+\texttt{docs/api/worker-protocol.md} and implemented twice -- Java records on one side, Pydantic models
+on the other. Unknown fields are ignored on both sides, so additive changes are safe; breaking changes
+bump the path (\texttt{/v2}).
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Direction} & \textbf{Endpoint} & \textbf{Status}\\
+\midrule
+backend $\rightarrow$ worker & \texttt{GET /v1/health} & built\\
+backend $\rightarrow$ worker & \texttt{GET /v1/modules} & built\\
+backend $\rightarrow$ worker & \texttt{POST /v1/runs} (dispatch) & planned (M2b)\\
+backend $\rightarrow$ worker & \texttt{GET /v1/runs/\{id\}}, \texttt{POST /v1/runs/\{id\}/cancel} & planned (M2b)\\
+worker $\rightarrow$ backend & \texttt{POST /internal/v1/runs/\{id\}/events} & planned (M2b)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{One concept, three languages: the evidence class}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Where} & \textbf{Definition}\\
+\midrule
+PostgreSQL & \texttt{CHECK (evidence\_class IN ('MEASURED\_CPU', ..., 'PAPER\_REPORTED'))}\\
+Java & \texttt{enum EvidenceClass} in \texttt{telemetry/domain}\\
+Python & \texttt{class EvidenceClass(StrEnum)} in \texttt{metrics/evidence.py}\\
+TypeScript & \texttt{type EvidenceClass} in \texttt{types/api.ts} + labels/colours in \texttt{utils/evidence.ts}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The same is true for log levels (\texttt{WARNING}, not \texttt{WARN}, because Python's logging uses that
+name) and experiment statuses.
+
+\subsection{The JSON Schema pipeline: from a Python class to a form in the browser}
+
+\begin{figure}[h]
+\centering
+\fitfig{\begin{tikzpicture}[node distance=0.55cm and 0.55cm]
+  \node[pbox,text width=3.1cm] (m) {\texttt{DummyConfig}\\\scriptsize Pydantic model};
+  \node[pbox,text width=3.1cm,right=of m] (s) {\footnotesize\texttt{model\_json\_schema()}\\\scriptsize in \texttt{describe()}};
+  \node[pbox,text width=3.1cm,right=of s] (e) {\texttt{GET /v1/modules}};
+  \node[gbox,text width=3.1cm,right=of e] (sync) {\footnotesize ImplementationSync-\\Service \scriptsize(M2b)};
+  \node[dbox,text width=3.1cm,below=1.0cm of sync] (t) {\texttt{implementations}\\\scriptsize config\_schema jsonb};
+  \node[jbox,text width=3.1cm,left=of t] (api) {\texttt{GET /api/papers/}\\\texttt{\{slug\}/modules}};
+  \node[tbox,text width=3.1cm,left=of api] (cs) {\texttt{ConfigSchema.from}\\\scriptsize SchemaField subclasses};
+  \node[tbox,text width=3.1cm,left=of cs] (form) {Form inputs\\\scriptsize parse + validate};
+  \node[jbox,text width=3.1cm,below=1.0cm of form] (post) {\texttt{POST /api/experiments}\\\scriptsize config jsonb};
+  \node[pbox,text width=3.2cm,right=of post] (val) {\texttt{validate\_config}\\\scriptsize at dispatch (M2b)};
+  \draw[arr] (m) -- (s); \draw[arr] (s) -- (e); \draw[darr] (e) -- (sync); \draw[darr] (sync) -- (t);
+  \draw[arr] (t) -- (api); \draw[arr] (api) -- (cs); \draw[arr] (cs) -- (form); \draw[arr] (form) -- (post);
+  \draw[darr] (post) -- (val);
+\end{tikzpicture}}
+\caption{A module's config is defined once, in Python. Everything downstream is generated from it.}
+\end{figure}
+
+The config is therefore validated three times, each for a different reason: in the browser for fast,
+friendly feedback; in the backend for structural rules; and in the worker -- the only place that knows
+the module -- before a run starts.
+
+\subsection{Shared conventions}
+\begin{itemize}
+  \item \textbf{JSON naming}: camelCase on the wire; Python converts with aliases.
+  \item \textbf{Time}: UTC ISO-8601 instants everywhere (\texttt{hibernate.jdbc.time\_zone: UTC}).
+  \item \textbf{Identity}: UUIDs generated by the backend; the worker addresses runs by experiment id.
+  \item \textbf{Authentication between services}: a shared secret sent as \texttt{X-Worker-Token}
+        (configured, enforced from M2b).
+  \item \textbf{Ordering}: events carry a per-experiment \texttt{seq}; the backend applies them once and
+        in order (see Section~\ref{sec:flows}).
+\end{itemize}
+
+% =====================================================================================
+\section{The frontend}\label{sec:frontend}
+% =====================================================================================
+
+\subsection{Stack and layering}
+React 19 renders components; \textbf{Vite} serves and bundles them (proxying \texttt{/api} and
+\texttt{/actuator} to \texttt{:8080} in development); \textbf{Tailwind 4} styles them through design
+tokens; \textbf{TanStack Query} fetches and caches server data; \textbf{react-router} maps URLs to pages;
+\textbf{recharts} draws metric charts. TypeScript runs in strict mode with
+\texttt{exactOptionalPropertyTypes} and \texttt{noUncheckedIndexedAccess}.
+
+\begin{figure}[h]
+\centering
+\fitfig{\begin{tikzpicture}[node distance=0.45cm]
+  \node[tbox,text width=11cm] (pages) {\textbf{pages/} -- one component per route: Dashboard, Papers, PaperDetail, Experiments, ExperimentDetail (lazy), NewExperiment, Compare, NotFound};
+  \node[tbox,text width=11cm,below=of pages] (features) {\textbf{features/} -- domain UI + domain classes: ExperimentLifecycle, LogTail, SchemaField hierarchy, ExperimentComparison, LogViewer, MetricsTab, ...};
+  \node[tbox,text width=11cm,below=of features] (comp) {\textbf{components/} -- reusable UI with no domain knowledge: DataTable$\langle$T$\rangle$, Panel, Tabs, CodeBlock, KeyValueList, PageHeader, StatusBadge, layout shell};
+  \node[tbox,text width=11cm,below=of comp] (svc) {\textbf{services/} -- ExperimentApi class, papers/health query options, query keys, the QueryClient};
+  \node[tbox,text width=11cm,below=of svc] (http) {\textbf{http-client.ts} -- the only \texttt{fetch()}: getJson, postJson, ApiError, NetworkError, describeError};
+  \node[box,text width=3.2cm,right=0.6cm of features] (types) {\textbf{types/api.ts}\\\scriptsize mirrors the Java DTOs};
+  \node[box,text width=3.2cm,right=0.6cm of svc] (utils) {\textbf{utils/}\\\scriptsize format, evidence, cn, platform};
+  \draw[arr] (pages) -- (features); \draw[arr] (features) -- (comp); \draw[arr] (comp) -- (svc); \draw[arr] (svc) -- (http);
+\end{tikzpicture}}
+\caption{Frontend layers. Each layer may only use the layers below it (pages $\rightarrow$ http-client).}
+\end{figure}
+
+\subsection{Server state with TanStack Query}
+Every request goes through a \texttt{queryOptions} factory, so all pages share keys, caching and
+refresh rules:
+\begin{lstlisting}[language=TypeScript]
+export function experimentQueryOptions(id: string) {
+  return queryOptions({
+    queryKey: experimentKeys.detail(id),               // ['experiments', id]
+    queryFn: () => experimentApi.get(id),
+    refetchInterval: (q) =>                             // poll only while it can change
+      q.state.data && ExperimentLifecycle.of(q.state.data.status).isLive ? 3_000 : false,
+  })
+}
+\end{lstlisting}
+Mutations (create, submit, cancel, rerun) call \texttt{invalidateQueries(\{queryKey: ['experiments']\})},
+so every list and detail page refreshes after any change. Lists use
+\texttt{placeholderData: keepPreviousData} so paging does not flash empty.
+
+\subsection{Object-oriented domain classes}
+Following the project's OOP standard, logic that is not about rendering lives in plain classes:
+
+\begin{longtable}{@{}L{4cm} L{12cm}@{}}
+\toprule
+\textbf{Class} & \textbf{Responsibility and OOP technique}\\
+\midrule\endhead
+\texttt{ExperimentApi} & Encapsulates every experiment URL (list, get, metrics, logs, create, submit, cancel, rerun). Callers never build URLs. A single shared instance.\\
+\texttt{ExperimentLifecycle} & One immutable object per status (private constructor + static \texttt{of()}: flyweight). Knows label, colour tone, \texttt{isLive}, \texttt{isTerminal}, \texttt{canSubmit}, \texttt{canCancel(requested)}. Mirrors the Java enum.\\
+\texttt{LogTail} & Immutable buffer of log lines + the \texttt{afterSeq} cursor. \texttt{append(page)} returns a new instance (or the same one if nothing changed, saving a re-render), drops duplicates, caps memory at 5\,000 lines, counts and filters by level.\\
+\texttt{SchemaField} (abstract) & Template for one config field: shared empty/required handling in \texttt{parse()}, type-specific \texttt{parseValue()} in each subclass: \texttt{IntegerField}, \texttt{NumberField} (both via \texttt{NumericField} range checks), \texttt{StringField}, \texttt{EnumField}, \texttt{BooleanField}, \texttt{JsonField} (\textbf{inheritance + polymorphism}).\\
+\texttt{ConfigSchema} & Factory that reads a Pydantic JSON Schema (including \texttt{anyOf [X, null]} for optional fields), creates the right field objects, pre-fills defaults and \texttt{build()}s the config plus per-field errors.\\
+\texttt{ExperimentComparison} & Pure comparison logic for the Compare page: union of inputs with differences flagged; metrics per evidence class, never merging classes in one row.\\
+\bottomrule
+\end{longtable}
+
+\subsection{Design system}
+\texttt{index.css} defines eight colour tokens per theme (\texttt{bg, surface, surface-hover, line,
+line-strong, fg, fg-muted, accent}) and maps them to Tailwind classes (\texttt{bg-surface},
+\texttt{border-line}, \texttt{text-fg-muted}). The look is a dense ``instrument panel'': flat surfaces, 1px
+borders, one blue accent, tabular numbers, monospace ids. No blur or backdrop filters (the old glass
+UI's main source of lag). The theme (light/dark/system) is stored in \texttt{localStorage} and applied
+before first paint; the switch animates with the View Transitions API.
+
+% =====================================================================================
+\section{Request and data flows}\label{sec:flows}
+% =====================================================================================
+
+\subsection{Creating an experiment}
+
+\begin{figure}[h]
+\centering
+\fitfig{\begin{tikzpicture}
+  \lifeline{form}{0}{New experiment\\form}{tbox}{6.4}
+  \lifeline{rq}{2.9}{TanStack\\Query}{tbox}{6.4}
+  \lifeline{ctl}{5.8}{Experiment-\\Controller}{jbox}{6.4}
+  \lifeline{svc}{8.7}{Experiment-\\Service}{jbox}{6.4}
+  \lifeline{ent}{11.6}{Experiment\\entity}{jbox}{6.4}
+  \lifeline{db}{14.5}{PostgreSQL}{dbox}{6.4}
+  \note{form}{0.35}{ConfigSchema.build(): field errors shown inline; nothing sent if invalid}
+  \msg{form}{rq}{1.0}{mutate(request)}
+  \msg{rq}{ctl}{1.5}{POST /api/experiments}
+  \note{ctl}{1.85}{@Valid: Bean Validation $\rightarrow$ 400 + errors[]}
+  \msg{ctl}{svc}{2.5}{create(request)}
+  \msg{svc}{db}{3.0}{find implementation (404) / active? (409)}
+  \note{svc}{3.35}{device supported? exactly one workload source? $\rightarrow$ 400}
+  \msg{svc}{ent}{4.0}{new Experiment(..., draft)}
+  \note{ent}{4.35}{status CREATED or QUEUED + first transition}
+  \msg{svc}{db}{5.0}{INSERT experiment, transition (commit)}
+  \rmsg{ctl}{rq}{5.5}{201 Created + Location}
+  \rmsg{rq}{form}{6.0}{invalidate, navigate}
+\end{tikzpicture}}
+\caption{\texttt{POST /api/experiments}: three layers of validation, one transaction.}
+\end{figure}
+
+\subsection{Following a running experiment (polling and log tail)}
+
+\begin{figure}[h]
+\centering
+\fitfig{\begin{tikzpicture}
+  \lifeline{page}{0}{Experiment\\detail page}{tbox}{6.3}
+  \lifeline{rq}{3.4}{Query cache /\\useLogTail}{tbox}{6.3}
+  \lifeline{be}{7.6}{Experiment- \&\\TelemetryController}{jbox}{6.3}
+  \lifeline{db}{11.6}{PostgreSQL}{dbox}{6.3}
+  \msg{rq}{be}{0.6}{GET /api/experiments/\{id\}}
+  \msg{be}{db}{1.0}{one query (@EntityGraph)}
+  \rmsg{be}{rq}{1.4}{status RUNNING}
+  \note{rq}{1.65}{isLive $\Rightarrow$ refetch every 3 s}
+  \msg{rq}{be}{2.5}{GET .../logs?afterSeq=0\&limit=500}
+  \rmsg{be}{rq}{2.9}{items[1..120], nextAfterSeq=120}
+  \rmsg{rq}{page}{3.3}{LogTail.append(page)}
+  \msg{rq}{be}{3.9}{every 2 s: GET .../logs?afterSeq=120}
+  \rmsg{be}{rq}{4.3}{only new lines (seq > 120)}
+  \msg{rq}{be}{5.0}{GET /api/experiments/\{id\}}
+  \rmsg{be}{rq}{5.4}{status COMPLETED}
+  \note{rq}{5.65}{isTerminal $\Rightarrow$ polling stops}
+\end{tikzpicture}}
+\caption{Live updates with plain HTTP polling (ADR 0004). The cursor guarantees no line is read twice or skipped.}
+\end{figure}
+
+\subsection{Cancelling}
+\texttt{POST /api/experiments/\{id\}/cancel} loads the entity and calls \texttt{requestCancel(now)}:
+\begin{itemize}
+  \item already CANCELLED $\rightarrow$ nothing changes, still 202 (idempotent);
+  \item COMPLETED or FAILED $\rightarrow$ \texttt{IllegalState\allowbreak{}TransitionException} $\rightarrow$ 409;
+  \item CREATED, or QUEUED and never dispatched $\rightarrow$ CANCELLED immediately + history row;
+  \item dispatched or RUNNING $\rightarrow$ only \texttt{cancel\_requested\_at} is set; the UI shows
+        ``Cancel requested\ldots''; the worker stops the child and reports \texttt{run.cancelled} (M2b).
+\end{itemize}
+
+\subsection{An error, end to end}
+\texttt{GET /api/experiments?sort=bogus,asc} $\rightarrow$ Spring Data cannot resolve property \texttt{bogus}
+$\rightarrow$ \texttt{GlobalExceptionHandler} returns \texttt{400 application/problem+json} with a \texttt{detail}
+$\rightarrow$ \texttt{getJson} sees a non-2xx status and a problem body $\rightarrow$ throws
+\texttt{ApiError(status, title, detail, body)} $\rightarrow$ the page renders \texttt{describeError(error)}.
+If the backend is down, \texttt{fetch} itself rejects and the user sees ``Backend unreachable'' via
+\texttt{NetworkError}.
+
+\subsection{The run pipeline (Milestone 2b, designed, not yet built)}
+
+\begin{figure}[h]
+\centering
+\fitfig{\begin{tikzpicture}
+  \lifeline{sch}{0}{Experiment-\\Scheduler}{gbox}{7.9}
+  \lifeline{db}{3.0}{PostgreSQL}{dbox}{7.9}
+  \lifeline{wc}{6.0}{WorkerClient}{gbox}{7.9}
+  \lifeline{sup}{9.0}{Worker\\supervisor}{gbox}{7.9}
+  \lifeline{ch}{12.0}{Child\\process}{gbox}{7.9}
+  \lifeline{ing}{15.0}{RunEvent-\\IngestionService}{gbox}{7.9}
+  \msg{sch}{db}{1.0}{every 2 s: claim QUEUED\\FOR UPDATE SKIP LOCKED}
+  \msg{sch}{wc}{1.5}{dispatch(experiment)}
+  \msg{wc}{sup}{2.0}{POST /v1/runs}
+  \note{sup}{2.35}{validate\_config; 202 or 400/404/503}
+  \msg{sup}{ch}{3.0}{spawn python -m ...child}
+  \rmsg{ch}{sup}{3.6}{NDJSON events on stdout}
+  \note{sup}{3.95}{assigns seq 1,2,3...; batches 100 / 500 ms}
+  \msg{sup}{ing}{4.7}{POST /internal/v1/runs/\{id\}/events}
+  \msg{ing}{db}{5.6}{lock row; skip seq <= last\_event\_seq;\\apply in order; update last\_event\_seq}
+  \rmsg{ing}{sup}{6.3}{204 (or 409 expectedSeq on a gap)}
+  \note{sch}{6.9}{ExperimentWatchdog: RUNNING with stale heartbeat $\rightarrow$ FAILED / HEARTBEAT\_TIMEOUT}
+\end{tikzpicture}}
+\caption{Planned dispatch and event ingestion (docs/api/worker-protocol.md). Delivery is at-least-once,
+in order and idempotent: a retried batch that was already committed is harmless.}
+\end{figure}
+
+\begin{keyidea}[Why the supervisor, not the child, assigns \texttt{seq}]
+A child that crashes mid-write cannot corrupt the ordering, and the supervisor can always append a
+final \texttt{run.failed} with \texttt{CHILD\_CRASHED} or \texttt{OUT\_OF\_MEMORY} itself.
+\end{keyidea}
+
+\subsection{Start-up and health}
+\begin{enumerate}
+  \item \texttt{make db-up} starts \texttt{postgres:17-alpine} on \texttt{127.0.0.1:5433} (Docker Compose).
+  \item \texttt{make backend-run}: Spring Boot starts, Flyway applies V1/V2, Hibernate validates the
+        entities, Tomcat listens on \texttt{:8080}; \texttt{/actuator/health} reports \texttt{db: UP}.
+  \item \texttt{make worker-run}: settings validated, JSON logging configured, Uvicorn on \texttt{:8000};
+        \texttt{/v1/health} reports version, capacity and devices.
+  \item \texttt{make frontend-dev}: Vite on \texttt{:5173}; the sidebar and dashboard poll
+        \texttt{/actuator/health} and show Backend/Database status.
+\end{enumerate}
+
+% =====================================================================================
+\section{Code breakdown, file by file}\label{sec:code}
+% =====================================================================================
+
+Each entry says what the file is for and where it sits in the workflow. Every source file in the
+repository starts with the same three-part header comment (\emph{what this file is for, where it sits
+in the workflow, how it appears on the frontend}), so the code itself is the detailed reference.
+Paths are relative to the module root given in each heading.
+
+% ---------------------------------------------------------------------------------
+\subsection{Backend -- \texttt{backend/src/main/java/com/mlsystemslab/}}
+
+\subsubsection*{Application and shared}
+{\small
+\begin{longtable}{@{}L{5.3cm} L{10.7cm}@{}}
+\toprule \textbf{File} & \textbf{Purpose $\cdot$ workflow role}\\ \midrule\endhead
+\texttt{MlSystemsLabApplication} & Entry point. Starts Spring Boot: creates all beans, connects to Postgres, runs Flyway, starts Tomcat on :8080.\\
+\texttt{shared/\allowbreak{}config/\allowbreak{}ClockConfig} & Provides one UTC \texttt{Clock} bean; every service reads time from it so tests can fix ``now''.\\
+\texttt{shared/\allowbreak{}web/\allowbreak{}GlobalExceptionHandler} & Turns every exception into RFC 9457 Problem Details (400/404/409), including the \texttt{errors[]} list for validation failures and bad \texttt{sort} values.\\
+\texttt{shared/\allowbreak{}web/\allowbreak{}ResourceNotFoundException} & ``The thing you asked for does not exist'' for any resource type $\rightarrow$ 404 with \texttt{resourceType}/\texttt{resourceId}.\\
+\texttt{shared/\allowbreak{}web/\allowbreak{}InvalidRequestException} & A business rule broken by an otherwise valid request; remembers the field $\rightarrow$ 400.\\
+\texttt{shared/\allowbreak{}web/\allowbreak{}ConflictException} & Valid request forbidden by current state (e.g. module version no longer active) $\rightarrow$ 409.\\
+\texttt{shared/\allowbreak{}web/\allowbreak{}ApiError} & One \texttt{\{field, message\}} entry inside a 400 response.\\
+\texttt{shared/\allowbreak{}web/\allowbreak{}PageResponse} & Stable page envelope \texttt{\{items, page, size, totalItems, totalPages\}} built from a Spring \texttt{Page} and a mapper.\\
+\texttt{shared/\allowbreak{}config/\allowbreak{}WorkerClientConfig} & \plan{} RestClient bean for calling the worker.\\
+\bottomrule
+\end{longtable}
+}
+
+\subsubsection*{catalog -- papers and runnable module versions}
+{\small
+\begin{longtable}{@{}L{5.3cm} L{10.7cm}@{}}
+\toprule \textbf{File} & \textbf{Purpose $\cdot$ workflow role}\\ \midrule\endhead
+\texttt{domain/\allowbreak{}Paper} & Read-only entity for \texttt{papers} (seeded by V2). Getters only, no public constructor.\\
+\texttt{domain/\allowbreak{}Implementation} & One runnable module \emph{version} (\texttt{module\_key + version} unique) with its JSON Schema, devices and \texttt{active} flag. Every experiment points at one.\\
+\texttt{repository/\allowbreak{}PaperRepository} & \texttt{findBySlug}, \texttt{findAllByOrderByYearDescShortNameAsc} (derived queries).\\
+\texttt{repository/\allowbreak{}ImplementationRepository} & Active modules of a paper; lookup by key + version (used by sync in M2b).\\
+\texttt{service/\allowbreak{}CatalogService} & Read-only use cases for the Papers pages: list with module counts, detail (404 on unknown slug), active modules. Maps entities to DTOs.\\
+\texttt{web/\allowbreak{}PaperController} & \texttt{GET /api/papers}, \texttt{/api/papers/\{slug\}}, \texttt{/api/papers/\{slug\}/modules}.\\
+\texttt{web/\allowbreak{}dto/\allowbreak{}PaperSummaryResponse} & One row of the papers list (slug, names, venue, year, moduleCount).\\
+\texttt{web/\allowbreak{}dto/\allowbreak{}PaperDetailResponse} & Every public field of one paper.\\
+\texttt{web/\allowbreak{}dto/\allowbreak{}ImplementationResponse} & One module version incl. \texttt{configSchema} and \texttt{supportedDevices}.\\
+\texttt{service/\allowbreak{}ImplementationSyncService} & \plan{} Pulls \texttt{GET /v1/modules} and upserts \texttt{implementations} (M2b step 2).\\
+\bottomrule
+\end{longtable}
+}
+
+\subsubsection*{experiment -- the lifecycle}
+{\small
+\begin{longtable}{@{}L{5.3cm} L{10.7cm}@{}}
+\toprule \textbf{File} & \textbf{Purpose $\cdot$ workflow role}\\ \midrule\endhead
+\texttt{domain/\allowbreak{}ExperimentStatus} & The 6 states and \texttt{allowedTargets()}: the single source of truth of the state machine.\\
+\texttt{domain/\allowbreak{}Experiment} & Aggregate root. Lifecycle methods (\texttt{submit}, \texttt{requestCancel}, \texttt{markStarted}, \texttt{markCompleted}, \texttt{markCancelled}, \texttt{fail}) validate, stamp timestamps and append history. jsonb config/snapshot, \texttt{@Version} optimistic locking.\\
+\texttt{domain/\allowbreak{}ExperimentStatusTransition} & One insert-only history row (from, to, at, reason).\\
+\texttt{domain/\allowbreak{}FailureReason} & Why a run FAILED (9 values incl. \texttt{HEARTBEAT\_TIMEOUT}, \texttt{CHILD\_CRASHED}, \texttt{INTERNAL\_ERROR}); matches the DB CHECK.\\
+\texttt{domain/\allowbreak{}IllegalState\allowbreak{}TransitionException} & Thrown for forbidden moves $\rightarrow$ 409 with \texttt{from}/\texttt{to}.\\
+\texttt{domain/\allowbreak{}Workload} & Reusable named workload template (generator + parameters).\\
+\texttt{repository/\allowbreak{}ExperimentRepository} & Specifications for list filters; \texttt{@EntityGraph} detail and list queries (no N+1).\\
+\texttt{repository/\allowbreak{}ExperimentStatus\allowbreak{}TransitionRepository} & Reads one experiment's history; never writes (cascade does).\\
+\texttt{repository/\allowbreak{}WorkloadRepository} & Inherited CRUD only.\\
+\texttt{service/\allowbreak{}ConfigHasher} & SHA-256 of the config in canonical form (keys sorted at every level).\\
+\texttt{service/\allowbreak{}ExperimentService} & Use cases: create (validation, workload snapshot, hash), submit, cancel, rerun, get, list. Entities never leave it.\\
+\texttt{web/\allowbreak{}ExperimentController} & \texttt{POST/GET /api/experiments}, \texttt{GET /\{id\}}, \texttt{POST /\{id\}/submit|cancel|rerun}; picks 201/200/202.\\
+\texttt{web/\allowbreak{}dto/\allowbreak{}CreateExperimentRequest} & Request body with Bean Validation annotations and the nested \texttt{WorkloadSpec}.\\
+\texttt{web/\allowbreak{}dto/\allowbreak{}ExperimentResponse} & Everything about one experiment, returned by every write so the UI can refresh.\\
+\texttt{web/\allowbreak{}dto/\allowbreak{}ExperimentSummaryResponse} & One list row, with live \texttt{durationMs}.\\
+\texttt{web/\allowbreak{}dto/\allowbreak{}RerunExperimentRequest} & Optional new name for a rerun.\\
+\texttt{service/\allowbreak{}ExperimentScheduler} & \plan{} Claims QUEUED rows (\texttt{SKIP LOCKED}) and dispatches them.\\
+\texttt{service/\allowbreak{}ExperimentWatchdog} & \plan{} Fails RUNNING experiments whose heartbeat is stale.\\
+\bottomrule
+\end{longtable}
+}
+
+\subsubsection*{telemetry -- metrics and logs}
+{\small
+\begin{longtable}{@{}L{5.3cm} L{10.7cm}@{}}
+\toprule \textbf{File} & \textbf{Purpose $\cdot$ workflow role}\\ \midrule\endhead
+\texttt{domain/\allowbreak{}EvidenceClass} & How a number was obtained; the measurement-honesty rule in code.\\
+\texttt{domain/\allowbreak{}LogLevel} & DEBUG/INFO/WARNING/ERROR (Python's names).\\
+\texttt{domain/\allowbreak{}ExperimentMetric} & One summary scalar (\texttt{step = null}) or one time-series point, always with an evidence class and tags.\\
+\texttt{domain/\allowbreak{}ExperimentLog} & One log line with a per-experiment \texttt{seq} used as the tail cursor.\\
+\texttt{repository/\allowbreak{}ExperimentMetricRepository} & Metrics by experiment, optional names, summary-only.\\
+\texttt{repository/\allowbreak{}ExperimentLogRepository} & ``Next N lines after seq X at level $\geq$ L''.\\
+\texttt{service/\allowbreak{}MetricService} & Splits rows into summary scalars and groups points into one series per chart line.\\
+\texttt{service/\allowbreak{}LogService} & Tail reads with level filtering; computes \texttt{nextAfterSeq}.\\
+\texttt{web/\allowbreak{}TelemetryController} & \texttt{GET /api/experiments/\{id\}/metrics} and \texttt{/logs}.\\
+\texttt{web/\allowbreak{}dto/\allowbreak{}MetricResponse}, \texttt{LogEntryResponse}, \texttt{LogPageResponse} & The JSON shapes of the two endpoints.\\
+\bottomrule
+\end{longtable}
+}
+
+\subsubsection*{execution and artifact}
+{\small
+\begin{longtable}{@{}L{5.3cm} L{10.7cm}@{}}
+\toprule \textbf{File} & \textbf{Purpose $\cdot$ workflow role}\\ \midrule\endhead
+\texttt{execution/\allowbreak{}client/\allowbreak{}WorkerProperties} & Validated \texttt{mlsl.worker.*} settings record (base URL, shared secret, timeouts).\\
+\texttt{execution/\allowbreak{}client/\allowbreak{}WorkerClient}, \texttt{WorkerUnavailableException}, \texttt{dto/\allowbreak{}*} & \plan{} Typed HTTP client for \texttt{/v1/**} and its DTOs (health, modules, dispatch, run status).\\
+\texttt{execution/\allowbreak{}ingest/\allowbreak{}*} & \plan{} \texttt{POST /internal/v1/runs/\{id\}/events} controller, \texttt{RunEvent}/\texttt{RunEventBatch}, and the ordered, idempotent ingestion service.\\
+\texttt{artifact/\allowbreak{}*} & \plan{} Artifact entity, kinds, repository, local file-system storage, service and download controller.\\
+\bottomrule
+\end{longtable}
+}
+
+\subsubsection*{Resources and tests}
+{\small
+\begin{longtable}{@{}L{5.3cm} L{10.7cm}@{}}
+\toprule \textbf{File} & \textbf{Purpose $\cdot$ workflow role}\\ \midrule\endhead
+\texttt{application.yml} & Datasource, JPA validate mode, Flyway, virtual threads, Actuator health, \texttt{mlsl.*} settings (worker, scheduler interval, watchdog timeout, artifact root).\\
+\texttt{db/\allowbreak{}migration/\allowbreak{}V1\_\_init\_schema.sql} & All 8 tables, CHECK constraints, query-specific (partial) indexes.\\
+\texttt{db/\allowbreak{}migration/\allowbreak{}V2\_\_seed\_papers.sql} & The 5 papers.\\
+\texttt{MlSystemsLabApplicationTests} & Context loads against real Postgres; configuration binds.\\
+\texttt{support/\allowbreak{}PostgresIntegrationTest} & Base class: one shared Testcontainers Postgres for the whole run.\\
+\texttt{experiment/\allowbreak{}domain/\allowbreak{}ExperimentStatusTest} & 55 cases: transition matrix, entity lifecycle, cancel rules.\\
+\texttt{experiment/\allowbreak{}service/\allowbreak{}ExperimentService\allowbreak{}IntegrationTest} & 9 cases: create/submit/cancel/rerun/list against real Postgres.\\
+\texttt{execution/\allowbreak{}ingest/\allowbreak{}RunEventIngestionServiceTest} & \plan{} Ordering, deduplication and gap detection.\\
+\bottomrule
+\end{longtable}
+}
+
+% ---------------------------------------------------------------------------------
+\subsection{Worker -- \texttt{worker/src/mlsl\_worker/}}
+{\small
+\begin{longtable}{@{}L{5.3cm} L{10.7cm}@{}}
+\toprule \textbf{File} & \textbf{Purpose $\cdot$ workflow role}\\ \midrule\endhead
+\texttt{\_\_init\_\_.py} & Package marker; the version number in one place.\\
+\texttt{\_\_main\_\_.py} & Entry point: settings $\rightarrow$ JSON logging $\rightarrow$ Uvicorn.\\
+\texttt{app/\allowbreak{}main.py} & \texttt{create\_app()} factory; includes the health and modules routers.\\
+\texttt{app/\allowbreak{}dependencies.py} & Providers for \texttt{Depends}: settings and the module registry.\\
+\texttt{app/\allowbreak{}routes/\allowbreak{}health.py} & \texttt{GET /v1/health}: version, capacity, devices (protocol \S1).\\
+\texttt{app/\allowbreak{}routes/\allowbreak{}modules.py} & \texttt{GET /v1/modules}: \texttt{registry.describe()}.\\
+\texttt{core/\allowbreak{}config.py} & \texttt{Settings} (pydantic-settings): port, backend URL, secret, max concurrent runs, artifact root.\\
+\texttt{core/\allowbreak{}contracts.py} & Pydantic halves of the protocol; \texttt{ModuleInfo} today.\\
+\texttt{core/\allowbreak{}device.py} & Detects \texttt{cpu} and, natively on Apple Silicon, \texttt{mps}.\\
+\texttt{core/\allowbreak{}errors.py} & \texttt{WorkerError} hierarchy: \texttt{UnknownModuleError}, \texttt{InvalidConfigError}.\\
+\texttt{core/\allowbreak{}logging.py} & JSON-lines formatter shared with Uvicorn.\\
+\texttt{execution/\allowbreak{}module.py} & \texttt{ExperimentModule[C]} abstract base and \texttt{ExperimentContext}.\\
+\texttt{execution/\allowbreak{}registry.py} & \texttt{ModuleRegistry}: \texttt{get}, \texttt{validate\_config}, \texttt{describe}.\\
+\texttt{metrics/\allowbreak{}evidence.py} & \texttt{EvidenceClass} \texttt{StrEnum}, identical to Java and SQL.\\
+\texttt{metrics/\allowbreak{}recorder.py} & \texttt{MetricRecorder}: validates and emits \texttt{metric} events.\\
+\texttt{diagnostics/\allowbreak{}dummy\_experiment.py} & Controllable test module: steps, metrics, and on demand fail / crash / hang.\\
+\texttt{app/\allowbreak{}routes/\allowbreak{}runs.py}, \texttt{execution/\allowbreak{}run\_manager.py}, \texttt{child.py}, \texttt{event\_forwarder.py} & \plan{} Run dispatch, the supervisor, the per-run child and the event batching/retry loop.\\
+\texttt{core/\allowbreak{}environment.py}, \texttt{manifest.py}, \texttt{seeding.py}, \texttt{artifacts/\allowbreak{}writer.py}, \texttt{metrics/\allowbreak{}memory.py} & \plan{} Environment capture, run manifest, deterministic seeding, artifact files, memory measurement.\\
+\texttt{benchmarking/\allowbreak{}*}, \texttt{workloads/\allowbreak{}*} & \plan{} Timing harness and statistics; workload generators and request traces.\\
+\texttt{papers/\allowbreak{}paged\_attention/\allowbreak{}*} & \plan{} Milestone 3: block allocator, block table/manager, prefix cache, fragmentation study. \texttt{papers/\{zero,orca,tvm,flexgen\}} follow in M5--M8.\\
+\bottomrule
+\end{longtable}
+}
+Tests: \texttt{tests/integration/test\_api.py} (health and modules endpoints),
+\texttt{tests/unit/execution/test\_registry.py}, \texttt{tests/unit/core/test\_logging.py}; the paper,
+benchmark, seeding, manifest and run-manager test files are \plan{} placeholders.
+
+% ---------------------------------------------------------------------------------
+\subsection{Frontend -- \texttt{frontend/src/}}
+{\small
+\begin{longtable}{@{}L{5.3cm} L{10.7cm}@{}}
+\toprule \textbf{File} & \textbf{Purpose $\cdot$ workflow role}\\ \midrule\endhead
+\multicolumn{2}{@{}l}{\textit{Bootstrap}}\\
+\texttt{main.tsx}, \texttt{App.tsx} & Mount React; provide QueryClient, theme and router.\\
+\texttt{router.tsx} & Route table; every page is a child of \texttt{AppShell}; the detail page is lazy-loaded (keeps recharts out of the main bundle).\\
+\texttt{index.css} & Design tokens (light/dark), Tailwind theme mapping, base styles.\\
+\texttt{theme/\allowbreak{}theme.ts}, \texttt{ThemeProvider.tsx} & Light/dark/system preference, persistence, View-Transition switch.\\
+\multicolumn{2}{@{}l}{\textit{Services and types}}\\
+\texttt{services/\allowbreak{}http-client.ts} & The only \texttt{fetch}: \texttt{getJson}, \texttt{postJson}, \texttt{ApiError}, \texttt{NetworkError}, \texttt{describeError}.\\
+\texttt{services/\allowbreak{}query-client.ts} & Shared QueryClient defaults.\\
+\texttt{services/\allowbreak{}api/\allowbreak{}experiments.ts} & \texttt{ExperimentApi} class, query keys, list/detail/metrics query options with live polling.\\
+\texttt{services/\allowbreak{}api/\allowbreak{}papers.ts}, \texttt{health.ts} & Catalog query options (60 s stale time); backend health fetch.\\
+\texttt{types/\allowbreak{}api.ts} & TypeScript mirror of every backend DTO and enum.\\
+\multicolumn{2}{@{}l}{\textit{Layout and reusable components}}\\
+\texttt{components/\allowbreak{}layout/\allowbreak{}AppShell.tsx} & Collapsible sidebar (remembered), mobile drawer, top bar, \texttt{<Outlet/>}, global Cmd+K / Ctrl+K.\\
+\texttt{SidebarContent.tsx}, \texttt{Topbar.tsx}, \texttt{MobileNav.tsx}, \texttt{nav.ts} & Navigation, breadcrumb, search button, live backend/database status.\\
+\texttt{components/\allowbreak{}common/\allowbreak{}*} & CommandPalette, Dropdown, ThemeToggle, PageHeader, EmptyState, StatusBadge/Dot, EvidenceBadge, Kbd, \texttt{button} variants.\\
+\texttt{components/\allowbreak{}ui/\allowbreak{}DataTable.tsx} & Generic \texttt{DataTable<T>}: column definitions, local or server-side sorting, selection, empty slot.\\
+\texttt{components/\allowbreak{}ui/\allowbreak{}Panel, Tabs, CodeBlock, KeyValueList, form.ts} & Bordered panel, accessible tabs, JSON block with copy, fact sheet, shared input styles.\\
+\multicolumn{2}{@{}l}{\textit{Features}}\\
+\texttt{features/\allowbreak{}experiments/\allowbreak{}ExperimentLifecycle.ts} & Status model and failure-reason labels.\\
+\texttt{ExperimentsTable.tsx} & Column definitions for the experiments list.\\
+\texttt{ExperimentActions.tsx} & Submit / Cancel / Rerun mutations, shown per lifecycle.\\
+\texttt{ExperimentOverview.tsx} & Fact sheet, failure panel, status timeline.\\
+\texttt{MetricsTab.tsx} & Summary table and charts grouped by evidence class (PAPER\_REPORTED never plotted).\\
+\texttt{LogTail.ts}, \texttt{useLogTail.ts}, \texttt{LogViewer.tsx} & Log buffer class, polling hook, terminal-style viewer with level chips and Follow/Pause.\\
+\texttt{ConfigTab.tsx} & Config + hash, workload, environment.\\
+\texttt{schema/\allowbreak{}SchemaField.ts}, \texttt{SchemaFieldInput.tsx} & Polymorphic field classes and their inputs.\\
+\texttt{NewExperimentForm.tsx} & Run, configuration and workload panels; local validation; POST.\\
+\texttt{features/\allowbreak{}comparison/\allowbreak{}ExperimentComparison.ts} & Compare-page logic.\\
+\texttt{features/\allowbreak{}papers/\allowbreak{}ModuleCard.tsx}, \texttt{roadmap/\allowbreak{}milestones.ts} & Module row with ``Run'' shortcut; roadmap data.\\
+\multicolumn{2}{@{}l}{\textit{Pages}}\\
+\texttt{DashboardPage} & Stat tiles, recent experiments, system status, roadmap, evidence legend.\\
+\texttt{PapersPage}, \texttt{PaperDetailPage} & Searchable table of papers; paper facts and its modules.\\
+\texttt{ExperimentsPage} & Status filter, server-side sort and paging in the URL, selection $\rightarrow$ Compare.\\
+\texttt{ExperimentDetailPage} & Header + actions; Overview / Metrics / Logs / Config tabs synced to \texttt{?tab=}.\\
+\texttt{NewExperimentPage} & Paper $\rightarrow$ module $\rightarrow$ generated form.\\
+\texttt{ComparePage} & \texttt{?ids=}: inputs diff and metrics side by side.\\
+\texttt{NotFoundPage} & 404 for unknown routes.\\
+\multicolumn{2}{@{}l}{\textit{Utilities and tests}}\\
+\texttt{utils/\allowbreak{}format.ts}, \texttt{evidence.ts}, \texttt{cn.ts}, \texttt{platform.ts} & Formatting (durations, relative time, metric names), evidence labels/colours, class merging, Cmd vs Ctrl.\\
+\texttt{*.test.ts(x)} & 31 Vitest tests: lifecycle, LogTail, SchemaField, comparison, DataTable, format, AppShell, Dropdown, theme, http-client.\\
+\bottomrule
+\end{longtable}
+}
+
+% ---------------------------------------------------------------------------------
+\subsection{Infrastructure, tooling and documentation}
+{\small
+\begin{longtable}{@{}L{5.3cm} L{10.7cm}@{}}
+\toprule \textbf{File} & \textbf{Purpose $\cdot$ workflow role}\\ \midrule\endhead
+\texttt{docker-compose.yml} & Postgres 17 (always, on 127.0.0.1:5433, health-checked); backend, worker and frontend under the \texttt{full} profile.\\
+\texttt{Makefile} & \texttt{db-up/down/reset/shell}, \texttt{backend-run/test}, \texttt{worker-venv/run/test}, \texttt{frontend-install/dev/check}, \texttt{check} (everything).\\
+\texttt{.github/\allowbreak{}workflows/\allowbreak{}ci.yml} & Four jobs: backend (\texttt{./gradlew build}), worker (ruff, format, mypy, pytest), frontend (lint, typecheck, test, build), compose (config validation).\\
+\texttt{.env.example} & Every environment variable with safe local defaults.\\
+\texttt{infrastructure/\allowbreak{}database/\allowbreak{}}, \texttt{scripts/\allowbreak{}} & DB init script; \texttt{check-dev-env.sh} verifies JDK 25, Python, Node, Docker.\\
+\texttt{backend/\allowbreak{}build.gradle.kts}, \texttt{Dockerfile} & Gradle build (Java 25 toolchain); multi-stage image.\\
+\texttt{docs/\allowbreak{}architecture/\allowbreak{}*} & Overview, database schema, experiment lifecycle, measurement taxonomy, ADRs 0001--0006.\\
+\texttt{docs/\allowbreak{}api/\allowbreak{}rest-api.md}, \texttt{worker-protocol.md} & The two API contracts.\\
+\texttt{docs/\allowbreak{}research/\allowbreak{}*.md} & Notes per paper: problem, contribution, what we build, how we measure.\\
+\texttt{docs/\allowbreak{}implementation-guides/\allowbreak{}*}, \texttt{milestones/\allowbreak{}roadmap.md} & File map, milestone guides, roadmap.\\
+\bottomrule
+\end{longtable}
+}
+
+% =====================================================================================
+\section{Concepts index}\label{sec:concepts}
+% =====================================================================================
+\new{} marks concepts first used in this project in the most recent stretch of work (M2a and the
+frontend rebuild); \old{} marks concepts from the earlier milestones (M0--M1) that the newer code builds on.
+
+\begin{longtable}{@{}L{4.8cm} c L{9.3cm}@{}}
+\toprule \textbf{Concept} & & \textbf{Where it appears and why it matters}\\ \midrule\endhead
+\multicolumn{3}{@{}l}{\textit{Architecture}}\\
+Modular monolith & \old & One deployable, packages by business capability (\S\ref{sec:design}, ADR 0001).\\
+Layered architecture & \old & web $\rightarrow$ service $\rightarrow$ repository $\rightarrow$ domain; entities never leave the service.\\
+Postgres as a job queue & \old & \texttt{FOR UPDATE SKIP LOCKED} instead of a broker (ADR 0003).\\
+Evidence classes & \old & Every number says how it was obtained; enforced in SQL, Java, Python and TS.\\
+At-least-once + idempotency & \new & Event \texttt{seq} and \texttt{last\_event\_seq} make retries harmless (\S\ref{sec:flows}).\\
+\multicolumn{3}{@{}l}{\textit{Java / Spring}}\\
+IoC and constructor injection & \old & Spring creates and wires every bean.\\
+\texttt{@ConfigurationProperties} records & \old & Typed, validated settings (\texttt{WorkerProperties}).\\
+Problem Details (RFC 9457) & \old & One error format for every endpoint.\\
+Rich domain model & \new & \texttt{Experiment} guards its own transitions; services orchestrate only.\\
+State machine as an enum & \new & \texttt{ExperimentStatus.allowedTargets()}; tested by a 55-case matrix.\\
+Optimistic locking & \new & \texttt{@Version} stops two writers overwriting each other.\\
+Dirty checking & \new & Changed managed entities are written at commit, no \texttt{save()} needed.\\
+\texttt{@EntityGraph} / N+1 & \new & Fetch associations in the same query.\\
+JPA Specifications & \new & Composable optional filters for the list endpoint.\\
+\texttt{Pageable} + whitelisted sort & \new & Server-side paging; unknown properties become 400.\\
+jsonb with \texttt{@JdbcTypeCode} & \new & Free-form config stored as real JSON.\\
+Canonical hashing & \new & SHA-256 over sorted-key JSON detects identical configs.\\
+Injected \texttt{Clock} & \new & Deterministic timestamps in tests.\\
+Testcontainers singleton & \new & Real Postgres in tests, started once.\\
+Flyway versioned migrations & \old & Schema is code; never edit an applied migration.\\
+\multicolumn{3}{@{}l}{\textit{Python}}\\
+App factory + \texttt{Depends} & \old & Testable FastAPI wiring.\\
+pydantic-settings & \old & Environment variables become a typed object.\\
+PEP 695 generics & \new & \texttt{ExperimentModule[C: BaseModel]}: each module declares its config type.\\
+Abstract base classes & \new & \texttt{ExperimentModule} forces \texttt{run()} and metadata.\\
+Registry pattern & \new & \texttt{ModuleRegistry} looks modules up by key and describes them.\\
+JSON Schema from Pydantic & \new & \texttt{model\_json\_schema()} drives the generated frontend form.\\
+\texttt{StrEnum} & \new & Enum values that serialise as plain strings.\\
+Exception hierarchy & \new & \texttt{WorkerError} subclasses map to protocol error codes.\\
+Strict typing gates & \old & ruff + mypy strict in CI.\\
+\multicolumn{3}{@{}l}{\textit{TypeScript / React}}\\
+Server-state caching & \old & TanStack Query keys, stale time, invalidation.\\
+Conditional polling & \new & \texttt{refetchInterval} driven by \texttt{ExperimentLifecycle.isLive}.\\
+Cursor-based tailing & \new & \texttt{afterSeq} log pages accumulated by \texttt{LogTail}.\\
+Flyweight value objects & \new & One shared \texttt{ExperimentLifecycle} per status.\\
+Polymorphic form fields & \new & \texttt{SchemaField} subclasses parse their own type.\\
+Generic components & \new & \texttt{DataTable<T>} typed by row.\\
+Route-level code splitting & \new & \texttt{lazy()} for the detail page (885\,kB $\rightarrow$ 463\,kB main bundle).\\
+URL as state & \new & Filters, sort, page, tab and compare ids live in the query string.\\
+Design tokens & \new & CSS variables mapped into Tailwind; light/dark from one source.\\
+\bottomrule
+\end{longtable}
+
+% =====================================================================================
+\section{Engineering practices}\label{sec:practices}
+% =====================================================================================
+
+\subsection{Testing pyramid}
+\begin{center}
+\begin{tabular}{@{}l r L{7.2cm}@{}}
+\toprule \textbf{Suite} & \textbf{Tests} & \textbf{What it proves}\\ \midrule
+Backend unit (\texttt{ExperimentStatusTest}) & 55 & Every allowed and forbidden transition; entity lifecycle rules.\\
+Backend integration (Testcontainers) & 11 & Context boots; service use cases against real Postgres.\\
+Worker (pytest) & 19 & Health/modules endpoints, registry, logging.\\
+Frontend (Vitest + Testing Library) & 31 & Domain classes, table behaviour, formatting, theme, shell.\\
+\bottomrule
+\end{tabular}
+\end{center}
+Domain rules are tested as plain unit tests (fast, many cases); persistence and wiring are tested
+against the real database (fewer, slower, but honest). No mocks of the database.
+
+\subsection{Continuous integration}
+\texttt{.github/workflows/ci.yml} runs four independent jobs on every push and pull request:
+\textbf{backend} (\texttt{./gradlew build}: compile, tests with Testcontainers),
+\textbf{worker} (\texttt{ruff check}, \texttt{ruff format --check}, \texttt{mypy}, \texttt{pytest -m "not benchmark"}),
+\textbf{frontend} (\texttt{npm ci}, lint, type-check, test, build) and
+\textbf{compose} (\texttt{docker compose config} validation).
+
+\subsection{Working agreement}
+\begin{enumerate}
+  \item The project owner writes the source; the assistant supplies verified code section by section,
+        and reviews on request (fix, comment, build, test).
+  \item Every file carries the three-part header comment; non-obvious lines get inline comments.
+  \item Nothing is committed or pushed without an explicit request.
+  \item Database migrations are append-only; a schema change is a new \texttt{V\textit{n}} file.
+\end{enumerate}
+
+\subsection{Coding standard going forward: object-oriented by default}
+All new code in every language follows these rules:
+\begin{longtable}{@{}L{3.4cm} L{12.6cm}@{}}
+\toprule \textbf{Principle} & \textbf{What it means here}\\ \midrule\endhead
+Encapsulation & State is private; it changes only through methods that keep it valid (\texttt{Experiment.submit()}, \texttt{LogTail.append()}). No public setters on entities.\\
+Abstraction & Callers depend on intent, not mechanism: \texttt{ExperimentApi.cancel(id)}, not a URL; \texttt{ExperimentModule.run()}, not subprocess details.\\
+Inheritance / polymorphism & Used where behaviour genuinely varies by kind: \texttt{SchemaField} subclasses, \texttt{ExperimentModule} implementations, the \texttt{WorkerError} family. Not used just to share code.\\
+Single responsibility & One reason to change per class/file: controllers translate HTTP, services orchestrate, entities guard rules, repositories query.\\
+Immutability where possible & Records for DTOs, frozen Pydantic models, \texttt{readonly} TS fields, new instances instead of mutation.\\
+Small, composable units & Short methods, named helpers instead of nested conditionals, no duplicated logic across layers.\\
+\bottomrule
+\end{longtable}
+
+% =====================================================================================
+\appendix
+\section{Endpoint reference}
+{\small
+\begin{longtable}{@{}L{1.1cm} L{6.6cm} L{7.6cm}@{}}
+\toprule \textbf{Verb} & \textbf{Path} & \textbf{Result}\\ \midrule\endhead
+\multicolumn{3}{@{}l}{\textit{Backend :8080 (built)}}\\
+GET & \texttt{/api/papers} & Paper summaries with module counts.\\
+GET & \texttt{/api/papers/\{slug\}} & Paper detail (404 if unknown).\\
+GET & \texttt{/api/papers/\{slug\}/modules} & Active module versions with config schemas.\\
+POST & \texttt{/api/experiments} & 201 + Location; 400/404/409 on validation failures.\\
+GET & \texttt{/api/experiments}\newline\texttt{?status=\&page=\&size=\&sort=} & Page of summaries.\\
+GET & \texttt{/api/experiments/\{id\}} & Full experiment with transitions.\\
+POST & \texttt{/api/experiments/\{id\}/submit} & CREATED $\rightarrow$ QUEUED.\\
+POST & \texttt{/api/experiments/\{id\}/cancel} & 202; immediate or requested cancel.\\
+POST & \texttt{/api/experiments/\{id\}/rerun} & 201; new experiment with the same inputs.\\
+GET & \texttt{/api/experiments/\{id\}/metrics}\newline\texttt{?names=\&summaryOnly=} & Summary scalars and series.\\
+GET & \texttt{/api/experiments/\{id\}/logs}\newline\texttt{?afterSeq=\&limit=\&level=} & Log page + \texttt{nextAfterSeq}.\\
+GET & \texttt{/actuator/health} & Application and database status.\\
+\multicolumn{3}{@{}l}{\textit{Worker :8000}}\\
+GET & \texttt{/v1/health} & Version, capacity, devices.\\
+GET & \texttt{/v1/modules} & Registered modules with JSON Schemas.\\
+POST & \texttt{/v1/runs} & \plan{} Dispatch a run (202).\\
+GET & \texttt{/v1/runs/\{id\}} & \plan{} Run status.\\
+POST & \texttt{/v1/runs/\{id\}/cancel} & \plan{} Stop a run.\\
+\multicolumn{3}{@{}l}{\textit{Backend internal (worker $\rightarrow$ backend)}}\\
+POST & \texttt{/internal/v1/runs/\{id\}/events} & \plan{} Ordered event batch; 204 or 409 with \texttt{expectedSeq}.\\
+\bottomrule
+\end{longtable}
+}
+
+\section{Command cheat sheet}
+\begin{lstlisting}[language=bash]
+make db-up                 # Postgres 17 on 127.0.0.1:5433
+make backend-run           # Spring Boot on :8080 (needs JDK 25)
+make worker-run            # FastAPI worker on :8000
+make frontend-dev          # Vite on :5173
+make check                 # every test, lint and type-check
+
+# backend build + tests (Docker must be running for Testcontainers)
+cd backend && JAVA_HOME=$(/usr/libexec/java_home -v 25) ./gradlew build --no-daemon
+./gradlew --stop
+
+# worker quality gates
+cd worker && .venv/bin/pytest -m "not benchmark" && .venv/bin/ruff check . \
+  && .venv/bin/ruff format --check . && .venv/bin/mypy
+
+# frontend quality gates
+cd frontend && npx tsc -b --noEmit && npx eslint src && npx vitest run && npx vite build
+
+# whole stack in containers
+docker compose --profile full up --build
+\end{lstlisting}
+
+\end{document}

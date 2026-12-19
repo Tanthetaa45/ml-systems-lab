@@ -11,7 +11,8 @@ WHERE IT SITS IN THE WORKFLOW
       __main__.py         (port, log level)
       routes/health.py    (maxConcurrentRuns, gitCommit in GET /v1/health)
       Milestone 2b:       event forwarder (backend_base_url + X-Worker-Token = shared secret),
-                          run manager (max concurrent runs), artifact writer (artifact_root)
+                          run manager (max concurrent runs, cancel grace, retention),
+                          artifact writer (artifact_root)
 
 ON THE FRONTEND
     Not directly. maxConcurrentRuns / availableSlots reach the backend through /v1/health.
@@ -41,6 +42,8 @@ class Settings(BaseSettings):
     worker_shared_secret: SecretStr  # required; SecretStr prints as ********** if logged
     worker_max_concurrent_runs: int = Field(default=1, ge=1)  # >= 1; keep 1 for clean timings
     artifact_root: Path  # ARTIFACT_ROOT (required): run outputs go to <root>/<experiment-id>/
+    cancel_grace_seconds: float = Field(default=5.0, gt=0)  # SIGTERM -> wait -> SIGKILL
+    run_retention_seconds: float = Field(default=3600.0, gt=0)  # finished runs kept for GET
     git_commit: str = "unknown"  # injected at Docker build time; recorded in manifests
     log_level: str = "INFO"
 

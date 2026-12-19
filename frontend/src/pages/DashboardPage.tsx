@@ -11,12 +11,14 @@
  *   GET /actuator/health      -> backend + database status (useBackendHealth, every 15 s)
  *
  * ON THE FRONTEND
- *   ┌ Papers ┐┌ Modules ┐┌ Experiments ┐┌ Running ┐
- *   ┌──── Recent experiments ────┐┌ System ┐
- *   ┌──── Roadmap ───────────────┐┌ Evidence ┐
+ *   ┌ Papers ┐┌ Modules ┐┌ Experiments ┐┌ Running ┐   icon tiles, numbers count up
+ *   ┌──── Recent experiments ────┐┌ System ┐          skeleton rows while loading
+ *   ┌──── Status distribution ───┘└────────┘
+ *   ┌──── Roadmap (progress bar) ┐┌ Evidence ┐
+ *   Panels rise in with a short stagger.
  */
 import { useQuery } from '@tanstack/react-query'
-import { FlaskConical, Plus } from 'lucide-react'
+import { Activity, BookOpen, Boxes, FlaskConical, Plus } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 
 import { buttonClasses } from '@/components/common/button'
@@ -25,8 +27,11 @@ import { EvidenceBadge } from '@/components/common/EvidenceBadge'
 import { PageHeader } from '@/components/common/PageHeader'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { type DotTone, StatusDot } from '@/components/common/StatusDot'
+import { StatTile } from '@/components/common/StatTile'
 import { type Column, DataTable } from '@/components/ui/DataTable'
 import { Panel } from '@/components/ui/Panel'
+import { TableSkeleton } from '@/components/ui/Skeleton'
+import { StatusDistribution } from '@/features/experiments/StatusDistribution'
 import { MILESTONES, type MilestoneStatus } from '@/features/roadmap/milestones'
 import { type BackendState, useBackendHealth } from '@/hooks/useBackendHealth'
 import { experimentListQueryOptions } from '@/services/api/experiments'
@@ -35,6 +40,7 @@ import type { EvidenceClass, ExperimentSummary } from '@/types/api'
 import { cn } from '@/utils/cn'
 import { EVIDENCE } from '@/utils/evidence'
 import { formatDuration, formatRelative } from '@/utils/format'
+import { stagger } from '@/utils/motion'
 
 const BACKEND: Record<BackendState, { text: string; tone: DotTone }> = {
   checking: { text: 'Checking', tone: 'muted' },
@@ -61,16 +67,6 @@ function dbTone(status: string | undefined): DotTone {
   return status === 'UP' ? 'ok' : 'bad'
 }
 
-function Stat({ label, value, hint }: { label: string; value: number | undefined; hint?: string }) {
-  return (
-    <div className="rounded-lg border border-line bg-surface px-4 py-3">
-      <p className="text-[12px] text-fg-muted">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{value ?? '—'}</p>
-      {hint && <p className="text-[12px] text-fg-muted">{hint}</p>}
-    </div>
-  )
-}
-
 export function DashboardPage() {
   const navigate = useNavigate()
   const { state, data: health } = useBackendHealth()
@@ -81,6 +77,7 @@ export function DashboardPage() {
   const moduleCount = papers.data?.reduce((sum, paper) => sum + paper.moduleCount, 0)
   const backend = BACKEND[state]
   const db = health?.components?.db?.status
+  const doneCount = MILESTONES.filter((m) => m.status === 'done').length
 
   return (
     <>
@@ -95,20 +92,21 @@ export function DashboardPage() {
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Papers" value={papers.data?.length} />
-        <Stat label="Modules" value={moduleCount} hint="registered by the worker" />
-        <Stat label="Experiments" value={recent.data?.totalItems} />
-        <Stat label="Running now" value={running.data?.totalItems} />
+        <StatTile icon={BookOpen} label="Papers" value={papers.data?.length} hint="in the catalog" className="stagger" style={stagger(0)} />
+        <StatTile icon={Boxes} label="Modules" value={moduleCount} hint="registered by the worker" tone="info" className="stagger" style={stagger(1)} />
+        <StatTile icon={FlaskConical} label="Experiments" value={recent.data?.totalItems} hint="all time" tone="ok" className="stagger" style={stagger(2)} />
+        <StatTile icon={Activity} label="Running now" value={running.data?.totalItems} hint={running.data?.totalItems ? 'polling every 3 s' : 'worker idle'} tone="warn" className="stagger" style={stagger(3)} />
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_18rem]">
+      <div className="stagger mt-4 grid gap-4 lg:grid-cols-[1fr_18rem]" style={stagger(4)}>
+        <div className="grid content-start gap-4">
         <Panel
           title="Recent experiments"
           padded={false}
           actions={<Link to="/experiments" className="text-[12px] text-fg-muted hover:text-fg">View all</Link>}
         >
           {recent.isPending ? (
-            <p className="p-4 text-[13px] text-fg-muted">Loading…</p>
+            <TableSkeleton columns={[{ width: 'w-36' }, { width: 'w-28', className: 'hidden md:table-cell' }, { width: 'w-20' }, { width: 'w-16', className: 'hidden sm:table-cell' }, { width: 'w-12', align: 'right' }]} rows={5} label="Loading recent experiments" />
           ) : (
             <DataTable
               caption="Recent experiments"
@@ -116,10 +114,26 @@ export function DashboardPage() {
               rows={recent.data?.items ?? []}
               rowKey={(e) => e.id}
               onRowClick={(e) => void navigate(`/experiments/${e.id}`)}
-              empty={<EmptyState icon={FlaskConical} title="No experiments yet" description="Pick a paper module and run it." className="m-4" />}
+              empty={
+                <EmptyState
+                  icon={FlaskConical}
+                  title="No experiments yet"
+                  description="Pick a paper, choose one of its modules and a device, and the run appears here with live status."
+                  context="GET /api/experiments → 0 items"
+                  className="m-4"
+                >
+                  <Link to="/experiments/new" className={buttonClasses({ variant: 'primary', size: 'sm' })}>
+                    <Plus className="size-3.5" aria-hidden /> New experiment
+                  </Link>
+                </EmptyState>
+              }
             />
           )}
         </Panel>
+        <Panel title="Status distribution" description="Every experiment, by lifecycle state">
+          <StatusDistribution />
+        </Panel>
+        </div>
 
         <Panel title="System">
           <ul className="grid gap-2.5 text-[13px]" role="status">
@@ -135,18 +149,27 @@ export function DashboardPage() {
               </span>
             </li>
             <li className="flex items-center justify-between">
+              <span className="text-fg-muted">Modules synced</span>
+              <span className="metric">{moduleCount ?? '—'}</span>
+            </li>
+            <li className="flex items-center justify-between">
               <span className="text-fg-muted">Python worker</span>
-              <span className="text-fg-muted">via backend (M2b)</span>
+              <span className="text-fg-muted">via catalog sync (60 s)</span>
             </li>
           </ul>
         </Panel>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_18rem]">
-        <Panel title="Roadmap" padded={false}>
+      <div className="stagger mt-4 grid gap-4 lg:grid-cols-[1fr_18rem]" style={stagger(5)}>
+        <Panel title="Roadmap" description={`${doneCount} of ${MILESTONES.length} milestones done`} padded={false}>
+          <div className="border-b border-line px-4 py-3">
+            <div className="h-1.5 overflow-hidden rounded-full bg-surface-hover">
+              <div className="h-full w-full origin-left rounded-full bg-ok transition-transform duration-[400ms] ease-out" style={{ transform: `scaleX(${doneCount / MILESTONES.length})` }} />
+            </div>
+          </div>
           <ol className="divide-y divide-line">
             {MILESTONES.map((m) => (
-              <li key={m.id} className="grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-3 px-4 py-2 text-[13px]">
+              <li key={m.id} className={cn('grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-3 px-4 py-2 text-[13px] transition-colors hover:bg-surface-hover', m.status === 'active' && 'bg-info/5')}>
                 <span className="font-mono text-[12px] text-fg-muted">M{m.id}</span>
                 <div className="min-w-0">
                   <p className={cn('font-medium', m.status === 'planned' && 'text-fg-muted')}>{m.title}</p>

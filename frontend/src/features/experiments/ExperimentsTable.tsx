@@ -59,12 +59,13 @@ const COLUMNS: Column<ExperimentSummary>[] = [
   { key: 'duration', header: 'Duration', align: 'right', render: (e) => formatDuration(e.durationMs) },
 ]
 
+/** Sort and selection are optional: the Experiments page controls both, the paper page shows a plain list. */
 interface Props {
   rows: readonly ExperimentSummary[]
-  sort: SortState
-  onSortChange: (sort: SortState) => void
-  selected: ReadonlySet<string>
-  onToggleSelected: (id: string) => void
+  sort?: SortState
+  onSortChange?: (sort: SortState) => void
+  selected?: ReadonlySet<string>
+  onToggleSelected?: (id: string) => void
   empty: ReactNode
 }
 
@@ -76,10 +77,10 @@ export function ExperimentsTable({ rows, sort, onSortChange, selected, onToggleS
       columns={COLUMNS}
       rows={rows}
       rowKey={(e) => e.id}
-      sort={sort}
-      onSortChange={onSortChange}
-      selected={selected}
-      onToggleSelected={onToggleSelected}
+      {...(sort ? { sort } : {})}
+      {...(onSortChange ? { onSortChange } : {})}
+      {...(selected ? { selected } : {})}
+      {...(onToggleSelected ? { onToggleSelected } : {})}
       onRowClick={(e) => void navigate(`/experiments/${e.id}`)}
       empty={empty}
     />

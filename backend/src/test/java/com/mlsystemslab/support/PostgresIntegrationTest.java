@@ -19,6 +19,7 @@ package com.mlsystemslab.support;
 
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.springframework.test.context.TestPropertySource;
 
 /**
  * Base class for tests that need a real PostgreSQL.
@@ -29,6 +30,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
  * would still point at it. Testcontainers' Ryuk sidecar removes the container when the JVM exits.
  * {@link ServiceConnection} points Spring's DataSource at it, so no URL/credentials wiring is needed.
  */
+// No background catalog sync in tests: it would call a real worker. Inherited by every subclass.
+@TestPropertySource(properties = "mlsl.catalog.auto-sync=false")
 public abstract class PostgresIntegrationTest { // abstract: never run on its own, only extended
 
     // static = one container shared by ALL test classes in the run (fast: started only once).

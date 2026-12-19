@@ -116,9 +116,34 @@ public class Implementation {
         this.syncedAt = syncedAt;
     }
 
+    // ------------------------------------------------------------------ sync (M2b Step 2)
+    // Called by ImplementationSyncService when the worker still advertises this module_key + version.
+    // Overwrites everything the worker may change; module_key and version are the identity and never
+    // change. Also re-activates a version that was retired and has come back.
+    public void refresh(Paper paper, String name, String description, Map<String, Object> configSchema,
+            List<String> supportedDevices, Instant syncedAt) {
+        this.paper = paper;
+        this.name = name;
+        this.description = description;
+        this.configSchema = new LinkedHashMap<>(configSchema); // same defensive copies as the constructor
+        this.supportedDevices = List.copyOf(supportedDevices);
+        this.active = true;
+        this.syncedAt = syncedAt;
+    }
+
+    // The worker no longer advertises this version. Rows are never deleted: experiments that ran on
+    // this version keep pointing at it. Inactive rows are hidden from the module pickers.
+    public void retire() {
+        this.active = false;
+    }
+
+    // Identity check used by the sync to find rows the worker stopped advertising.
+    public boolean matches(String moduleKey, String version) {
+        return this.moduleKey.equals(moduleKey) && this.version.equals(version);
+    }
+
     // ------------------------------------------------------------------ getters (read-only)
     // Read by services inside a transaction to build DTOs. Collections come back read-only.
-
     public UUID getId() {
         return id;
     }
