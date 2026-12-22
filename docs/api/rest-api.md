@@ -125,8 +125,15 @@ Query: `?afterSeq=120&limit=500&level=WARNING` (cursor-based so the UI can tail)
 
 ### `GET /api/experiments/{id}/artifacts/{artifactId}/content` → 200 (file stream) | 404
 
-### `GET /api/experiments/compare?ids=a,b,c` → 200 (Milestone 4)
-Aligned summary metrics for 2–5 experiments, plus a config diff.
+### `GET /api/experiments/compare?ids=a,b,c` → 200 | 400 | 404
+Inputs and summary metrics of 2–5 different experiments, side by side. Every `values` list follows the order of
+`ids`; `null` = that run doesn't have it. Metrics with different evidence classes are never put in one row.
+```json
+{ "experiments": [{ "id": "…", "name": "blocks of 16", "status": "COMPLETED" }, { "id": "…", "name": "blocks of 32", "status": "COMPLETED" }],
+  "inputs": [{ "key": "config.block_size", "values": [16, 32], "differs": true },
+             { "key": "workload.params.rate", "values": [4, 4], "differs": false }],
+  "metrics": [{ "name": "kv.blocks.peak_used", "tags": {}, "unit": "count", "evidenceClass": "SIMULATED", "values": [3012, 1604] }] }
+```
 
 ## Health
 `GET /actuator/health` (Spring Actuator). The frontend shows backend status from this.

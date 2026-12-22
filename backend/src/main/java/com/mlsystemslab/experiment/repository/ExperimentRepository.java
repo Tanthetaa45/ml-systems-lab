@@ -19,6 +19,9 @@
  */
 package com.mlsystemslab.experiment.repository;
 
+import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -28,8 +31,13 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
 
 import com.mlsystemslab.experiment.domain.Experiment;
+import com.mlsystemslab.experiment.domain.ExperimentStatus;
+
+import jakarta.persistence.LockModeType;
 
 // JpaSpecificationExecutor adds findAll(Specification, Pageable): needed because the list filters
 // are OPTIONAL (status / paper / module may each be present or not = 8 combinations), which method
@@ -50,4 +58,28 @@ public interface ExperimentRepository
     @Override
     @EntityGraph(attributePaths = {"implementation", "implementation.paper"})
     Page<Experiment> findAll(Specification<Experiment> spec, Pageable pageable);
+
+    /** Comparison: several runs with their implementation, in one query. Order is not guaranteed. */
+    @EntityGraph(attributePaths = {"implementation"})
+    List<Experiment> findByIdIn(Collection<UUID> ids);
+
+    /** Event ingestion: SELECT ... FOR UPDATE, so two batches for one run apply one after another. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select e from Experiment e where e.id = :id")
+    Optional<Experiment> findForUpdate(UUID id);
+
+    // --- Step 5 queries, derived from the method names by Spring Data (no SQL written) ---
+
+    // Scheduler: the 10 oldest runs waiting to be sent to the worker (first in, first out).
+    List<Experiment> findTop10ByStatusAndDispatchedAtIsNullOrderByQueuedAtAsc(ExperimentStatus status);
+
+    // Watchdog: sent before the cutoff but never started -> DISPATCH_TIMEOUT candidates.
+    List<Experiment> findByStatusAndDispatchedAtBefore(ExperimentStatus status, Instant cutoff);
+
+    // Watchdog: running but silent since before the cutoff -> HEARTBEAT_TIMEOUT candidates.
+    List<Experiment> findByStatusAndLastHeartbeatAtBefore(ExperimentStatus status, Instant cutoff);
+
+    // Scheduler: cancels the user asked for that still have to reach the worker.
+    List<Experiment> findByCancelRequestedAtIsNotNullAndDispatchedAtIsNotNullAndStatusIn(
+            Collection<ExperimentStatus> statuses);
 }

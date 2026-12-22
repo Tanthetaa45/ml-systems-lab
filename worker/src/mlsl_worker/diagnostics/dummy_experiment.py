@@ -51,7 +51,7 @@ class DummyExperiment(ExperimentModule[DummyConfig]):
 
     def run(self, config: DummyConfig, ctx: ExperimentContext) -> None:
         ctx.log("dummy run starting", steps=config.steps, step_seconds=config.step_seconds)
-        total = 0.0
+        values: list[float] = []
         for step in range(config.steps):
             if step == config.fail_at_step:
                 raise RuntimeError(f"dummy failure requested at step {step}")
@@ -63,12 +63,12 @@ class DummyExperiment(ExperimentModule[DummyConfig]):
                     time.sleep(3600)
             time.sleep(config.step_seconds)
             value = float(ctx.rng.random())  # seeded: same seed -> same values
-            total += value
+            values.append(value)
             ctx.metrics.series(
                 "dummy.value", step, value, unit="ratio", evidence=EvidenceClass.SIMULATED
             )
             ctx.heartbeat((step + 1) / config.steps)
-        ctx.metrics.scalar(
-            "dummy.mean", total / config.steps, unit="ratio", evidence=EvidenceClass.SIMULATED
-        )
-        ctx.log("dummy run finished", mean=total / config.steps)
+        mean = sum(values) / len(values)
+        ctx.artifacts.write_csv("samples.csv", ["step", "value"], enumerate(values))
+        ctx.metrics.scalar("dummy.mean", mean, unit="ratio", evidence=EvidenceClass.SIMULATED)
+        ctx.log("dummy run finished", mean=mean)

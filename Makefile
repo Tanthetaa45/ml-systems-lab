@@ -17,8 +17,12 @@ db-shell:
 LOAD_ENV = set -a; [ -f .env ] && . ./.env; set +a
 JDK25 = if [ -x /usr/libexec/java_home ]; then export JAVA_HOME=$$(/usr/libexec/java_home -v 25); fi
 
+# The backend starts inside backend/, so a relative ARTIFACT_ROOT (./artifacts) is anchored to the repo
+# root here, as the worker already does. Both must see the same folder.
+ABS_ARTIFACTS = case "$${ARTIFACT_ROOT:=./artifacts}" in /*) ;; *) ARTIFACT_ROOT="$(CURDIR)/$$ARTIFACT_ROOT";; esac; export ARTIFACT_ROOT
+
 backend-run:
-	$(LOAD_ENV); $(JDK25); cd backend && ./gradlew bootRun
+	$(LOAD_ENV); $(ABS_ARTIFACTS); $(JDK25); cd backend && ./gradlew bootRun
 backend-test:
 	$(JDK25); cd backend && ./gradlew build
 

@@ -28,6 +28,7 @@ from uuid import UUID
 import numpy as np
 from pydantic import BaseModel
 
+from mlsl_worker.artifacts.writer import ArtifactWriter
 from mlsl_worker.metrics.recorder import EmitFn, MetricRecorder
 
 # Same four levels as the Java LogLevel enum (and the experiment_logs CHECK constraint).
@@ -44,6 +45,7 @@ class ExperimentContext:
     rng: np.random.Generator  # seeded from `seed`: the ONLY randomness a module may use
     artifact_dir: Path  # <ARTIFACT_ROOT>/<experiment-id>/
     metrics: MetricRecorder
+    artifacts: ArtifactWriter  # ctx.artifacts.write_csv(...): save a file with this run
     emit: EmitFn
 
     # ctx.log("allocated", level="INFO", blocks=512) -> a "log" event; extra kwargs become `fields`.

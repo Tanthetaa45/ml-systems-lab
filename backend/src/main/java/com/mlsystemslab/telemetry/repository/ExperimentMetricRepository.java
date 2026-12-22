@@ -29,4 +29,7 @@ public interface ExperimentMetricRepository extends JpaRepository<ExperimentMetr
     // Same, plus AND name IN (...): the repeatable ?name= filter.
     List<ExperimentMetric> findByExperimentIdAndNameInOrderByNameAscStepAscIdAsc(UUID experimentId,
             Collection<String> names);
+
+    // Comparison: only the summary values (step IS NULL) of several runs, in one query.
+    List<ExperimentMetric> findByExperimentIdInAndStepIsNullOrderByIdAsc(Collection<UUID> experimentIds);
 }
