@@ -30,7 +30,10 @@ import time
 from pathlib import Path
 from typing import IO, Any
 
+from mlsl_worker.artifacts.writer import MANIFEST_NAME, ArtifactKind, ArtifactWriter
 from mlsl_worker.core.contracts import RunRequest, RunState, RunStatus
+from mlsl_worker.core.environment import Provenance
+from mlsl_worker.core.manifest import RunManifest
 from mlsl_worker.execution.event_forwarder import EventForwarder
 
 CHILD_MODULE = "mlsl_worker.execution.child"  # started as: python -m <this> <artifact-dir>
@@ -45,13 +48,16 @@ class RunSupervisor:
         forwarder: EventForwarder,
         *,
         artifact_dir: Path,
-        git_commit: str,
+        resolved_config: dict[str, Any],
+        provenance: Provenance,
         cancel_grace_seconds: float,
     ) -> None:
         self._request = request
         self._forwarder = forwarder
         self._artifact_dir = artifact_dir
-        self._git_commit = git_commit
+        self._provenance = provenance
+        self._manifest = RunManifest(request, resolved_config, provenance)
+        self._artifacts = ArtifactWriter(artifact_dir, self._emit)
         self._cancel_grace_seconds = cancel_grace_seconds
         self._lock = threading.Lock()  # guards _state / _exit_code against status() readers
         self._state: RunState = "RUNNING"
@@ -90,8 +96,14 @@ class RunSupervisor:
         # seq 1. On the backend this moves the experiment QUEUED -> RUNNING.
         self._forwarder.publish(
             "run.started",
-            {"pid": self._process.pid, "gitCommit": self._git_commit, "gitDirty": False},
+            {
+                "pid": self._process.pid,
+                "gitCommit": self._provenance.git_commit,
+                "gitDirty": self._provenance.git_dirty,
+                "environment": self._provenance.environment,
+            },
         )
+        self._save_manifest()  # outcome null: if the whole worker dies, this copy remains
         # Watch the child in the background so POST /v1/runs can answer 202 immediately.
         threading.Thread(
             target=self._supervise, name=f"supervisor-{self._request.experiment_id}", daemon=True
@@ -175,6 +187,11 @@ class RunSupervisor:
                 "message": f"child process exited with code {exit_code}",
                 "exitCode": exit_code,
             }
+        # Before the terminal event, so the final manifest is listed when the run shows as finished.
+        self._manifest.finish(
+            "COMPLETED" if state == "SUCCEEDED" else state, exit_code, data.get("reason")
+        )
+        self._save_manifest()
         self._forwarder.publish(event_type, data)
         with self._lock:
             self._state = state
@@ -186,6 +203,15 @@ class RunSupervisor:
         self._forwarder.close()
         self._settled.set()
 
+    # A full disk must not stop the run from being reported as finished: log it and carry on.
+    def _save_manifest(self) -> None:
+        try:
+            self._artifacts.write_json(
+                MANIFEST_NAME, self._manifest.to_dict(), kind=ArtifactKind.MANIFEST
+            )
+        except (OSError, ValueError) as e:
+            self._log(f"could not write {MANIFEST_NAME}: {e}", "WARNING")
+
     # _done.wait returns True as soon as the child ends; only a child still alive gets SIGKILL.
     def _kill_after_grace(self) -> None:
         if not self._done.wait(self._cancel_grace_seconds):
@@ -196,6 +222,10 @@ class RunSupervisor:
         # The child may already be gone: that's fine, not an error.
         with contextlib.suppress(ProcessLookupError):
             os.killpg(self._process.pid, sig)
+
+    # Same shape as the child's emit (EmitFn), so the same ArtifactWriter class works here.
+    def _emit(self, event_type: str, data: dict[str, Any]) -> None:
+        self._forwarder.publish(event_type, data)
 
     def _log(self, message: str, level: str, logger: str = "supervisor") -> None:
         self._forwarder.publish(

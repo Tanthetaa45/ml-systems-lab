@@ -54,9 +54,10 @@ mlsl:
     auto-sync: ${CATALOG_AUTO_SYNC:true}  # copy the worker's /v1/modules into `implementations`
     initial-delay: 5s                     # first sync shortly after start-up
     sync-interval: 60s                    # then every minute (a down worker is retried next time)
-  scheduler:
-    poll-interval: 2s
-  watchdog:
-    heartbeat-timeout: 30s
+  execution:
+    enabled: ${EXECUTION_ENABLED:true}  # scheduler + watchdog timers; false in integration tests
+    poll-interval: 2s                   # how often queued runs are dispatched and stale runs checked
+    dispatch-timeout: 60s               # dispatched but no run.started -> DISPATCH_TIMEOUT
+    heartbeat-timeout: 30s              # running but no event -> HEARTBEAT_TIMEOUT
   artifacts:
-    root: ${ARTIFACT_ROOT:../artifacts}
+    root: ${ARTIFACT_ROOT:../artifacts} # shared with the worker; relative = from backend/

@@ -45,3 +45,12 @@ artifacts/*
 
 # Local cache written by the Enola code-analysis tool (regenerated on every run).
 .enola/
+
+# LaTeX build by-products (docs/report)
+*.aux
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+*.toc
+docs/report/*.log

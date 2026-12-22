@@ -53,7 +53,8 @@ One user-facing `seed` (int64). The worker derives every RNG from it determinist
 (`numpy.random.SeedSequence(seed).spawn(2)`) so changing the system doesn't change the workload.
 
 ### Reproducibility manifest (`artifacts/<id>/manifest.json`)
-Written by the child process at start, finalised at the end. Stored as an artifact of kind `MANIFEST`.
+Written by the supervisor at start (`outcome: null`) and finalised once the child has exited, so crashed and
+cancelled runs have one too. Stored as an artifact of kind `MANIFEST`; the second write updates the same row.
 
 ```json
 {
@@ -62,23 +63,24 @@ Written by the child process at start, finalised at the end. Stored as an artifa
   "module": { "key": "paged_attention.block_manager", "version": "0.1.0" },
   "code": { "gitCommit": "a1b2c3d", "gitDirty": false },
   "config": { "...": "fully resolved config incl. defaults" },
-  "configSha256": "…canonical JSON hash…",
+  "resolvedConfigSha256": "…canonical JSON hash of config above…",
   "workload": { "generator": "poisson_requests", "params": { "...": "..." } },
   "seed": 42,
   "environment": {
-    "python": "3.12.2", "platform": "macOS-27.0-arm64", "machine": "arm64",
+    "workerVersion": "0.1.0", "python": "3.12.2", "platform": "macOS-27.0-arm64", "machine": "arm64",
     "cpuModel": "Apple M1", "logicalCpus": 8, "memoryBytes": 8589934592,
-    "packages": { "numpy": "2.5.5", "torch": "2.15.0", "scipy": "1.18.1" },
+    "packages": { "numpy": "2.5.5", "torch": "2.15.0", "scipy": "1.18.1", "pydantic": "2.14.4" },
     "torch": { "numThreads": 4, "mpsAvailable": true },
-    "deviceRequested": "mps", "deviceUsed": "mps",
+    "device": "mps",
     "envVars": { "OMP_NUM_THREADS": "4", "PYTHONHASHSEED": "0" },
     "powerSource": "AC"
   },
   "timestamps": { "startedAt": "…", "completedAt": "…" },
-  "outcome": { "status": "COMPLETED", "exitCode": 0 }
+  "outcome": { "status": "COMPLETED", "exitCode": 0, "failureReason": null }
 }
 ```
 
+`gitDirty` covers the worker's source only, and is `null` when there is no git repository (Docker).
 `gitDirty: true` must be visible in the UI: results from uncommitted code are not reproducible.
 
 ## 3. Scheduling

@@ -31,7 +31,10 @@ public class WorkerClientConfig {
     @Bean
     public RestClient workerRestClient(RestClient.Builder builder, WorkerProperties properties) {
         // JDK HttpClient enforces the connect timeout (time to open the TCP connection)...
+        // HTTP/1.1 only: the default also offers an HTTP/2 upgrade, and the worker's server (uvicorn)
+        // then loses the body of POST /v1/runs and rejects every dispatch.
         HttpClient httpClient = HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
                 .connectTimeout(properties.connectTimeout())
                 .build();
         // ...and the request factory enforces the read timeout (time to wait for the response).

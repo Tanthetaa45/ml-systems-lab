@@ -152,8 +152,9 @@
 \vfill
 {\small\color{muted}
 Covers: Milestone 1 (Foundation), Milestone 2a (Experiment infrastructure, backend),\\
-Milestone 2b step 1 (worker module registry) and the redesigned frontend.\\[4pt]
-State of \texttt{main} after PR \#3 (commit \texttt{1b71a6d}), 17 December 2026.\par}
+Milestone 2b steps 1--4 (registry, worker client and sync, worker runs, event ingestion),\\
+step 5 (scheduler and watchdog, drafted) and the redesigned frontend.\\[4pt]
+State of branch \texttt{tanmay} after commit \texttt{5b6f3b4} plus step 4, 19 December 2026.\par}
 \end{titlepage}
 
 \tableofcontents
@@ -189,7 +190,7 @@ It is built as three cooperating programs plus a database:
 \midrule\endhead
 1  & Foundation & Postgres, backend, worker and frontend boot, report health, pass CI. & \textcolor{okc}{done}\\
 2a & Experiment infrastructure (backend) & Schema, paper catalog, experiment state machine, experiment + telemetry REST API. & \textcolor{okc}{done}\\
-2b & Worker \& pipeline & Module registry (\textbf{step 1 done}); worker client + sync, dispatch, subprocess runs, ordered events, scheduler, watchdog, artifacts (next). & \textcolor{accent}{active}\\
+2b & Worker \& pipeline & Registry, worker client + sync, subprocess runs with ordered event delivery, event ingestion (\textbf{steps 1--4 done}); scheduler + watchdog (step 5, drafted); artifacts (step 6). & \textcolor{accent}{active}\\
 3  & PagedAttention & Block allocator, copy-on-write, prefix cache, fragmentation study. & planned\\
 4  & Frontend dashboard & Live monitoring, schema-driven forms, charts with evidence badges (most UI now exists). & \textcolor{accent}{active}\\
 5--8 & ZeRO, Orca, TVM, FlexGen & One research module family per paper. & planned\\
@@ -202,7 +203,7 @@ Section~\ref{sec:design} explains the \emph{system design} with diagrams. Sectio
 and~\ref{sec:python} teach the \emph{Spring Boot} and \emph{Python} concepts the code uses, with real
 excerpts. Section~\ref{sec:interact} shows how the two languages cooperate. Section~\ref{sec:frontend}
 covers the React side. Section~\ref{sec:flows} walks through every important request flow end to end.
-Section~\ref{sec:code} is the \emph{file-by-file code breakdown}. Section~\ref{sec:concepts} lists every
+Section~\ref{sec:m2b} documents the Milestone 2b run pipeline as built. Section~\ref{sec:code} is the \emph{file-by-file code breakdown}. Section~\ref{sec:concepts} lists every
 concept, marked \new{} (learned during M2a/M2b/frontend v2) or \old{} (from Milestone 1).
 Files that exist but are still empty are marked \plan{} -- they are placeholders from the file map.
 \end{keyidea}
@@ -960,7 +961,7 @@ $\rightarrow$ \texttt{getJson} sees a non-2xx status and a problem body $\righta
 If the backend is down, \texttt{fetch} itself rejects and the user sees ``Backend unreachable'' via
 \texttt{NetworkError}.
 
-\subsection{The run pipeline (Milestone 2b, designed, not yet built)}
+\subsection{The run pipeline (Milestone 2b; built in steps 2--5, see \S\ref{sec:m2b})}
 
 \begin{figure}[h]
 \centering
@@ -983,7 +984,7 @@ If the backend is down, \texttt{fetch} itself rejects and the user sees ``Backen
   \rmsg{ing}{sup}{6.3}{204 (or 409 expectedSeq on a gap)}
   \note{sch}{6.9}{ExperimentWatchdog: RUNNING with stale heartbeat $\rightarrow$ FAILED / HEARTBEAT\_TIMEOUT}
 \end{tikzpicture}}
-\caption{Planned dispatch and event ingestion (docs/api/worker-protocol.md). Delivery is at-least-once,
+\caption{Dispatch and event ingestion (docs/api/worker-protocol.md); \S\ref{sec:m2b} explains each box. Delivery is at-least-once,
 in order and idempotent: a retried batch that was already committed is harmless.}
 \end{figure}
 
@@ -1002,6 +1003,463 @@ final \texttt{run.failed} with \texttt{CHILD\_CRASHED} or \texttt{OUT\_OF\_MEMOR
   \item \texttt{make frontend-dev}: Vite on \texttt{:5173}; the sidebar and dashboard poll
         \texttt{/actuator/health} and show Backend/Database status.
 \end{enumerate}
+
+% =====================================================================================
+\section{Milestone 2b: the run pipeline, built}\label{sec:m2b}
+% =====================================================================================
+
+Section~\ref{sec:flows} described the run pipeline as a design. This section documents it as
+\emph{code}. Milestone 2b was built in five steps; each one adds one link in the chain
+``press Run $\rightarrow$ a child process computes $\rightarrow$ numbers appear in the browser''.
+
+\begin{longtable}{@{}l L{4.6cm} L{7.4cm} l@{}}
+\toprule
+\textbf{Step} & \textbf{What} & \textbf{Main files} & \textbf{Status}\\
+\midrule\endhead
+1 & Worker module registry & \texttt{module.py}, \texttt{registry.py}, \texttt{dummy\_experiment.py}, \texttt{GET /v1/modules} & \textcolor{okc}{done}\\
+2 & Backend worker client + catalog sync & \texttt{WorkerClient}, \texttt{WorkerClientConfig}, \texttt{ImplementationSyncService} & \textcolor{okc}{done}\\
+3 & Worker runs: dispatch, child process, event delivery & \texttt{runs.py}, \texttt{errors.py}, \texttt{RunManager}, \texttt{RunSupervisor}, \texttt{child.py}, \texttt{EventForwarder} & \textcolor{okc}{done}\\
+4 & Backend event ingestion & \texttt{WorkerEventController}, \texttt{RunEventIngestionService}, \texttt{RunEvent} & \textcolor{okc}{done}\\
+5 & Backend scheduler + watchdog & \texttt{ExperimentScheduler}, \texttt{ExperimentWatchdog}, \texttt{SchedulingProperties} & \textcolor{accent}{drafted}\\
+6 & Artifacts and run manifest & \texttt{artifact/*}, \texttt{manifest.py} & planned\\
+\bottomrule
+\end{longtable}
+
+\begin{figure}[h]
+\centering
+\fitfig{\begin{tikzpicture}[node distance=0.55cm and 0.9cm]
+  \node[tbox] (ui) {React UI\\\scriptsize ``Run''};
+  \node[jbox,right=of ui] (api) {ExperimentService\\\scriptsize QUEUED row};
+  \node[jbox,right=of api] (sch) {ExperimentScheduler\\\scriptsize step 5};
+  \node[jbox,right=of sch] (wc) {WorkerClient\\\scriptsize step 2};
+  \node[pbox,below=1.3cm of wc] (rm) {RunManager\\\scriptsize step 3};
+  \node[pbox,left=of rm] (sup) {RunSupervisor\\\scriptsize step 3};
+  \node[pbox,left=of sup] (ch) {child process\\\scriptsize module.run()};
+  \node[pbox,below=1.1cm of sup] (fw) {EventForwarder\\\scriptsize step 3};
+  \node[jbox,left=of fw] (ing) {RunEventIngestion-\\Service \scriptsize step 4};
+  \node[dbox,left=of ing] (db) {PostgreSQL};
+  \draw[arr] (ui) -- (api);
+  \draw[arr] (api) -- (sch);
+  \draw[arr] (sch) -- (wc);
+  \draw[arr] (wc) -- node[lbl,right]{POST /v1/runs} (rm);
+  \draw[arr] (rm) -- (sup);
+  \draw[arr] (sup) -- node[lbl,above]{spawn} (ch);
+  \draw[darr] (ch.south) |- node[lbl,pos=0.25,left]{NDJSON\\stdout} (fw.west);
+  \draw[arr] (sup) -- node[lbl,right]{seq} (fw);
+  \draw[arr] (fw) -- node[lbl,above]{batches} (ing);
+  \draw[arr] (ing) -- (db);
+  \draw[darr] (db.north) |- (ui.south) node[lbl,pos=0.2,left]{polling};
+\end{tikzpicture}}
+\caption{The finished chain. Solid arrows are calls, dashed arrows are data flowing back.}
+\end{figure}
+
+% ---------------------------------------------------------------------------------
+\subsection{Step 2 -- the backend talks to the worker: \texttt{WorkerClient}}
+
+\textbf{Problem.} The backend must call the worker over HTTP: ask for its modules, send runs, cancel
+runs. Scattering raw HTTP code over many services would repeat URLs, headers, timeouts and error
+handling everywhere.
+
+\textbf{Solution: one typed client.} \texttt{WorkerClient} is the only class that knows the worker's
+URLs. Everything else calls Java methods: \texttt{health()}, \texttt{listModules()},
+\texttt{dispatch(...)}, \texttt{cancelRun(id)}, \texttt{runStatus(id)}.
+
+\begin{lstlisting}[language=Java]
+@Bean
+public RestClient workerRestClient(RestClient.Builder builder, WorkerProperties properties) {
+    HttpClient httpClient = HttpClient.newBuilder()
+            .connectTimeout(properties.connectTimeout()).build();
+    JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
+    requestFactory.setReadTimeout(properties.readTimeout());
+    return builder.baseUrl(properties.baseUrl().toString())
+            .defaultHeader(TOKEN_HEADER, properties.sharedSecret())
+            .requestFactory(requestFactory).build();
+}
+\end{lstlisting}
+
+\paragraph{Concepts.}
+\begin{description}[style=nextline,leftmargin=0.6cm]
+  \item[\texttt{RestClient} (Spring 6.1+)] A fluent, synchronous HTTP client:
+        \texttt{get().uri(...).retrieve().body(Type.class)}. With virtual threads, blocking calls are
+        cheap, so a synchronous client is the simplest correct choice.
+  \item[Connect timeout vs read timeout] Connect = how long to wait for the TCP connection (a dead
+        host fails fast, 2~s). Read = how long to wait for the answer once connected (10~s). Without
+        timeouts one hung worker would freeze a backend thread forever.
+  \item[Default header] \texttt{X-Worker-Token} is added once in the bean, so no call can forget it.
+  \item[Exception translation] Every transport failure (\texttt{RestClientException}) becomes one
+        domain exception, \texttt{WorkerUnavailableException}. Callers handle ``worker down'' once,
+        without knowing which HTTP library is underneath (\emph{abstraction}).
+  \item[\texttt{ParameterizedTypeReference}] Java erases generic types at run time
+        (\emph{type erasure}): \texttt{List.class} cannot say ``list of descriptors''. The anonymous
+        subclass \texttt{new ParameterizedTypeReference<List<WorkerModuleDescriptor>>()\{\}} keeps the
+        element type, so Jackson builds real objects instead of maps.
+  \item[\texttt{retrieve()} vs \texttt{exchange()}] \texttt{retrieve()} treats 4xx/5xx as errors
+        and throws. For dispatch, 400/404/409/503 are \emph{normal answers} with meanings, so
+        \texttt{exchange((req, res) -> res.getStatusCode().value())} returns the raw status and the
+        enum \texttt{DispatchOutcome.fromStatus} maps it (step 5).
+\end{description}
+
+\subsubsection*{Catalog sync: \texttt{ImplementationSyncService}}
+The worker is the source of truth for \emph{which modules exist}; the database is the source of truth
+for \emph{everything the UI lists}. The sync copies one into the other:
+
+\begin{enumerate}
+  \item \texttt{@Scheduled(initialDelay = 5 s, fixedDelay = 60 s)} calls \texttt{sync()}.
+  \item \texttt{workerClient.listModules()} returns descriptors (key, version, paper, schema, devices).
+  \item In \emph{one} transaction (\texttt{TransactionTemplate}): unknown key+version $\rightarrow$
+        insert; known $\rightarrow$ \texttt{Implementation.refresh(...)}; active in the DB but no longer
+        offered $\rightarrow$ \texttt{Implementation.retire()} (never deleted: old experiments still
+        point at it).
+  \item A down worker just logs a warning; the next tick retries.
+\end{enumerate}
+
+\begin{keyidea}[\texttt{@Scheduled} and why the sync is switchable]
+\texttt{@EnableScheduling} on the application class makes Spring run every \texttt{@Scheduled}
+method on a timer thread. \texttt{fixedDelay} waits the interval \emph{after} the previous run ends,
+so slow runs never overlap. The property \texttt{mlsl.catalog.auto-sync} turns the timer into a no-op
+in integration tests, where no real worker exists; tests call \texttt{sync()} directly with a mocked
+client (\texttt{@MockitoBean}).
+\end{keyidea}
+
+\begin{tradeoff}[\texttt{TransactionTemplate} instead of \texttt{@Transactional}]
+\texttt{@Transactional} works through a Spring \emph{proxy}: a call from a method of the same class
+bypasses the proxy and gets no transaction (the \emph{self-invocation} pitfall). The sync (and later
+the scheduler) needs several short transactions inside one method, with an HTTP call \emph{between}
+them, so it uses the programmatic \texttt{transaction.execute(status -> ...)} instead. Holding a
+database transaction open across a network call would keep row locks for seconds.
+\end{tradeoff}
+
+% ---------------------------------------------------------------------------------
+\subsection{Step 3 -- the worker runs experiments}
+
+\subsubsection*{The HTTP surface: \texttt{app/routes/runs.py} and \texttt{app/errors.py}}
+
+\begin{longtable}{@{}L{4.4cm} L{3.4cm} L{7.6cm}@{}}
+\toprule
+\textbf{Endpoint} & \textbf{Answers} & \textbf{Meaning}\\
+\midrule\endhead
+\texttt{POST /v1/runs} & 202 / 400 / 404 / 409 / 503 & accepted / invalid config / unknown module / already known / no free slot\\
+\texttt{GET /v1/runs/\{id\}} & 200 / 404 & \texttt{\{state, pid, lastSeq, exitCode\}}\\
+\texttt{POST /v1/runs/\{id\}/cancel} & 202 / 404 & SIGTERM, then SIGKILL after the grace period\\
+\bottomrule
+\end{longtable}
+
+The routes contain \emph{no} \texttt{try/except}. They call \texttt{RunManager}, which raises domain
+errors (\texttt{InvalidConfigError}, \texttt{UnknownModuleError}, \texttt{RunAlreadyExistsError},
+\texttt{NoFreeSlotError}, \texttt{RunNotFoundError}). One exception handler maps them:
+
+\begin{lstlisting}[language=Python]
+STATUS_BY_ERROR: dict[type[WorkerError], int] = {
+    InvalidConfigError: 400, UnknownModuleError: 404, RunNotFoundError: 404,
+    RunAlreadyExistsError: 409, NoFreeSlotError: 503,
+}
+async def _handle_worker_error(_: Request, exc: Exception) -> JSONResponse:
+    status = next((code for kind, code in STATUS_BY_ERROR.items() if isinstance(exc, kind)), 500)
+    ...
+app.add_exception_handler(WorkerError, _handle_worker_error)
+\end{lstlisting}
+
+This is the Python twin of the backend's \texttt{GlobalExceptionHandler}: a \emph{table} replaces a
+chain of \texttt{if}s, and a new error type costs one line. The token is checked by a FastAPI
+dependency (\texttt{Depends(require\_worker\_token)}) on the router, so every run endpoint is protected.
+
+\paragraph{The lifespan.} \texttt{create\_app} uses FastAPI's \texttt{lifespan} async context manager:
+code before \texttt{yield} builds the \texttt{RunManager} at start-up; code after \texttt{yield} calls
+\texttt{run\_manager.shutdown()} when Uvicorn stops, so no child process is ever orphaned.
+
+\subsubsection*{\texttt{RunManager}: admission control}
+\begin{lstlisting}[language=Python]
+def submit(self, request: RunRequest) -> RunAccepted:
+    module = self._registry.get(request.module_key, request.module_version)   # 404
+    self._registry.validate_config(module, request.config)                     # 400
+    self._check_device(module, request.device)                                 # 400
+    with self._lock:
+        self._forget_expired()
+        if request.experiment_id in self._runs: raise RunAlreadyExistsError(...)   # 409
+        if self._count_active() >= self.max_concurrent_runs:
+            raise NoFreeSlotError(...)                                    # 503
+        supervisor = self._new_supervisor(request)
+        self._runs[request.experiment_id] = supervisor
+        supervisor.start()
+\end{lstlisting}
+
+\begin{description}[style=nextline,leftmargin=0.6cm]
+  \item[Check-then-act under one lock] ``Is a slot free?'' and ``take the slot'' must be one
+        indivisible step. Without the lock, two simultaneous requests could both see one free slot
+        and both start (a \emph{race condition}). Slow, read-only checks (schema validation) run
+        \emph{before} taking the lock, so the lock is held only for microseconds.
+  \item[\texttt{threading.Lock} is not re-entrant] A thread that already holds it and tries again
+        deadlocks itself; private helpers like \texttt{\_count\_active} therefore document ``caller
+        holds the lock'' instead of locking again.
+  \item[Bounded memory] Finished runs stay queryable for a retention period, then
+        \texttt{\_forget\_expired} drops them, so the dictionary cannot grow forever.
+\end{description}
+
+\subsubsection*{\texttt{RunSupervisor}: one child process per run}
+
+\begin{figure}[h]
+\centering
+\fitfig{\begin{tikzpicture}[node distance=0.6cm and 1.2cm]
+  \node[pbox,minimum height=1.3cm] (sup) {RunSupervisor\\\scriptsize (worker process)};
+  \node[pbox,minimum height=1.3cm,right=5.2cm of sup] (ch) {child\\\scriptsize python -m ...child};
+  \draw[arr] ([yshift=8pt]sup.east) -- node[lbl,above]{stdin: RunRequest JSON, then close} ([yshift=8pt]ch.west);
+  \draw[darr] ([yshift=-8pt]ch.west) -- node[lbl,below]{stdout: one JSON event per line} ([yshift=-8pt]sup.east);
+  \node[gbox,below=1.2cm of sup,xshift=-2.2cm] (t1) {thread: stdout pump\\\scriptsize events $\rightarrow$ forwarder};
+  \node[gbox,right=0.4cm of t1] (t2) {thread: stderr pump\\\scriptsize lines $\rightarrow$ log events};
+  \node[gbox,right=0.4cm of t2] (t3) {thread: supervise\\\scriptsize wait(), then \_finish};
+  \draw[darr] (sup) -- (t1); \draw[darr] (sup) -- (t2); \draw[darr] (sup) -- (t3);
+\end{tikzpicture}}
+\caption{The supervisor feeds the child one request on stdin and reads events back on stdout.}
+\end{figure}
+
+\begin{description}[style=nextline,leftmargin=0.6cm]
+  \item[Why a separate process at all] Research code can crash, leak memory, call
+        \texttt{os.\_exit}, or segfault in a native library. In its own process it can only kill
+        \emph{itself}; the worker survives and reports \texttt{CHILD\_CRASHED}. Processes also give
+        true parallelism (no shared GIL) and a hard boundary for memory measurement.
+  \item[\texttt{subprocess.Popen}] Starts \texttt{sys.executable -m mlsl\_worker.execution.child}
+        -- the same interpreter, so the child sees the worker's virtual environment.
+  \item[\texttt{start\_new\_session=True}, process groups] The child becomes the leader of a new
+        \emph{process group}. \texttt{os.killpg(pid, signal)} then signals the child \emph{and}
+        everything it started (e.g. PyTorch helper processes) in one call.
+  \item[SIGTERM then SIGKILL] SIGTERM is a polite request that code can catch to clean up; SIGKILL
+        cannot be caught. Cancel sends SIGTERM, waits \texttt{cancel\_grace\_seconds}, then sends
+        SIGKILL only if the child is still alive.
+  \item[Pipes and the deadlock they can cause] A pipe has a small kernel buffer (often 64~KiB). If the
+        child writes much to stderr and nobody reads it, the buffer fills, the child blocks on
+        \texttt{write} forever, and the parent waiting for it to exit blocks too. Two dedicated reader
+        threads (\emph{pumps}) drain stdout and stderr continuously, so neither pipe can fill.
+  \item[NDJSON] ``Newline-delimited JSON'': one complete JSON object per line. Lines are a natural
+        framing for a stream: the reader never has to guess where one message ends.
+  \item[Protecting the event stream] Research code may \texttt{print()}. In the child,
+        \texttt{EventChannel.claim\_stdout} duplicates the real stdout file descriptor
+        (\texttt{os.dup}) for events and points file descriptor 1 at stderr (\texttt{os.dup2}), so a
+        stray print becomes a log line instead of corrupting the event stream.
+  \item[\texttt{threading.Event}] A thread-safe boolean flag that other threads can \texttt{wait()}
+        on. \texttt{\_done} (child exited, slot free) and \texttt{\_settled} (every event delivered)
+        let tests and shutdown wait precisely instead of sleeping.
+  \item[Exactly one terminal event] \texttt{\_finish} decides, first match wins: cancel requested
+        $\rightarrow$ \texttt{run.cancelled}; exit 0 $\rightarrow$ \texttt{run.completed}; the child
+        reported \texttt{run.failed} $\rightarrow$ that reason; any other exit $\rightarrow$
+        \texttt{run.failed}/\texttt{CHILD\_CRASHED}. The child's own \texttt{run.failed} is held
+        back until the exit code is known, so the backend never sees two endings.
+\end{description}
+
+\subsubsection*{\texttt{child.py}: inside the child}
+\texttt{ChildRunner.run} re-validates the request (cheap insurance), builds an
+\texttt{ExperimentContext} (seed, device, workload, \texttt{np.random.default\_rng(seed)}, artifact
+directory, a \texttt{MetricRecorder}) and calls \texttt{module.run(config, ctx)}. Any exception
+becomes \texttt{run.failed}/\texttt{MODULE\_ERROR} plus a traceback on stderr. The exit code tells the
+supervisor what happened even if the event never arrives.
+
+\begin{keyidea}[Determinism from the seed]
+All randomness comes from one generator built from the experiment's seed. Same seed + same config
+$\Rightarrow$ same metric values; a test runs the dummy module twice and compares. This is what makes
+``rerun'' meaningful and is the basis of the M9 reproducibility check.
+\end{keyidea}
+
+\subsubsection*{\texttt{EventForwarder}: at-least-once, in-order delivery}
+
+\begin{figure}[h]
+\centering
+\fitfig{\begin{tikzpicture}[node distance=0.5cm and 1.0cm]
+  \node[pbox] (pub) {publish(type, data)\\\scriptsize assigns seq = n+1};
+  \node[gbox,right=of pub] (hist) {history list\\\scriptsize 1 2 3 \dots{} n};
+  \node[gbox,right=of hist] (loop) {sender thread\\\scriptsize wait: 100 events,\\\scriptsize 0.5 s, or lifecycle};
+  \node[jbox,right=of loop] (be) {backend\\\scriptsize /events};
+  \draw[arr] (pub) -- (hist);
+  \draw[arr] (hist) -- (loop);
+  \draw[arr] (loop) -- node[lbl,above]{batch} (be);
+  \draw[darr] (be.south) to[bend left=25] node[lbl,below]{204 advance $\cdot$ 409 rewind to expectedSeq $\cdot$ 401/404 stop $\cdot$ else back off and retry} (loop.south);
+\end{tikzpicture}}
+\caption{One sender thread per run, never more than one batch in flight.}
+\end{figure}
+
+\begin{description}[style=nextline,leftmargin=0.6cm]
+  \item[Sequence numbers] The supervisor, not the child, numbers events 1, 2, 3, \dots{} A gapless
+        sequence lets the backend detect duplicates (\texttt{seq} already seen) and losses (a jump).
+  \item[Delivery guarantees] \emph{At-most-once} may lose events; \emph{exactly-once} is impossible
+        over an unreliable network in general; \emph{at-least-once} resends until acknowledged and
+        may duplicate. We pick at-least-once and make the receiver \emph{idempotent} (applying the same
+        event twice has the effect of applying it once), which gives exactly-once \emph{effects}.
+  \item[Batching] Up to 100 events per request, flushed every 0.5~s or immediately for lifecycle
+        events (\texttt{run.started}, \texttt{run.completed}, \dots). Batching turns thousands of
+        metric points into a few dozen HTTP calls; the urgent flush keeps the status badge snappy.
+  \item[\texttt{threading.Condition}] A lock plus ``sleep until notified or timeout''.
+        \texttt{publish} appends under the lock and \texttt{notify()}s when urgent;
+        \texttt{\_loop} uses \texttt{wait\_for(predicate, timeout=0.5)}. The network call itself runs
+        \emph{outside} the lock, so a slow backend never blocks the child's events.
+  \item[Exponential backoff] On failure wait 0.5~s, then 1, 2, 4, \dots{} capped at 30~s. A backend
+        that restarts is not hammered, yet recovery is quick.
+  \item[Strategy pattern] \texttt{EventTransport} is an abstract base class with one method,
+        \texttt{send}. \texttt{HttpEventTransport} is the real one; tests inject a
+        \texttt{RecordingTransport} that scripts answers (``409 expected 3'', ``fail twice''). The
+        forwarder's logic is tested without any network.
+\end{description}
+
+% ---------------------------------------------------------------------------------
+\subsection{Step 4 -- the backend receives events}
+
+\begin{lstlisting}[language=Java]
+@Transactional
+public void ingest(UUID experimentId, List<RunEvent> events) {
+    Experiment experiment = experiments.findForUpdate(experimentId)
+            .orElseThrow(() -> new ResourceNotFoundException("Experiment", experimentId));
+    Instant now = clock.instant();
+    for (RunEvent event : events) {
+        long expected = experiment.getLastEventSeq() + 1;
+        if (event.seq() < expected) continue;          // duplicate: skip
+        if (event.seq() > expected)                    // gap: roll back
+            throw new EventSequenceGapException(expected, event.seq());
+        apply(experiment, event, now);                 // log, metric, lifecycle
+        experiment.recordEvent(event.seq(), now);      // high-water mark
+    }
+}
+\end{lstlisting}
+
+\begin{description}[style=nextline,leftmargin=0.6cm]
+  \item[High-water mark] \texttt{last\_event\_seq} on the experiment row is ``everything up to here is
+        applied''. Comparing each incoming \texttt{seq} against it gives three cases: below
+        (duplicate, skip), equal to next (apply), above (gap, reject). This is the idempotent receiver
+        that completes the at-least-once design.
+  \item[Transaction = all or nothing] The whole batch is one transaction. On a gap the exception
+        rolls back every row written by that batch, and the worker resends from \texttt{expectedSeq}.
+        Partial batches can never be half-applied.
+  \item[Pessimistic locking: \texttt{SELECT \dots{} FOR UPDATE}] \texttt{findForUpdate} carries
+        \texttt{@Lock(PESSIMISTIC\_WRITE)}. A second transaction asking for the same row waits until
+        the first commits, so a retried batch and a new batch can never both read the same
+        \texttt{last\_event\_seq}. \emph{Optimistic} locking (\texttt{@Version}) would instead fail one
+        of them and need a retry loop.
+  \item[Lifecycle through the domain] \texttt{run.started} calls \texttt{markStarted}, \texttt{run.completed}
+        \texttt{markCompleted}, and so on: the state machine is reused, never bypassed. Lifecycle
+        events for an experiment that is already terminal (user cancelled, then the worker reports
+        completion) are logged and ignored -- a late message is not an error.
+  \item[Tolerant reading] An unknown event type is ignored (forward compatibility); an unknown
+        failure reason becomes \texttt{INTERNAL\_ERROR} instead of rejecting the batch.
+  \item[Records with behaviour] \texttt{RunEvent} is a record whose compact constructor replaces a
+        null \texttt{data} with an empty map, and whose helpers \texttt{text}, \texttt{number},
+        \texttt{map} use \emph{pattern matching for instanceof}
+        (\texttt{data.get(k) instanceof Number n ? n : null}). Callers never cast raw maps.
+  \item[\texttt{@Valid} on a generic element] \texttt{List<@Valid RunEvent>} makes Bean Validation
+        check every event in the batch, not just the list.
+\end{description}
+
+\subsubsection*{\texttt{WorkerEventController}: authentication and status codes}
+\begin{lstlisting}[language=Java]
+private void requireToken(String token) {
+    byte[] given = token == null ? new byte[0] : token.getBytes(StandardCharsets.UTF_8);
+    if (!MessageDigest.isEqual(given, expectedToken)) {
+        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Missing or invalid X-Worker-Token");
+    }
+}
+\end{lstlisting}
+
+\begin{description}[style=nextline,leftmargin=0.6cm]
+  \item[Timing attacks and constant-time comparison] \texttt{String.equals} stops at the first
+        different character, so response time leaks how many leading characters were right.
+        \texttt{MessageDigest.isEqual} always compares every byte.
+  \item[Local \texttt{@ExceptionHandler}] Declared inside the controller, it applies only there and
+        turns \texttt{EventSequenceGapException} into \texttt{409 \{"expectedSeq": n\}} -- the exact
+        body the worker's forwarder reads.
+  \item[Status codes as protocol] 204 applied (no body needed), 400 malformed, 401 bad token (worker
+        stops), 404 unknown run (worker stops), 409 gap (worker rewinds).
+\end{description}
+
+% ---------------------------------------------------------------------------------
+\subsection{Step 5 -- scheduler and watchdog (drafted)}
+
+\begin{planned}[Status]
+Drafted and verified in a scratch copy (87 backend tests green); being typed into the repository.
+Covered here so the design is documented before it lands.
+\end{planned}
+
+\subsubsection*{Dispatch: claim, call, apply}
+\begin{figure}[h]
+\centering
+\fitfig{\begin{tikzpicture}[node distance=0.5cm and 0.8cm]
+  \node[jbox] (pick) {pick oldest 10\\\scriptsize QUEUED, not dispatched};
+  \node[dbox,right=of pick] (claim) {tx 1: lock row,\\\scriptsize markDispatched};
+  \node[pbox,right=of claim] (http) {POST /v1/runs\\\scriptsize no transaction open};
+  \node[dbox,right=of http] (apply) {tx 2: apply\\\scriptsize outcome};
+  \draw[arr] (pick) -- (claim); \draw[arr] (claim) -- (http); \draw[arr] (http) -- (apply);
+  \node[lbl,below=0.25cm of apply,align=left] {202/409 keep claim\\503 release, stop tick\\400 FAILED INVALID\_CONFIG\\404 FAILED DISPATCH\_REJECTED\\network error: release};
+\end{tikzpicture}}
+\caption{Short transactions around one HTTP call.}
+\end{figure}
+
+\begin{description}[style=nextline,leftmargin=0.6cm]
+  \item[Claim / release] \texttt{markDispatched} stamps \texttt{dispatched\_at} and counts the
+        attempt; the status stays QUEUED until \texttt{run.started} arrives.
+        \texttt{releaseDispatch} undoes the claim when the worker is full or unreachable, so the run is
+        picked again on the next tick.
+  \item[Idempotent dispatch] If the worker accepted a run but the answer timed out, the claim is
+        released and the run is sent again. The worker answers 409 (``already known''), which the
+        backend treats as accepted. No run starts twice.
+  \item[Derived queries] \texttt{findTop10ByStatusAndDispatchedAtIsNullOrderByQueuedAtAsc}: Spring
+        Data parses the method name into \texttt{WHERE status = ? AND dispatched\_at IS NULL ORDER BY
+        queued\_at LIMIT 10}. First in, first out.
+  \item[Cancel forwarding] Each tick also finds dispatched runs with \texttt{cancel\_requested\_at}
+        set and calls the worker's cancel. If the worker never heard of the run (404), the backend
+        cancels locally; otherwise it waits for \texttt{run.cancelled}.
+\end{description}
+
+\subsubsection*{Watchdog: timeouts and reconciliation}
+\begin{description}[style=nextline,leftmargin=0.6cm]
+  \item[Heartbeat timeout] Every event refreshes \texttt{last\_heartbeat\_at}. A RUNNING experiment
+        silent for more than 30~s becomes FAILED/\texttt{HEARTBEAT\_TIMEOUT}, and the worker is asked
+        to stop the child (best effort).
+  \item[Dispatch timeout with reconciliation] A run dispatched more than 60~s ago that never started
+        is checked against the worker first (\texttt{GET /v1/runs/\{id\}}). Only if the worker is not
+        running it does it become FAILED/\texttt{DISPATCH\_TIMEOUT}. Asking before acting avoids
+        failing a run that is merely slow to report.
+  \item[Re-check under the lock] Both timeouts re-read the row with \texttt{findForUpdate} and check
+        the condition again before failing it, so an event that arrived a millisecond earlier wins.
+  \item[Time as a parameter] \texttt{sweep(Instant now)} takes ``now'' as an argument; the timer
+        passes \texttt{clock.instant()}, tests pass ``five minutes later''. No sleeping in tests.
+  \item[\texttt{mlsl.execution.*}] \texttt{enabled}, \texttt{poll-interval}, \texttt{dispatch-timeout},
+        \texttt{heartbeat-timeout}, bound to the \texttt{SchedulingProperties} record. Integration tests
+        set \texttt{enabled=false} and drive \texttt{tick()} and \texttt{sweep()} themselves.
+\end{description}
+
+% ---------------------------------------------------------------------------------
+\subsection{How it was tested}
+\begin{longtable}{@{}L{5.6cm} L{10.2cm}@{}}
+\toprule \textbf{Test} & \textbf{What it proves}\\ \midrule\endhead
+\texttt{WorkerClientTest} (3) & Real HTTP against a JDK \texttt{HttpServer}: token header sent, JSON mapped, connection refused $\rightarrow$ \texttt{WorkerUnavailableException}.\\
+\texttt{ImplementationSyncService\-IntegrationTest} (4) & Insert, refresh, retire and ``worker down'' against real Postgres with a mocked client.\\
+\texttt{test\_event\_forwarder.py} (6) & seq numbering, batching, retries with backoff, rewind on 409, stop on 401/404 -- with a scripted transport.\\
+\texttt{test\_run\_manager.py} (9) & Real child processes: success, same seed $\Rightarrow$ same metrics, \texttt{MODULE\_ERROR}, \texttt{CHILD\_CRASHED}, cancel, every admission error.\\
+\texttt{test\_runs\_api.py} (8) & HTTP contract: token, camelCase, every status code.\\
+\texttt{RunEventIngestionServiceTest} (7) & Full run to COMPLETED, resent batch skipped, failure reason kept, late events ignored, cancel, 204/401/404/409.\\
+\texttt{ExperimentSchedulingTest} (7, step 5) & Dispatch request contents, release on 503 / network error, INVALID\_CONFIG, cancel forwarding, heartbeat and dispatch timeouts.\\
+\bottomrule
+\end{longtable}
+
+Totals: backend 80 tests (87 with step 5), worker 42 tests; \texttt{ruff}, \texttt{ruff format} and
+\texttt{mypy --strict} clean; frontend 42 tests, \texttt{tsc} and ESLint clean. A live smoke test
+dispatched a dummy run with curl: 202, \texttt{SUCCEEDED} with \texttt{lastSeq} 15 and exit code 0.
+
+% ---------------------------------------------------------------------------------
+\subsection{Version control lessons from this milestone}
+\begin{description}[style=nextline,leftmargin=0.6cm]
+  \item[Two remotes] \texttt{origin} (GitHub) and \texttt{gitlab}. Each merges pull/merge requests on
+        its own, so each creates its own merge commits.
+  \item[Same code, different history] GitLab had squashed or re-created two commits with new IDs.
+        Git compares \emph{histories}, not contents: both sides seemed to ``add'' the same files, giving
+        about 23 add/add conflicts although the trees were byte-identical
+        (\texttt{git rev-parse <commit>\^{}\{tree\}} proved it).
+  \item[Fix: cherry-pick onto the other base] Create a branch from \texttt{gitlab/main},
+        \texttt{git cherry-pick} only the genuinely new commit, and push it with
+        \texttt{--force-with-lease}, which refuses to overwrite if someone else pushed in the meantime
+        (safer than \texttt{--force}).
+  \item[\texttt{git merge-tree --write-tree}] Performs a merge in memory and reports conflicts
+        without touching the working tree -- a safe way to test a merge first.
+  \item[SSH agent] A passphrase-protected key must be loaded with \texttt{ssh-add} (on macOS with
+        \texttt{--apple-use-keychain}); otherwise the server answers ``Permission denied (publickey)''.
+  \item[IDE refactorings] Dragging a package in the IDE moved \texttt{experiment/domain} under
+        \texttt{repository/} and rewrote a dozen imports. \texttt{git status} and \texttt{git diff
+        --stat} before committing catch such accidents; \texttt{git restore} undoes them.
+\end{description}
 
 % =====================================================================================
 \section{Code breakdown, file by file}\label{sec:code}
@@ -1027,7 +1485,7 @@ Paths are relative to the module root given in each heading.
 \texttt{shared/\allowbreak{}web/\allowbreak{}ConflictException} & Valid request forbidden by current state (e.g. module version no longer active) $\rightarrow$ 409.\\
 \texttt{shared/\allowbreak{}web/\allowbreak{}ApiError} & One \texttt{\{field, message\}} entry inside a 400 response.\\
 \texttt{shared/\allowbreak{}web/\allowbreak{}PageResponse} & Stable page envelope \texttt{\{items, page, size, totalItems, totalPages\}} built from a Spring \texttt{Page} and a mapper.\\
-\texttt{shared/\allowbreak{}config/\allowbreak{}WorkerClientConfig} & \plan{} RestClient bean for calling the worker.\\
+\texttt{shared/\allowbreak{}config/\allowbreak{}WorkerClientConfig} & The \texttt{RestClient} bean for the worker: base URL, connect/read timeouts, \texttt{X-Worker-Token} default header.\\
 \bottomrule
 \end{longtable}
 }
@@ -1045,7 +1503,7 @@ Paths are relative to the module root given in each heading.
 \texttt{web/\allowbreak{}dto/\allowbreak{}PaperSummaryResponse} & One row of the papers list (slug, names, venue, year, moduleCount).\\
 \texttt{web/\allowbreak{}dto/\allowbreak{}PaperDetailResponse} & Every public field of one paper.\\
 \texttt{web/\allowbreak{}dto/\allowbreak{}ImplementationResponse} & One module version incl. \texttt{configSchema} and \texttt{supportedDevices}.\\
-\texttt{service/\allowbreak{}ImplementationSyncService} & \plan{} Pulls \texttt{GET /v1/modules} and upserts \texttt{implementations} (M2b step 2).\\
+\texttt{service/\allowbreak{}ImplementationSyncService} & Every 60 s pulls \texttt{GET /v1/modules} and, in one transaction, inserts, refreshes or retires \texttt{implementations}.\\
 \bottomrule
 \end{longtable}
 }
@@ -1060,7 +1518,7 @@ Paths are relative to the module root given in each heading.
 \texttt{domain/\allowbreak{}FailureReason} & Why a run FAILED (9 values incl. \texttt{HEARTBEAT\_TIMEOUT}, \texttt{CHILD\_CRASHED}, \texttt{INTERNAL\_ERROR}); matches the DB CHECK.\\
 \texttt{domain/\allowbreak{}IllegalState\allowbreak{}TransitionException} & Thrown for forbidden moves $\rightarrow$ 409 with \texttt{from}/\texttt{to}.\\
 \texttt{domain/\allowbreak{}Workload} & Reusable named workload template (generator + parameters).\\
-\texttt{repository/\allowbreak{}ExperimentRepository} & Specifications for list filters; \texttt{@EntityGraph} detail and list queries (no N+1).\\
+\texttt{repository/\allowbreak{}ExperimentRepository} & Specifications for list filters; \texttt{@EntityGraph} detail and list queries (no N+1); \texttt{findForUpdate} (row lock for ingestion); step 5 finders for dispatch, timeouts and cancels.\\
 \texttt{repository/\allowbreak{}ExperimentStatus\allowbreak{}TransitionRepository} & Reads one experiment's history; never writes (cascade does).\\
 \texttt{repository/\allowbreak{}WorkloadRepository} & Inherited CRUD only.\\
 \texttt{service/\allowbreak{}ConfigHasher} & SHA-256 of the config in canonical form (keys sorted at every level).\\
@@ -1070,8 +1528,6 @@ Paths are relative to the module root given in each heading.
 \texttt{web/\allowbreak{}dto/\allowbreak{}ExperimentResponse} & Everything about one experiment, returned by every write so the UI can refresh.\\
 \texttt{web/\allowbreak{}dto/\allowbreak{}ExperimentSummaryResponse} & One list row, with live \texttt{durationMs}.\\
 \texttt{web/\allowbreak{}dto/\allowbreak{}RerunExperimentRequest} & Optional new name for a rerun.\\
-\texttt{service/\allowbreak{}ExperimentScheduler} & \plan{} Claims QUEUED rows (\texttt{SKIP LOCKED}) and dispatches them.\\
-\texttt{service/\allowbreak{}ExperimentWatchdog} & \plan{} Fails RUNNING experiments whose heartbeat is stale.\\
 \bottomrule
 \end{longtable}
 }
@@ -1099,8 +1555,14 @@ Paths are relative to the module root given in each heading.
 \begin{longtable}{@{}L{5.3cm} L{10.7cm}@{}}
 \toprule \textbf{File} & \textbf{Purpose $\cdot$ workflow role}\\ \midrule\endhead
 \texttt{execution/\allowbreak{}client/\allowbreak{}WorkerProperties} & Validated \texttt{mlsl.worker.*} settings record (base URL, shared secret, timeouts).\\
-\texttt{execution/\allowbreak{}client/\allowbreak{}WorkerClient}, \texttt{WorkerUnavailableException}, \texttt{dto/\allowbreak{}*} & \plan{} Typed HTTP client for \texttt{/v1/**} and its DTOs (health, modules, dispatch, run status).\\
-\texttt{execution/\allowbreak{}ingest/\allowbreak{}*} & \plan{} \texttt{POST /internal/v1/runs/\{id\}/events} controller, \texttt{RunEvent}/\texttt{RunEventBatch}, and the ordered, idempotent ingestion service.\\
+\texttt{execution/\allowbreak{}client/\allowbreak{}WorkerClient} & Typed client: \texttt{health}, \texttt{listModules}; step 5 adds \texttt{dispatch}, \texttt{cancelRun}, \texttt{runStatus}. Transport errors $\rightarrow$ \texttt{WorkerUnavailableException}.\\
+\texttt{execution/\allowbreak{}client/\allowbreak{}dto/\allowbreak{}*} & \texttt{WorkerHealthResponse}, \texttt{WorkerModuleDescriptor}; step 5: \texttt{RunDispatchRequest}, \texttt{RunStatusResponse}.\\
+\texttt{execution/\allowbreak{}client/\allowbreak{}DispatchOutcome} & Step 5: worker status code $\rightarrow$ ACCEPTED / INVALID\_CONFIG / UNKNOWN\_MODULE / NO\_FREE\_SLOT.\\
+\texttt{execution/\allowbreak{}ingest/\allowbreak{}dto/\allowbreak{}RunEvent}, \texttt{RunEventBatch} & One event \texttt{\{seq, type, ts, data\}} with typed readers; the validated batch body.\\
+\texttt{execution/\allowbreak{}ingest/\allowbreak{}RunEventIngestionService} & Locks the experiment, skips duplicates, rejects gaps, writes logs/metrics, drives the state machine.\\
+\texttt{execution/\allowbreak{}ingest/\allowbreak{}WorkerEventController} & \texttt{POST /internal/v1/runs/\{id\}/events}: constant-time token check; 204 / 401 / 404 / 409 \texttt{\{expectedSeq\}}.\\
+\texttt{execution/\allowbreak{}ingest/\allowbreak{}EventSequenceGapException} & ``Events missing before this one''; carries \texttt{expectedSeq}.\\
+\texttt{execution/\allowbreak{}scheduling/\allowbreak{}*} & Step 5 (drafted): \texttt{ExperimentScheduler} (claim, dispatch, release, cancel forwarding), \texttt{ExperimentWatchdog} (heartbeat and dispatch timeouts), \texttt{SchedulingProperties}.\\
 \texttt{artifact/\allowbreak{}*} & \plan{} Artifact entity, kinds, repository, local file-system storage, service and download controller.\\
 \bottomrule
 \end{longtable}
@@ -1117,7 +1579,9 @@ Paths are relative to the module root given in each heading.
 \texttt{support/\allowbreak{}PostgresIntegrationTest} & Base class: one shared Testcontainers Postgres for the whole run.\\
 \texttt{experiment/\allowbreak{}domain/\allowbreak{}ExperimentStatusTest} & 55 cases: transition matrix, entity lifecycle, cancel rules.\\
 \texttt{experiment/\allowbreak{}service/\allowbreak{}ExperimentService\allowbreak{}IntegrationTest} & 9 cases: create/submit/cancel/rerun/list against real Postgres.\\
-\texttt{execution/\allowbreak{}ingest/\allowbreak{}RunEventIngestionServiceTest} & \plan{} Ordering, deduplication and gap detection.\\
+\texttt{execution/\allowbreak{}client/\allowbreak{}WorkerClientTest} & 3 cases against a JDK \texttt{HttpServer}.\\
+\texttt{catalog/\allowbreak{}service/\allowbreak{}ImplementationSync\allowbreak{}ServiceIntegrationTest} & 4 cases: insert, refresh, retire, worker down.\\
+\texttt{execution/\allowbreak{}ingest/\allowbreak{}RunEventIngestionServiceTest} & 7 cases: full run, duplicates skipped, failure reason, late events, cancel, 204/401/404/409.\\
 \bottomrule
 \end{longtable}
 }
@@ -1129,30 +1593,37 @@ Paths are relative to the module root given in each heading.
 \toprule \textbf{File} & \textbf{Purpose $\cdot$ workflow role}\\ \midrule\endhead
 \texttt{\_\_init\_\_.py} & Package marker; the version number in one place.\\
 \texttt{\_\_main\_\_.py} & Entry point: settings $\rightarrow$ JSON logging $\rightarrow$ Uvicorn.\\
-\texttt{app/\allowbreak{}main.py} & \texttt{create\_app()} factory; includes the health and modules routers.\\
-\texttt{app/\allowbreak{}dependencies.py} & Providers for \texttt{Depends}: settings and the module registry.\\
+\texttt{app/\allowbreak{}main.py} & \texttt{create\_app()} factory; health, modules and runs routers; lifespan builds the \texttt{RunManager} and shuts it down; installs error handlers.\\
+\texttt{app/\allowbreak{}dependencies.py} & Providers for \texttt{Depends}: settings, registry, run manager, and the \texttt{X-Worker-Token} check.\\
+\texttt{app/\allowbreak{}errors.py} & \texttt{STATUS\_BY\_ERROR}: one handler maps every \texttt{WorkerError} to its HTTP status.\\
+\texttt{app/\allowbreak{}routes/\allowbreak{}runs.py} & \texttt{POST /v1/runs}, \texttt{GET /v1/runs/\{id\}}, \texttt{POST /v1/runs/\{id\}/cancel}.\\
 \texttt{app/\allowbreak{}routes/\allowbreak{}health.py} & \texttt{GET /v1/health}: version, capacity, devices (protocol \S1).\\
 \texttt{app/\allowbreak{}routes/\allowbreak{}modules.py} & \texttt{GET /v1/modules}: \texttt{registry.describe()}.\\
 \texttt{core/\allowbreak{}config.py} & \texttt{Settings} (pydantic-settings): port, backend URL, secret, max concurrent runs, artifact root.\\
-\texttt{core/\allowbreak{}contracts.py} & Pydantic halves of the protocol; \texttt{ModuleInfo} today.\\
+\texttt{core/\allowbreak{}contracts.py} & Pydantic halves of the protocol: \texttt{ModuleInfo}, \texttt{RunRequest}, \texttt{RunAccepted}, \texttt{RunStatus}, \texttt{RunEvent}, \texttt{EventBatch} (camelCase on the wire).\\
 \texttt{core/\allowbreak{}device.py} & Detects \texttt{cpu} and, natively on Apple Silicon, \texttt{mps}.\\
-\texttt{core/\allowbreak{}errors.py} & \texttt{WorkerError} hierarchy: \texttt{UnknownModuleError}, \texttt{InvalidConfigError}.\\
+\texttt{core/\allowbreak{}errors.py} & \texttt{WorkerError} hierarchy: unknown module, invalid config, run exists, run not found, no free slot.\\
 \texttt{core/\allowbreak{}logging.py} & JSON-lines formatter shared with Uvicorn.\\
 \texttt{execution/\allowbreak{}module.py} & \texttt{ExperimentModule[C]} abstract base and \texttt{ExperimentContext}.\\
 \texttt{execution/\allowbreak{}registry.py} & \texttt{ModuleRegistry}: \texttt{get}, \texttt{validate\_config}, \texttt{describe}.\\
 \texttt{metrics/\allowbreak{}evidence.py} & \texttt{EvidenceClass} \texttt{StrEnum}, identical to Java and SQL.\\
 \texttt{metrics/\allowbreak{}recorder.py} & \texttt{MetricRecorder}: validates and emits \texttt{metric} events.\\
 \texttt{diagnostics/\allowbreak{}dummy\_experiment.py} & Controllable test module: steps, metrics, and on demand fail / crash / hang.\\
-\texttt{app/\allowbreak{}routes/\allowbreak{}runs.py}, \texttt{execution/\allowbreak{}run\_manager.py}, \texttt{child.py}, \texttt{event\_forwarder.py} & \plan{} Run dispatch, the supervisor, the per-run child and the event batching/retry loop.\\
+\texttt{execution/\allowbreak{}run\_manager.py} & \texttt{RunManager}: validation, device check and slot admission under one lock; keeps finished runs for status queries.\\
+\texttt{execution/\allowbreak{}supervisor.py} & \texttt{RunSupervisor}: spawns the child in its own process group, pumps stdout/stderr, decides the single terminal event, SIGTERM $\rightarrow$ SIGKILL cancel.\\
+\texttt{execution/\allowbreak{}child.py} & Runs inside the child: reads the request on stdin, protects stdout, runs the module, reports failures and exit codes.\\
+\texttt{execution/\allowbreak{}event\_forwarder.py} & \texttt{EventForwarder}: seq numbering, batching, backoff, rewind on 409; \texttt{EventTransport} strategy with the HTTP implementation.\\
 \texttt{core/\allowbreak{}environment.py}, \texttt{manifest.py}, \texttt{seeding.py}, \texttt{artifacts/\allowbreak{}writer.py}, \texttt{metrics/\allowbreak{}memory.py} & \plan{} Environment capture, run manifest, deterministic seeding, artifact files, memory measurement.\\
 \texttt{benchmarking/\allowbreak{}*}, \texttt{workloads/\allowbreak{}*} & \plan{} Timing harness and statistics; workload generators and request traces.\\
 \texttt{papers/\allowbreak{}paged\_attention/\allowbreak{}*} & \plan{} Milestone 3: block allocator, block table/manager, prefix cache, fragmentation study. \texttt{papers/\{zero,orca,tvm,flexgen\}} follow in M5--M8.\\
 \bottomrule
 \end{longtable}
 }
-Tests: \texttt{tests/integration/test\_api.py} (health and modules endpoints),
-\texttt{tests/unit/execution/test\_registry.py}, \texttt{tests/unit/core/test\_logging.py}; the paper,
-benchmark, seeding, manifest and run-manager test files are \plan{} placeholders.
+Tests (42): \texttt{tests/integration/test\_api.py} and \texttt{test\_runs\_api.py} (HTTP contracts),
+\texttt{tests/unit/execution/test\_registry.py}, \texttt{test\_event\_forwarder.py}, \texttt{test\_run\_manager.py}
+(real child processes), \texttt{tests/unit/core/test\_logging.py}; \texttt{tests/conftest.py} provides the
+\texttt{RecordingTransport} and \texttt{run\_manager} fixtures. Paper, benchmark, seeding and manifest
+tests are \plan{} placeholders.
 
 % ---------------------------------------------------------------------------------
 \subsection{Frontend -- \texttt{frontend/src/}}
@@ -1235,7 +1706,7 @@ Modular monolith & \old & One deployable, packages by business capability (\S\re
 Layered architecture & \old & web $\rightarrow$ service $\rightarrow$ repository $\rightarrow$ domain; entities never leave the service.\\
 Postgres as a job queue & \old & \texttt{FOR UPDATE SKIP LOCKED} instead of a broker (ADR 0003).\\
 Evidence classes & \old & Every number says how it was obtained; enforced in SQL, Java, Python and TS.\\
-At-least-once + idempotency & \new & Event \texttt{seq} and \texttt{last\_event\_seq} make retries harmless (\S\ref{sec:flows}).\\
+At-least-once + idempotency & \new & Event \texttt{seq} and \texttt{last\_event\_seq} make retries harmless (\S\ref{sec:m2b}).\\
 \multicolumn{3}{@{}l}{\textit{Java / Spring}}\\
 IoC and constructor injection & \old & Spring creates and wires every bean.\\
 \texttt{@ConfigurationProperties} records & \old & Typed, validated settings (\texttt{WorkerProperties}).\\
@@ -1272,6 +1743,36 @@ Generic components & \new & \texttt{DataTable<T>} typed by row.\\
 Route-level code splitting & \new & \texttt{lazy()} for the detail page (885\,kB $\rightarrow$ 463\,kB main bundle).\\
 URL as state & \new & Filters, sort, page, tab and compare ids live in the query string.\\
 Design tokens & \new & CSS variables mapped into Tailwind; light/dark from one source.\\
+\multicolumn{3}{@{}l}{\textit{Run pipeline (Milestone 2b, \S\ref{sec:m2b})}}\\
+Typed HTTP client & \new & \texttt{WorkerClient}: one class owns URLs, headers, timeouts.\\
+Connect vs read timeout & \new & Fail fast on a dead host; bound the wait for an answer.\\
+Exception translation & \new & Transport errors $\rightarrow$ \texttt{WorkerUnavailableException}.\\
+Type erasure, \texttt{Parameterized\-TypeReference} & \new & Keep \texttt{List<T>}'s element type for Jackson.\\
+\texttt{retrieve()} vs \texttt{exchange()} & \new & Status codes as answers, not errors.\\
+\texttt{@Scheduled}, \texttt{fixedDelay} & \new & Catalog sync, scheduler and watchdog timers.\\
+\texttt{TransactionTemplate} & \new & Several short transactions with HTTP in between; avoids the proxy self-invocation trap.\\
+Pessimistic lock (\texttt{FOR UPDATE}) & \new & \texttt{findForUpdate}: batches for one run apply one after another.\\
+High-water mark & \new & \texttt{last\_event\_seq}: skip duplicates, detect gaps.\\
+Constant-time comparison & \new & \texttt{MessageDigest.isEqual} against timing attacks.\\
+Local \texttt{@ExceptionHandler} & \new & Gap $\rightarrow$ 409 \texttt{\{expectedSeq\}} in one controller.\\
+Pattern matching \texttt{instanceof} & \new & \texttt{RunEvent.number}/\texttt{map} without casts.\\
+Claim / release & \new & \texttt{markDispatched} / \texttt{releaseDispatch} around the dispatch call.\\
+Timeouts + reconciliation & \new & Watchdog asks the worker before failing a stuck dispatch.\\
+\texttt{@MockitoBean} & \new & Replace \texttt{WorkerClient} in integration tests.\\
+Child processes & \new & Crash isolation; \texttt{subprocess.Popen}, \texttt{sys.executable}.\\
+Process groups and signals & \new & \texttt{start\_new\_session}, \texttt{os.killpg}, SIGTERM then SIGKILL.\\
+Pipe deadlock & \new & Reader threads keep stdout/stderr from filling up.\\
+File-descriptor duplication & \new & \texttt{os.dup}/\texttt{os.dup2} keep \texttt{print()} out of the event stream.\\
+NDJSON & \new & One JSON object per line as stream framing.\\
+\texttt{threading}: Lock, Event, Condition & \new & Slot admission, completion flags, the forwarder's wake-up.\\
+Race condition / check-then-act & \new & Slot check and claim under one lock.\\
+Delivery semantics & \new & At-most / at-least / exactly-once; we choose at-least-once + idempotent receiver.\\
+Batching + exponential backoff & \new & 100 events or 0.5 s; retries 0.5 s $\rightarrow$ 30 s.\\
+Strategy pattern & \new & \texttt{EventTransport} (HTTP vs recording test transport).\\
+FastAPI lifespan & \new & Build the \texttt{RunManager} at start, shut children down at stop.\\
+Error-to-status table & \new & \texttt{STATUS\_BY\_ERROR} in \texttt{app/errors.py}.\\
+Seeded determinism & \new & \texttt{np.random.default\_rng(seed)}: same seed, same metrics.\\
+\texttt{cherry-pick}, \texttt{--force-with-lease} & \new & Re-basing a change onto a remote with a different history.\\
 \bottomrule
 \end{longtable}
 
@@ -1281,12 +1782,12 @@ Design tokens & \new & CSS variables mapped into Tailwind; light/dark from one s
 
 \subsection{Testing pyramid}
 \begin{center}
-\begin{tabular}{@{}l r L{7.2cm}@{}}
+\begin{tabular}{@{}L{4.6cm} r L{8.4cm}@{}}
 \toprule \textbf{Suite} & \textbf{Tests} & \textbf{What it proves}\\ \midrule
 Backend unit (\texttt{ExperimentStatusTest}) & 55 & Every allowed and forbidden transition; entity lifecycle rules.\\
-Backend integration (Testcontainers) & 11 & Context boots; service use cases against real Postgres.\\
-Worker (pytest) & 19 & Health/modules endpoints, registry, logging.\\
-Frontend (Vitest + Testing Library) & 31 & Domain classes, table behaviour, formatting, theme, shell.\\
+Backend integration\newline (Testcontainers) & 25 & Context boots; service use cases, worker client, catalog sync and event ingestion against real Postgres.\\
+Worker (pytest) & 42 & Endpoints, registry, logging, event forwarder, run manager with real child processes.\\
+Frontend (Vitest + Testing Library) & 42 & Domain classes, table behaviour, formatting, theme, shell.\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1344,11 +1845,11 @@ GET & \texttt{/actuator/health} & Application and database status.\\
 \multicolumn{3}{@{}l}{\textit{Worker :8000}}\\
 GET & \texttt{/v1/health} & Version, capacity, devices.\\
 GET & \texttt{/v1/modules} & Registered modules with JSON Schemas.\\
-POST & \texttt{/v1/runs} & \plan{} Dispatch a run (202).\\
-GET & \texttt{/v1/runs/\{id\}} & \plan{} Run status.\\
-POST & \texttt{/v1/runs/\{id\}/cancel} & \plan{} Stop a run.\\
+POST & \texttt{/v1/runs} & Dispatch a run: 202 / 400 / 404 / 409 / 503.\\
+GET & \texttt{/v1/runs/\{id\}} & \texttt{\{state, pid, lastSeq, exitCode\}}; 404 if unknown.\\
+POST & \texttt{/v1/runs/\{id\}/cancel} & 202; SIGTERM, then SIGKILL after the grace period.\\
 \multicolumn{3}{@{}l}{\textit{Backend internal (worker $\rightarrow$ backend)}}\\
-POST & \texttt{/internal/v1/runs/\{id\}/events} & \plan{} Ordered event batch; 204 or 409 with \texttt{expectedSeq}.\\
+POST & \texttt{/internal/v1/runs/\{id\}/events} & Ordered event batch; 204, 401, 404, or 409 with \texttt{expectedSeq}.\\
 \bottomrule
 \end{longtable}
 }

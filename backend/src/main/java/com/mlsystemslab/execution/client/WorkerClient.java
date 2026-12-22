@@ -13,6 +13,8 @@
 package com.mlsystemslab.execution.client;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Supplier;
 
 import org.springframework.core.ParameterizedTypeReference;
@@ -20,6 +22,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
+import com.mlsystemslab.execution.client.dto.RunDispatchRequest;
+import com.mlsystemslab.execution.client.dto.RunStatusResponse;
 import com.mlsystemslab.execution.client.dto.WorkerHealthResponse;
 import com.mlsystemslab.execution.client.dto.WorkerModuleDescriptor;
 
@@ -48,6 +52,30 @@ public class WorkerClient {
         List<WorkerModuleDescriptor> modules = call("GET /v1/modules",
                 () -> restClient.get().uri("/v1/modules").retrieve().body(MODULE_LIST));
         return modules == null ? List.of() : List.copyOf(modules);
+    }
+
+    // POST /v1/runs. exchange() hands back the raw status instead of throwing on 4xx/5xx: here
+    // 400/404/409/503 are normal answers with meanings, mapped by DispatchOutcome.
+    public DispatchOutcome dispatch(RunDispatchRequest request) {
+        int status = call("POST /v1/runs", () -> restClient.post().uri("/v1/runs").body(request)
+                .exchange((req, res) -> res.getStatusCode().value()));
+        return DispatchOutcome.fromStatus(status);
+    }
+
+    // POST /v1/runs/{id}/cancel. false = the worker has never heard of this run (404).
+    public boolean cancelRun(UUID experimentId) {
+        int status = call("POST /v1/runs/{id}/cancel", () -> restClient.post()
+                .uri("/v1/runs/{id}/cancel", experimentId)
+                .exchange((req, res) -> res.getStatusCode().value()));
+        return status != 404;
+    }
+
+    // GET /v1/runs/{id}. Empty when the worker does not know the run; used by the watchdog.
+    public Optional<RunStatusResponse> runStatus(UUID experimentId) {
+        return call("GET /v1/runs/{id}", () -> restClient.get().uri("/v1/runs/{id}", experimentId)
+                .exchange((req, res) -> res.getStatusCode().value() == 404
+                        ? Optional.<RunStatusResponse>empty()
+                        : Optional.ofNullable(res.bodyTo(RunStatusResponse.class))));
     }
 
     // The one place that translates transport errors (refused, timeout) and 4xx/5xx replies

@@ -22,6 +22,7 @@ import numpy as np
 import pytest
 from pydantic import BaseModel
 
+from mlsl_worker.artifacts.writer import ArtifactWriter
 from mlsl_worker.core.errors import InvalidConfigError, UnknownModuleError
 from mlsl_worker.diagnostics.dummy_experiment import DummyConfig, DummyExperiment
 from mlsl_worker.execution.module import ExperimentContext, ExperimentModule
@@ -33,7 +34,7 @@ Event = tuple[str, dict[str, Any]]
 
 
 # A real context whose events land in `events` (a list) instead of a pipe to the supervisor.
-def make_context(events: list[Event], seed: int = 42) -> ExperimentContext:
+def make_context(events: list[Event], directory: Path, seed: int = 42) -> ExperimentContext:
     def emit(event_type: str, data: dict[str, Any]) -> None:
         events.append((event_type, data))
 
@@ -43,8 +44,9 @@ def make_context(events: list[Event], seed: int = 42) -> ExperimentContext:
         device="cpu",
         workload={"generator": "none", "params": {}},
         rng=np.random.default_rng(seed),
-        artifact_dir=Path("/nonexistent"),  # the dummy never writes files
+        artifact_dir=directory,
         metrics=MetricRecorder(emit),
+        artifacts=ArtifactWriter(directory, emit),
         emit=emit,
     )
 
@@ -89,9 +91,9 @@ def test_describe_lists_modules_with_json_schema() -> None:
     assert info.config_schema["properties"]["steps"]["default"] == 10
 
 
-def test_dummy_emits_one_point_and_heartbeat_per_step_then_a_summary() -> None:
+def test_dummy_emits_one_point_and_heartbeat_per_step_then_a_summary(tmp_path: Path) -> None:
     events: list[Event] = []
-    DummyExperiment().run(DummyConfig(steps=3, step_seconds=0), make_context(events))
+    DummyExperiment().run(DummyConfig(steps=3, step_seconds=0), make_context(events, tmp_path))
 
     metrics = [data for kind, data in events if kind == "metric"]
     assert [m["step"] for m in metrics] == [0, 1, 2, None]  # 3 series points, then the scalar
@@ -102,21 +104,23 @@ def test_dummy_emits_one_point_and_heartbeat_per_step_then_a_summary() -> None:
 
 
 # The reproducibility promise in miniature: same seed -> same numbers; different seed -> different.
-def test_dummy_is_deterministic_for_a_seed() -> None:
+def test_dummy_is_deterministic_for_a_seed(tmp_path: Path) -> None:
     def values(seed: int) -> list[float]:
         events: list[Event] = []
-        DummyExperiment().run(DummyConfig(steps=5, step_seconds=0), make_context(events, seed))
+        DummyExperiment().run(
+            DummyConfig(steps=5, step_seconds=0), make_context(events, tmp_path, seed)
+        )
         return [data["value"] for kind, data in events if kind == "metric"]
 
     assert values(7) == values(7)
     assert values(7) != values(8)
 
 
-def test_dummy_fails_on_request() -> None:
+def test_dummy_fails_on_request(tmp_path: Path) -> None:
     events: list[Event] = []
     config = DummyConfig(steps=5, step_seconds=0, fail_at_step=2)
     with pytest.raises(RuntimeError, match="step 2"):
-        DummyExperiment().run(config, make_context(events))
+        DummyExperiment().run(config, make_context(events, tmp_path))
     assert len([1 for kind, _ in events if kind == "metric"]) == 2  # steps 0 and 1 got through
 
 

@@ -40,6 +40,7 @@ class WorkerClientTest {
 
     private HttpServer server;
     private final AtomicReference<String> receivedToken = new AtomicReference<>();
+    private final AtomicReference<String> receivedUpgrade = new AtomicReference<>();
 
     @BeforeEach
     void startFakeWorker() throws IOException {
@@ -90,9 +91,19 @@ class WorkerClientTest {
                 .hasMessageContaining("GET /v1/health");
     }
 
+    // Regression: by default the JDK client offers an HTTP/2 upgrade, and uvicorn then loses the body of
+    // a POST, so every dispatch was rejected.
+    @Test
+    void neverOffersAnHttp2Upgrade() {
+        clientFor(server.getAddress().getPort()).health();
+
+        assertThat(receivedUpgrade.get()).isNull();
+    }
+
     private void respond(String path, String json) {
         server.createContext(path, exchange -> {
             receivedToken.set(exchange.getRequestHeaders().getFirst(WorkerClientConfig.TOKEN_HEADER));
+            receivedUpgrade.set(exchange.getRequestHeaders().getFirst("Upgrade"));
             byte[] body = json.getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().add("Content-Type", "application/json");
             exchange.sendResponseHeaders(200, body.length);

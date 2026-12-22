@@ -290,6 +290,42 @@ public class Experiment {
         this.failureMessage = message;
     }
 
+    // ------------------------------------------------------------------ dispatch (M2b step 5)
+
+    public boolean isDispatched() {
+        return dispatchedAt != null;
+    }
+
+    // The scheduler's claim: "sent to the worker". Status stays QUEUED until run.started arrives.
+    // Guarded so the same run can never be claimed twice.
+    public void markDispatched(Instant now) {
+        if (status != ExperimentStatus.QUEUED || dispatchedAt != null) {
+            throw new IllegalStateException("Experiment " + id + " is not waiting for dispatch");
+        }
+        dispatchedAt = now;
+        dispatchAttempts++;
+    }
+
+    // Undo the claim (worker full or unreachable): the run is picked again on the next tick.
+    public void releaseDispatch() {
+        dispatchedAt = null;
+    }
+
+    // ------------------------------------------------------------------ worker events (M2b step 4)
+
+    /** A worker event with this seq was applied; any event also proves the run is alive. */
+    public void recordEvent(long seq, Instant now) {
+        lastEventSeq = seq;
+        lastHeartbeatAt = now;
+    }
+
+    /** What run.started reports about the code that ran (the manifest's provenance fields). */
+    public void recordRunEnvironment(String gitCommit, Boolean gitDirty, Map<String, Object> environment) {
+        this.gitCommit = gitCommit;
+        this.gitDirty = gitDirty;
+        this.environment = environment == null ? null : new LinkedHashMap<>(environment);
+    }
+
     // The gatekeeper: every lifecycle method above ends up here. Private, so nothing outside this
     // class can skip the state-machine check.
     private void transitionTo(ExperimentStatus target, String reason, Instant now) {

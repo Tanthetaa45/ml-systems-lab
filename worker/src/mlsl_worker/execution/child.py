@@ -28,6 +28,7 @@ from typing import Any, TextIO
 
 import numpy as np
 
+from mlsl_worker.artifacts.writer import MANIFEST_NAME, ArtifactWriter
 from mlsl_worker.core.contracts import RunRequest
 from mlsl_worker.core.errors import InvalidConfigError, UnknownModuleError
 from mlsl_worker.execution.module import ExperimentContext
@@ -91,6 +92,7 @@ class ChildRunner:
             rng=np.random.default_rng(request.seed),
             artifact_dir=artifact_dir,
             metrics=MetricRecorder(self._channel.emit),
+            artifacts=ArtifactWriter(artifact_dir, self._channel.emit, reserved=[MANIFEST_NAME]),
             emit=self._channel.emit,
         )
         try:

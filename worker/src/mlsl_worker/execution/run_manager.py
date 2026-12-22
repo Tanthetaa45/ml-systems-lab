@@ -21,10 +21,12 @@ import threading
 import time
 from collections.abc import Callable
 from datetime import UTC, datetime
+from typing import Any
 from uuid import UUID
 
 from mlsl_worker.core.config import Settings
 from mlsl_worker.core.contracts import RunAccepted, RunRequest, RunStatus
+from mlsl_worker.core.environment import Provenance, ProvenanceProbe
 from mlsl_worker.core.errors import (
     InvalidConfigError,
     NoFreeSlotError,
@@ -45,11 +47,13 @@ class RunManager:
         registry: ModuleRegistry,
         transport: EventTransport,
         devices: Callable[[], list[str]],
+        provenance: ProvenanceProbe | None = None,
     ) -> None:
         self._settings = settings
         self._registry = registry
         self._transport = transport
         self._devices = devices
+        self._provenance = provenance or ProvenanceProbe(settings.git_commit)
         self._lock = threading.Lock()  # guards _runs (several HTTP requests can arrive at once)
         self._runs: dict[UUID, RunSupervisor] = {}
 
@@ -65,8 +69,9 @@ class RunManager:
     def submit(self, request: RunRequest) -> RunAccepted:
         # 1-3: read-only and slow-ish (schema, PyTorch device query), so outside the lock.
         module = self._registry.get(request.module_key, request.module_version)
-        self._registry.validate_config(module, request.config)
+        config = self._registry.validate_config(module, request.config)
         self._check_device(module, request.device)
+        provenance = self._provenance.capture(request.device)  # runs git: outside the lock too
         # 4: "is there a slot?" and "take the slot" must happen together under the lock, or two
         # simultaneous requests could both see one free slot and both start.
         with self._lock:
@@ -75,7 +80,7 @@ class RunManager:
                 raise RunAlreadyExistsError(request.experiment_id)
             if self._count_active() >= self.max_concurrent_runs:
                 raise NoFreeSlotError(self.max_concurrent_runs)
-            supervisor = self._new_supervisor(request)
+            supervisor = self._new_supervisor(request, config.model_dump(mode="json"), provenance)
             self._runs[request.experiment_id] = supervisor
             supervisor.start()
         return RunAccepted(experiment_id=request.experiment_id, accepted_at=datetime.now(UTC))
@@ -103,12 +108,15 @@ class RunManager:
         self._transport.close()
 
     # One forwarder per run, all sharing the worker's single HTTP transport.
-    def _new_supervisor(self, request: RunRequest) -> RunSupervisor:
+    def _new_supervisor(
+        self, request: RunRequest, resolved_config: dict[str, Any], provenance: Provenance
+    ) -> RunSupervisor:
         return RunSupervisor(
             request,
             EventForwarder(request.experiment_id, self._transport),
             artifact_dir=self._settings.artifact_root / str(request.experiment_id),
-            git_commit=self._settings.git_commit,
+            resolved_config=resolved_config,
+            provenance=provenance,
             cancel_grace_seconds=self._settings.cancel_grace_seconds,
         )
 

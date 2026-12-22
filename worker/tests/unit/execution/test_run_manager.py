@@ -14,12 +14,14 @@ ON THE FRONTEND
     badges and failure reasons on the experiment page.
 """
 
+import json
 from typing import Any
 from uuid import UUID, uuid4
 
 import pytest
 from tests.conftest import RecordingTransport
 
+from mlsl_worker.core.config import Settings
 from mlsl_worker.core.contracts import RunRequest
 from mlsl_worker.core.errors import (
     InvalidConfigError,
@@ -62,6 +64,40 @@ def test_successful_run_emits_started_metrics_and_completed(
     assert [e.seq for e in transport.events(run_id)] == list(range(1, len(types) + 1))
     status = run_manager.status(run_id)
     assert (status.state, status.exit_code) == ("SUCCEEDED", 0)
+
+
+def _manifest(settings: Settings, run_id: UUID) -> dict[str, Any]:
+    path = settings.artifact_root / str(run_id) / "manifest.json"
+    manifest: dict[str, Any] = json.loads(path.read_text())
+    return manifest
+
+
+def test_run_leaves_a_manifest_and_announces_its_files(
+    run_manager: RunManager, transport: RecordingTransport, settings: Settings
+) -> None:
+    run_id = _run_to_end(run_manager, _request())
+    events = transport.events(run_id)
+    files = [e.data["relativePath"] for e in events if e.type == "artifact"]
+    assert files == ["manifest.json", "samples.csv", "manifest.json"]  # start, module, end
+
+    manifest = _manifest(settings, run_id)
+    assert manifest["seed"] == 42
+    assert manifest["config"]["fail_at_step"] is None  # defaults are filled in
+    assert manifest["outcome"] == {"status": "COMPLETED", "exitCode": 0, "failureReason": None}
+    assert manifest["environment"] == events[0].data["environment"]  # file and database agree
+
+
+def test_crashed_and_cancelled_runs_still_get_a_final_manifest(
+    run_manager: RunManager, settings: Settings
+) -> None:
+    crashed = _run_to_end(run_manager, _request(crash_at_step=1))
+    assert _manifest(settings, crashed)["outcome"]["failureReason"] == "CHILD_CRASHED"
+
+    request = _request(steps=1000, step_seconds=0.05)
+    run_manager.submit(request)
+    run_manager.cancel(request.experiment_id)
+    assert run_manager.wait(request.experiment_id, timeout=10)
+    assert _manifest(settings, request.experiment_id)["outcome"]["status"] == "CANCELLED"
 
 
 def test_same_seed_gives_same_metric_values(

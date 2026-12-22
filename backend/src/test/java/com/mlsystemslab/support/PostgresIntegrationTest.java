@@ -30,8 +30,8 @@ import org.springframework.test.context.TestPropertySource;
  * would still point at it. Testcontainers' Ryuk sidecar removes the container when the JVM exits.
  * {@link ServiceConnection} points Spring's DataSource at it, so no URL/credentials wiring is needed.
  */
-// No background catalog sync in tests: it would call a real worker. Inherited by every subclass.
-@TestPropertySource(properties = "mlsl.catalog.auto-sync=false")
+// No background catalog sync, dispatch or watchdog in tests: they would call a real worker. Inherited by every subclass.
+@TestPropertySource(properties = { "mlsl.catalog.auto-sync=false", "mlsl.execution.enabled=false" })
 public abstract class PostgresIntegrationTest { // abstract: never run on its own, only extended
 
     // static = one container shared by ALL test classes in the run (fast: started only once).
