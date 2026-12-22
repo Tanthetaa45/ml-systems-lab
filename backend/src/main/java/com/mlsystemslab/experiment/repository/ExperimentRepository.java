@@ -59,6 +59,10 @@ public interface ExperimentRepository
     @EntityGraph(attributePaths = {"implementation", "implementation.paper"})
     Page<Experiment> findAll(Specification<Experiment> spec, Pageable pageable);
 
+    /** Comparison: several runs with their implementation, in one query. Order is not guaranteed. */
+    @EntityGraph(attributePaths = {"implementation"})
+    List<Experiment> findByIdIn(Collection<UUID> ids);
+
     /** Event ingestion: SELECT ... FOR UPDATE, so two batches for one run apply one after another. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select e from Experiment e where e.id = :id")
